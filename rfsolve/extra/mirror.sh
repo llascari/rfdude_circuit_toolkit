@@ -69,7 +69,7 @@ fi
 # ---- Qucs-RFlayout, as it was built here
 if [ -e "$home/rflayout/bin/qucsrflayout" ] && command -v nix >/dev/null; then
   built="$(readlink -f "$home/rflayout")"
-  nix --extra-experimental-features 'nix-command flakes' copy --to "file://$to/nix" "$built" 2>/dev/null && echo "$built" > "$to/nix/qucsrflayout"; result $? "Qucs-RFlayout"
+  said="$(nix --extra-experimental-features 'nix-command flakes' copy --to "file://$to/nix" "$built" 2>&1)" && echo "$built" > "$to/nix/qucsrflayout"; result $? "Qucs-RFlayout: $(tail -n 1 <<< "$said")"
 fi
 date -Is > "$to/renewed"
 echo "$(du -sh "$to" | cut -f1) in $(ls "$to/git"/* -d | wc -l) owners' repositories, $(ls "$to/files" | wc -l) release files, $(ls "$to/python" | grep -cv txt) Python packages"
