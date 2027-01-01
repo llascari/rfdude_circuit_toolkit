@@ -76,8 +76,10 @@ def run(folder, *switches, minutes=1):
         if not (ROOM / "ready").exists():
             start("wineboot", "-i", t=180)
             settings()
-            (ROOM / "first.cir").write_text("* first run: LTspice unpacks its library\nR1 a 0 1\nV1 a 0 1\n.op\n.end\n", encoding="utf-8")
-            start("wine", str(exe), "-b", "Z:" + str(ROOM / "first.cir").replace("/", "\\"), t=180)
+            first = ROOM / "drive_c" / "first" / "first.cir"                # not in ROOM itself: LTspice XVII says that Wine's own folder "no longer exists", and waits behind its window
+            first.parent.mkdir(exist_ok=True)
+            first.write_text("* first run: LTspice unpacks its library\nR1 a 0 1\nV1 a 0 1\n.op\n.end\n", encoding="utf-8")
+            start("wine", str(exe), "-b", "Z:" + str(first).replace("/", "\\"), t=180)
             (ROOM / "ready").touch()
         settings()
     start("wine", str(exe), *switches, t=LIMIT * minutes)

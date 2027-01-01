@@ -191,6 +191,8 @@ Written for LTspice 26.1.1. [Our comparisons are not shown](commercial-programs.
 - R, L, C, transformers, ideal lines, diodes and transistors are LTspice's own.
 - LTspice takes neither a ring of inductors without resistance nor a node without a path for direct current. So each inductor has 0.1 mΩ, and each node 10⁻¹¹ S to ground (`.options gshunt`).
 - LTspice writes its settings anew at every run. Several at once lose the answer to its question about usage data, and it then waits for ever behind an invisible window. `rfsolve` gives it read-only settings of its own.
+- **The old LTspice XVII under Wine** (10.0, seen 2027-01-01) refuses a file that lies directly in Wine's own folder (`WINEPREFIX`): "Directory … no longer exists", again in a window that nobody sees. Folders below it are fine. Until that day `rfsolve` did this at its first start, and waited for minutes at every call. To see such a window: `xvfb-run`, and `import -window root` on its display.
+- XVII writes a part T1 of ours as `XT1` into its netlist, newer versions as `X§T1`. `rfsolve` reads both.
 
 The data of the fits is in the shared artifact folder, `microstrip-for-ltspice/2026-12-29/`.
 

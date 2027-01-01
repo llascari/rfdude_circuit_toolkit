@@ -37,6 +37,30 @@ class Start(unittest.TestCase):
                     (t / "runs").unlink(), (t / "a.net").unlink(missing_ok=True)
 
 
+    @SHELL
+    def test_the_first_run_is_not_in_the_folder_of_wine_itself(self):
+        """LTspice XVII says that this folder "no longer exists", and waits for ever behind a window that nobody sees."""
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t)
+            (t / "bin").mkdir(), (t / "room/drive_c/users").mkdir(parents=True)
+            fake = t / "bin/xvfb-run"
+            fake.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >> "$SAID"\n')
+            fake.chmod(0o755)
+            with mock.patch.dict(os.environ, PATH="%s:%s" % (t / "bin", os.environ["PATH"]), SAID=str(t / "said")), mock.patch.object(ltspice, "ROOM", t / "room"), \
+                    mock.patch.object(ltspice, "program", lambda: "LTspice.exe"):
+                ltspice.run(t, "-netlist", "a.asc")
+            first = next(x for x in (t / "said").read_text().splitlines() if x.endswith("first.cir")).split("Z:")[1].replace("\\", "/")
+            self.assertTrue(Path(first).exists())
+            self.assertNotEqual(Path(first).parent, t / "room")
+
+    def test_both_spellings_of_a_part_in_a_netlist(self):
+        """LTspice XVII writes XT1, newer ones X§T1."""
+        expect = {"T1": ["a", "b"], "X2": ["b", "c"], "R1": ["c", "0"]}
+        for text in ("XT1 a b rf_ideal\nX2 b c rf_ideal\nR1 c 0 50\n", "X§T1 a b rf_ideal\nX2 b c rf_ideal\nR1 c 0 50\n"):
+            self.assertEqual(set(write_ltspice.named(write_ltspice.connections(text), expect)), set(expect))
+        self.assertEqual(set(write_ltspice.named({"XT9": [], "T1": [], "XT1": []}, expect)), {"XT9", "T1", "XT1"})     # a part that should not be there stays visible
+
+
 class Library(unittest.TestCase):
     def test_the_symbols_in_the_repository_are_those_that_are_written(self):
         there = {f.stem: f.read_text() for f in write_ltspice.HOME.glob("*.asy")}

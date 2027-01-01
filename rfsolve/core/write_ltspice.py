@@ -290,6 +290,11 @@ def connections(text):
     return got
 
 
+def named(got, expect):
+    """LTspice XVII puts the letter of the kind straight before a name that starts with another one, XT1; newer ones write X§T1. Only a name that is expected and not there gets its own one back."""
+    return {k[1:] if k not in expect and k[1:] in expect and k[1:] not in got else k: v for k, v in got.items()}
+
+
 def compare(path, expect):
     """Notes on connections that differ from the netlist that LTspice makes; None if there is no LTspice."""
     import ltspice
@@ -303,7 +308,7 @@ def compare(path, expect):
             text = ltspice.netlist(Path(t) / path.name)
         except subprocess.TimeoutExpired:
             return ["LTspice gave no answer in %d s" % ltspice.LIMIT]
-    return same_nets(expect, connections(text), "LTspice", "0") if text else ["LTspice could not read the schematic"]
+    return same_nets(expect, named(connections(text), expect), "LTspice", "0") if text else ["LTspice could not read the schematic"]
 
 
 if __name__ == "__main__":
