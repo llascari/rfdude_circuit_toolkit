@@ -88,6 +88,8 @@ jobs:
           RFSOLVE_TEST_PATIENCE: "5"                                           # slower than a computer on a desk
         working-directory: rfsolve/tests
         run: |
-          ls test_*.py | xargs -P 4 -I{} sh -c '~/.local/share/rfsolve/main/bin/python -m unittest {} > {}.log 2>&1 || { echo "FAILED {}"; exit 1; }' || bad=1
-          tail -n 3 *.log; grep -hE "^(FAIL|ERROR):" *.log || true
+          ls test_*.py | xargs -P 4 -I{} sh -c '~/.local/share/rfsolve/main/bin/python -m unittest -v {} > {}.log 2>&1 || { echo "FAILED {}"; exit 1; }' || bad=1
+          for f in *.log; do echo "$f: $(grep -E "^(Ran [0-9]+ tests? in|OK|FAILED|NO TESTS RAN)" "$f" | paste -sd " ")"; done
+          echo "== Skipped, and why"; grep -ohE "skipped ['\"].*" *.log | sort | uniq -c | sort -rn || true
+          grep -hE "^(FAIL|ERROR):" *.log || true
           [ -z "${bad:-}" ] || { for f in $(grep -lE "^FAILED|Error" *.log); do echo "== $f"; tail -n 200 "$f"; done; exit 1; }
