@@ -2,6 +2,10 @@
 
 What changed for the user, newest first. The rules for versions: [docs/releases.md](docs/releases.md).
 
+## 0.2.0, not released yet
+
+Nothing has to be solved or converted again so far.
+
 ## 0.1.0, 2027-01-01
 
 The first release. Nothing has to be solved or converted again: there was no release before it. A copy from Git that is older calls itself `0.1.0.dev0`.
