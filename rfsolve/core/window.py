@@ -12,6 +12,7 @@ import threading
 from pathlib import Path
 
 import convert
+import guard
 from formats import table
 from formats.records import EXACT, Message
 import system
@@ -205,7 +206,7 @@ class Window:
         self.bar.grid(row=1, column=0, columnspan=3, sticky="ew", pady=(8, 0))
         self.go = ttk.Button(foot, text="Translate", style="Go.TButton", command=self.run)
         self.go.grid(row=1, column=3, sticky="ew", padx=(6, 0), pady=(8, 0))
-        self.stop = ttk.Button(foot, text="Stop", command=self.end, state="disabled")
+        self.stop = ttk.Button(foot, text="Stop …", command=self.ask_stop, state="disabled")
         self.stop.grid(row=1, column=4, sticky="ew", padx=(6, 0), pady=(8, 0))
         self.again = ttk.Button(foot, text="Write all again…", command=self.run_again)
         self.again.grid(row=1, column=5, sticky="ew", padx=(6, 0), pady=(8, 0))
@@ -599,7 +600,17 @@ class Window:
             system.end(self.process) if system.WINDOWS else self.process.terminate()                                                # it stops its own programs, and what is done stays
             self.say("Stopping …")
 
+    def sure(self):
+        return guard.ask(self.root, "What is translated stays, and the same command goes on from there.") == guard.NOW
+
+    def ask_stop(self):
+        if self.process and self.sure():
+            self.end()
+
     def close(self):
+        """Closing the window would end the run, so it asks too."""
+        if self.process and not self.sure():
+            return
         self.end()
         self.root.destroy()
 

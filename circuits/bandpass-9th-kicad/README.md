@@ -17,7 +17,7 @@ With ideal parts the filter goes from 0.245 to 1.117 GHz at −3 dB and has −2
 rfsolve examples bandpass-9th-kicad --truth
 ```
 
-- **No field solver has been run on it.** The curve is one of ideal parts: pads, lines and the losses of real parts will move it.
+- **No field solver has solved it, and it is no example for a quick solve:** its ground areas hold slanted tracks 0.25 mm wide, so mom25d wants cells of 0.08 mm and 478,000 unknowns with `--quality normal` (2027-01-01; 0.1 to 2 GHz). `rfsolve run` refuses it without `--large`. To try solving, take [`lc-lowpass`](../lc-lowpass/README.md). The curve is one of ideal parts: pads, lines and the losses of real parts will move it.
 - **R1 and R2 are the source and the load** of the author's simulation, 50 Ω each, and they are on the board, in series with the connectors. A result of the board holds them; the comparison with the deck leaves them out.
 - **What was changed for the solvers** in `bandpass_filter.kicad_pcb`: a port P1 in the pad of J3 and P2 in the pad of J1, near its outer edge, because a port must be at the end of a line; and the value of R1 and R2 is written `50`, not `r=50`.
 

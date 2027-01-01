@@ -101,11 +101,9 @@ class Sweep(unittest.TestCase):
     def test_an_edge_is_followed_far_away_and_solved_cases_stay(self):
         import numpy as np
         import skrf
-        real, calls = subprocess.run, []
+        calls = []
 
-        def solver(cmd, **k):
-            if "one" not in [str(c) for c in cmd]:
-                return real(cmd, **k)
+        def solver(cmd, *a, **k):
             board, out = map(Path, cmd[cmd.index("one") + 2:][:2])
             m = json.loads(board.read_text())
             calls.append(out.name)
@@ -121,7 +119,7 @@ class Sweep(unittest.TestCase):
         s = sweep.settings(vary=["Ls=6:12:1mm"], band="4:16", mesh_check=False)
         go = lambda: sweep.run(a, s, STUBS / "shorted_stubs.sch", self.dir / "o", "stand-in", lambda *_: None)
         which = shutil.which
-        with mock.patch.object(study.subprocess, "run", side_effect=solver), mock.patch("shutil.which", side_effect=lambda n, *a, **k: None if n == "report-pdf" else which(n, *a, **k)):
+        with mock.patch.object(study.limits, "run", side_effect=solver), mock.patch("shutil.which", side_effect=lambda n, *a, **k: None if n == "report-pdf" else which(n, *a, **k)):
             report = go()
             first = len(calls)
             again = go()
@@ -152,7 +150,7 @@ class Sweep(unittest.TestCase):
         self.assertAlmostEqual(far(saved), far(again["nominal"]), 6)
         self.assertAlmostEqual(saved.copper.area, again["nominal"].copper.area, 6)
         s["sweep"]["Ls"]["values"] = "7,8mm"                                # a later sweep leaves the designs of this report alone
-        with mock.patch.object(study.subprocess, "run", side_effect=solver), mock.patch("shutil.which", side_effect=lambda n, *a, **k: None if n == "report-pdf" else which(n, *a, **k)):
+        with mock.patch.object(study.limits, "run", side_effect=solver), mock.patch("shutil.which", side_effect=lambda n, *a, **k: None if n == "report-pdf" else which(n, *a, **k)):
             go()
         self.assertTrue((one / "shorted_stubs.kicad_pcb").exists())
 

@@ -46,6 +46,7 @@ RFSOLVE_MIRROR=~/mirror rfsolve/install.sh                # install from it, wit
 - **It never deletes.** A commit that was in it once stays, also when its authors rewrite their history. The versions in `install.sh` are fetched by their whole number.
 - **What it holds:** 18 Git repositories, the release files of circuitRF and Hertzon, the Python packages for the Python of the computer that made it, Python 3.13, and Qucs-RFlayout as built.
 - **What it does not hold:** KiCad, Qucs-S and Nix, which come with the system, and issues or discussions on GitHub. openEMS is there as source only.
+- **For one computer without the internet, or a USB drive,** [`offline.py`](install.md#without-the-internet) is the easier way: smaller, with its own Python, and made on any computer. This copy here also keeps the sources and their history.
 - **It is private.** Each program has a licence of its own; read them before you give the copy to others.
 
 Tried on 2026-12-31: with the network cut off and an empty home folder, all solvers but openEMS were installed in 42 s and a board was solved. Qucs-RFlayout was on that computer already, so its way is not proven, and Hertzon was not tried.

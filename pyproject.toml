@@ -19,6 +19,17 @@ Repository = "https://github.com/llascari/rfdude_circuit_toolkit"
 
 [project.scripts]
 rfsolve = "rfsolve:main"
+rf-look = "rfsolve:named"
+rf-solve = "rfsolve:named"
+rf-compare = "rfsolve:named"
+rf-translate = "rfsolve:named"
+rf-schematic = "rfsolve:named"
+rf-tolerances = "rfsolve:named"
+rf-sizes = "rfsolve:named"
+rf-browse = "rfsolve:named"
+rf-new = "rfsolve:named"
+rf-window = "rfsolve:named"
+rf-start = "rfsolve:named"
 
 [tool.setuptools]
 packages = ["rfsolve"]

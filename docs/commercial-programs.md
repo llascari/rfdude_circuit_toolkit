@@ -34,7 +34,7 @@ We found no agreement for version 19 of Sonnet in public. Older versions of Gene
 - **Genesys translation is best effort.** Reports are welcome, using only files you have the right to share. Do not send vendor example files or Genesys output to the repository. Anyone who uses an AI tool on Genesys files should read the Genesys agreement first.
 - **Results that somebody else has published** may be cited, with their source.
 - **What we do say:** how to use the programs together with others, what their files hold, and whether a file that `rfsolve` wrote opens there and comes back with the same parts and copper.
-- **Nobody gets the use of somebody else's licence.** `rfsolve` contains none of these programs. It reads and writes files. It never starts Sonnet or Genesys to solve something; it starts LTspice only if you have installed it, to compare the connections of a schematic.
+- **Nobody gets the use of somebody else's licence.** `rfsolve` contains none of these programs. It reads and writes files. It starts Sonnet only for a study or sweep, only when the person at the computer asks for it, and then it is their own copy with their own licence on that computer (the maintainer, 2027-01-01). It never starts Genesys; it starts LTspice only if you have installed it, to compare the connections of a schematic.
 - **The licence identifier** in a Sonnet project is removed before the file comes into this repository, and stored results are removed from a Genesys workspace. The format of Sonnet's files [is published by Sonnet](https://www.sonnetsoftware.com/schema/project/sonnet_project_file-1.0.xsd).
 
 ## What you can do with your own licence

@@ -1,4 +1,6 @@
 """mom25d: planar method of moments, open (nothing above the board) or in a closed metal box."""
+import os
+
 import numpy as np
 from shapely import affinity
 from shapely.geometry import box
@@ -183,11 +185,25 @@ def layout(d, freqs, quality):
     return lay, stack, to_wall, dict(max_cell=cell * mm, edge_cell=edge * mm, snap=2e-6)
 
 
+LARGE, MOST = 30000, 100000        # unknowns. On 2027-01-01 every other circuit here had fewer than 50,000, at each quality
+
+
+def sized(n, cell):
+    """Says how large the job is before it begins: a large one says nothing for minutes, and takes all memory. Above MOST it is not begun, unless --large asks for it."""
+    print("mesh: %s unknowns, cells up to %.3g mm" % (format(n, ","), cell), flush=True)
+    if n > MOST and not os.environ.get("RFSOLVE_LARGE"):
+        raise SystemExit("too large for a quick solve: %s unknowns; %s is the limit. Cells of %.3g mm come from the thinnest slanted or curved copper, and go over the whole board. --quality fast needs fewer, and so does a band that starts higher. "
+                         "--large solves it all the same: many minutes to hours, and tens of GB" % (format(n, ","), format(MOST, ","), cell))
+    if n > LARGE:
+        print("NOTE: this is a large one. It can take many minutes, and the first frequency comes late", flush=True)
+
+
 def solve(d, freqs, out, quality):
     from mom25d import Solver
     lay, stack, to_wall, cells = layout(d, freqs, quality)
     mesh = etched(d, lay, freqs, quality) if (d.model.get("mesh_of") or {}).get("etching") else lay.mesh(**cells)
-    res = Solver(mesh, stack, verbose=False).sweep(freqs, adaptive=True)
+    sized(int(getattr(mesh, "n_basis", 0)), cells["max_cell"] * 1e3)
+    res = Solver(mesh, stack, verbose=True).sweep(freqs, adaptive=True)          # its lines are the log that somebody can follow
     s50 = np.array(res.renormalize(50))
     if d.box:                                          # back from the walls to the pads
         ee, z0 = design.er_eff_z0(min(p["w"] for p in d.ports), d.h, design.er_mix(d))

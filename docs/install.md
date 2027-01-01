@@ -14,15 +14,45 @@ rfsolve convert my_design.wsg --to qucs,ltspice,kicad-sch
 rfsolve window                                                     # the same with the mouse
 ```
 
+This also installs [the usual jobs by name](howto.md#the-usual-jobs-by-name): `rf-solve`, `rf-translate` and so on.
+
 This needs [git](https://git-scm.com/downloads). No administrator rights. To remove it: `uv tool uninstall rfsolve`. It is not on PyPI yet, so `pip install rfsolve` does not find it.
 
-**This takes the newest state, not a release**, because there is none yet; `rfsolve --version` names the commit. With a release, add its name: `…/rfdude_circuit_toolkit@v0.1.0`.
+**This takes the newest state, not a release**; `rfsolve --version` names the commit. For a release, add its name: `…/rfdude_circuit_toolkit@v0.1.0`. [All releases](https://github.com/llascari/rfdude_circuit_toolkit/releases).
 
 **Once a day `rfsolve` asks GitHub if there is a new version**, only at a terminal or in the window. It sends nothing about you or your files, and installs nothing. `rfsolve update --off` stops it.
 
 **To change the program, or for the test circuits**, take a copy of the repository instead: `git clone https://github.com/llascari/rfdude_circuit_toolkit`, then `rfsolve/install.sh --convert`, or `rfsolve/install.sh` with the solvers. Use one of the two ways, not both: each makes a command `rfsolve`.
 
 **Without installing anything:** [`translate.py`](translate.md#to-bring-along-translatepy) takes schematics from one program to another with Python alone.
+
+### Without the internet
+
+For a computer behind a strict firewall, or with no network at all. Two ways, both without administrator rights and without git, pip or a Python on that computer:
+
+**1. Download one file** from [the newest release](https://github.com/llascari/rfdude_circuit_toolkit/releases/latest) and carry it over, for example on a USB drive. It holds `rfsolve`, its own Python 3.13 and all packages:
+
+| Computer | File, about 0.1 GB | Unpack it there, then |
+| --- | --- | --- |
+| Linux, 64-bit PC | `rfsolve-…-offline-linux-x86_64.tar.gz` | `bash install.sh` |
+| Windows, 64-bit PC | `rfsolve-…-offline-windows-x86_64.zip` | double click on `install.cmd` |
+| Mac with an Apple chip, macOS 14 or newer | `rfsolve-…-offline-macos-arm64.tar.gz` | `bash install.sh` in a terminal |
+
+**2. With the solvers** (Linux on a 64-bit PC): `rfsolve-offline.py` of the same release collects everything on a drive. Run it on any computer that has the internet and Python 3.9 or newer; that can be a Windows computer:
+
+```bash
+python3 rfsolve-offline.py /media/usb --solvers       # 1.9 GB, a few minutes. In a copy of the repository: rfsolve/extra/offline.py
+```
+
+Then, on the other computer: `bash /media/usb/rfsolve-…-with-solvers/install.sh`. It needs 3.7 GB there.
+
+- **With it:** mom25d, Fieldforge, EMerge, circuitRF and the reader of KiCad boards are installed. Hertzon lies in `files/`, to be installed by hand.
+- **Not with it:** [KiCad](#kicad), which every solver needs to read a board, [openEMS](#openems) and [Qucs-RFlayout](#qucs-rflayout). They belong to the system or are built on it. Get KiCad there first, in the way your administrator installs programs.
+- **Why the solvers are not a download here:** each has a licence of its own, and comes from its own authors. The script takes the versions that were tested.
+- **Checked:** the installer compares every file with its checksum, so a bad copy is noticed. `SHA256SUMS` of the release does the same for the downloads. The same command again goes on after a broken download.
+- **Newer version:** the same way again. To remove it, delete `~/.local/share/rfsolve` and `rfsolve` and `rf-*` in `~/.local/bin`.
+
+Tried on 2027-01-01 on Linux, with the network cut off and an empty home folder: installed in 12 s, with the solvers in 42 s, and four solvers solved a board. The packages for Windows and macOS are installed and used on GitHub's computers before each release; nobody has tried them by hand yet.
 
 ## 2. What do I need for my job?
 

@@ -5,7 +5,9 @@
 #   install.sh --kicad    only the reader of KiCad boards, for an rfsolve that pip, pipx or uv installed (`rfsolve install kicad`)
 #   install.sh --check    only test
 #   install.sh --yes      also update an older circuitRF or Hertzon that is here. Without it, it asks; without a terminal they stay as they are
-#   RFSOLVE_MIRROR=<folder> install.sh     from a private copy that extra/mirror.sh made, without the internet
+#   install.sh --menu     only the entries in the menu of the desktop
+#   RFSOLVE_MIRROR=<folder> install.sh     without the internet: from a private copy that extra/mirror.sh made, or from a package of extra/offline.py
+#   RFSOLVE_PYTHON=<python> install.sh     this Python for the solvers instead of /usr/bin/python3
 # --convert needs Python 3.11 or newer with venv and Tk, and git; KiCad 10 for KiCad boards. The solvers need KiCad 10, openEMS (~/.local/bin/openems-python), Nix and Python 3.13 from Hertzon or uv.
 set -euo pipefail
 here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
@@ -25,9 +27,10 @@ HERTZON=0.5.7;  HERTZON_SHA=8b3a533683265a5c30bf768e0a30547ebf13435157565d0ebde6
 
 mirror="${RFSOLVE_MIRROR:-}"
 if [ -n "$mirror" ]; then
-  mirror="$(cd "$mirror" && pwd)"; [ -d "$mirror/git" ] || { echo "$mirror is no copy that extra/mirror.sh made." >&2; exit 1; }
+  mirror="$(cd "$mirror" && pwd)"; [ -d "$mirror/git" ] || [ -d "$mirror/python" ] || { echo "$mirror is no copy that extra/mirror.sh or extra/offline.py made." >&2; exit 1; }
   export PIP_NO_INDEX=1 PIP_FIND_LINKS="$mirror/python"
 fi
+python="${RFSOLVE_PYTHON:-/usr/bin/python3}"
 source_of() { if [ -n "$mirror" ]; then echo "file://$mirror/git/$1.git"; else echo "https://github.com/$1"; fi; }
 fetch() { if [ -n "$mirror" ]; then cp "$mirror/files/$(basename "$1")" "$2"; else curl -fsSL -o "$2" "$1"; fi; }      # a release file
 
@@ -49,15 +52,20 @@ check() {
 }
 yes=""; [ "${1:-}" != --yes ] || { yes=1; shift; }
 if [ "${1:-}" = --check ]; then say "Test"; check; exit; fi
-case "${1:-}" in ''|--convert|--kicad) ;; *) echo "Unknown: $1. Possible: --convert, --kicad, --check, --yes" >&2; exit 2;; esac
+case "${1:-}" in ''|--convert|--kicad|--menu) ;; *) echo "Unknown: $1. Possible: --convert, --kicad, --menu, --check, --yes" >&2; exit 2;; esac
 
 get_rfsim() {      # its reader of KiCad boards
   [ "$(cat "$home/rfsim/.version" 2>/dev/null || true)" != "$RFSIM" ] || return 0
   say "RFsim $RFSIM"
   local tmp; tmp="$(mktemp -d)"
-  git clone -q "$(source_of NBalciunas/kicad-rfsim)" "$tmp/r"
-  git -C "$tmp/r" fetch -q origin "$RFSIM_ALL"
-  git -C "$tmp/r" checkout -q "$RFSIM_ALL"
+  if [ -n "$mirror" ] && [ -s "$mirror/files/kicad-rfsim-$RFSIM_ALL.tar.gz" ]; then
+    tar --no-same-owner -xzf "$mirror/files/kicad-rfsim-$RFSIM_ALL.tar.gz" -C "$tmp" && mv "$tmp/kicad-rfsim-$RFSIM_ALL" "$tmp/r"
+  else
+    command -v git >/dev/null || { echo "git is needed." >&2; exit 1; }
+    git clone -q "$(source_of NBalciunas/kicad-rfsim)" "$tmp/r"
+    git -C "$tmp/r" fetch -q origin "$RFSIM_ALL"
+    git -C "$tmp/r" checkout -q "$RFSIM_ALL"
+  fi
   mkdir -p "$home/rfsim"
   cp -r "$tmp/r/plugins" "$tmp/r/LICENSE" "$home/rfsim/"
   echo "$RFSIM" > "$home/rfsim/.version"
@@ -66,15 +74,22 @@ get_rfsim() {      # its reader of KiCad boards
 start_menu() {     # the command, and the window in the menu of the desktop
   local command="${RFSOLVE_COMMAND:-$here/rfsolve}"               # set by an installed package, which has its command already
   [ -n "${RFSOLVE_COMMAND:-}" ] || ln -sfn "$here/rfsolve" "$HOME/.local/bin/rfsolve"
+  local n f
+  [ -n "${RFSOLVE_COMMAND:-}" ] || for n in look solve compare translate schematic tolerances sizes browse new window start; do      # as in core/recipes.py; a test compares them
+    f="$HOME/.local/bin/rf-$n"
+    if [ -e "$f" ] && [ "$(basename "$(readlink -f "$f")")" != rfsolve ]; then echo "NOTE: $f is another program and stays. Use: rfsolve do $n"; else ln -sfn "$here/rfsolve" "$f"; fi
+  done
   local menu="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
   mkdir -p "$menu"
   printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=rfsolve: translate layouts' 'Comment=KiCad, DXF, Sonnet, Genesys, circuitRF and Hertzon' \
     "Exec=\"$command\" window %F" 'Icon=applications-engineering' 'Terminal=false' 'Categories=Development;Electronics;Engineering;' > "$menu/rfsolve.desktop"
+  printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=rfsolve: start' 'Comment=Look at a design, solve, compare, translate, tolerances and sizes' \
+    "Exec=\"$command\" do start %f" 'Icon=applications-engineering' 'Terminal=false' 'Categories=Development;Electronics;Engineering;' > "$menu/rfsolve-start.desktop"
 }
 
 mkdir -p "$home" "$HOME/.local/bin"
+if [ "${1:-}" = --menu ]; then start_menu; exit; fi
 if [ "${1:-}" = --kicad ]; then
-  command -v git >/dev/null || { echo "git is needed." >&2; exit 1; }
   get_rfsim
   /usr/bin/python3 -c 'import pcbnew' 2>/dev/null || { echo "The reader is here, but KiCad 10 with its Python module is not: https://www.kicad.org/download/" >&2; exit 1; }
   say "Done. KiCad boards can be read and written"
@@ -130,18 +145,18 @@ elif [ -z "$now" ] || may_update circuitRF "$now" "$CRF"; then
 fi
 if [ "$(cat "$home/main/.version" 2>/dev/null || true)" != "$MOM25D $FIELDFORGE" ]; then
   say "mom25d and Fieldforge"
-  /usr/bin/python3 -m venv --clear "$home/main"
-  "$home/main/bin/pip" install -q --disable-pip-version-check matplotlib scikit-rf gdstk gmsh h5py \
-    "mom25d[fast,odb,dxf] @ git+$(source_of erdarnel/mom25d)@$MOM25D_ALL#subdirectory=Engine" \
-    "fieldforge @ git+$(source_of 0xSufi/fieldforge)@$FIELDFORGE_ALL"
+  mom="mom25d[fast,odb,dxf] @ git+$(source_of erdarnel/mom25d)@$MOM25D_ALL#subdirectory=Engine"; forge="fieldforge @ git+$(source_of 0xSufi/fieldforge)@$FIELDFORGE_ALL"
+  if [ -n "$mirror" ] && ls "$mirror"/python/mom25d-*.whl >/dev/null 2>&1; then mom="mom25d[fast,odb,dxf]"; forge=fieldforge; fi      # built already
+  "$python" -m venv --clear "$home/main"
+  "$home/main/bin/pip" install -q --disable-pip-version-check matplotlib scikit-rf gdstk gmsh h5py "$mom" "$forge"
   echo "$MOM25D $FIELDFORGE" > "$home/main/.version"
 fi
 now="$(cat "$home/emerge/.version" 2>/dev/null || true)"
 if newer "$now" "$EMERGE"; then say "EMerge $now is newer than the tested $EMERGE. It stays"
 elif [ "$now" != "$EMERGE" ]; then
   say "EMerge $EMERGE (large)"
-  py=""
-  [ -x "$HOME/.local/share/hertzon/.venv/bin/python" ] && py="$(readlink -f "$HOME/.local/share/hertzon/.venv/bin/python")"
+  py="${RFSOLVE_PYTHON:-}"
+  [ -n "$py" ] || ! [ -x "$HOME/.local/share/hertzon/.venv/bin/python" ] || py="$(readlink -f "$HOME/.local/share/hertzon/.venv/bin/python")"
   [ -n "$py" ] || py="$(uv python find 3.13 2>/dev/null || true)"
   if [ -z "$py" ] && [ -s "$mirror/files/python-3.13.tar.gz" ]; then mkdir -p "$home/python" && tar --no-same-owner -xzf "$mirror/files/python-3.13.tar.gz" -C "$home/python"; py="$(ls "$home"/python/*/bin/python3.13 | head -1)"; fi
   if [ -z "$py" ]; then say "NOTE: EMerge is left out: it needs Python 3.13. Install uv, then: uv python install 3.13, and run this again"
@@ -153,7 +168,8 @@ elif [ "$now" != "$EMERGE" ]; then
 fi
 get_rfsim
 if ! "$home/rflayout/bin/qucsrflayout" --version >/dev/null 2>&1; then
-  if ! command -v nix >/dev/null; then say "NOTE: Qucs-RFlayout is left out: it needs Nix (https://nixos.org/download/). Only layouts from a Qucs-S schematic need it"
+  if [ -n "$mirror" ] && [ ! -s "$mirror/nix/qucsrflayout" ]; then say "NOTE: Qucs-RFlayout is left out: it is not in $mirror. Only layouts from a Qucs-S schematic need it"
+  elif ! command -v nix >/dev/null; then say "NOTE: Qucs-RFlayout is left out: it needs Nix (https://nixos.org/download/). Only layouts from a Qucs-S schematic need it"
   else
   say "Qucs-RFlayout"
   if [ -n "$mirror" ]; then

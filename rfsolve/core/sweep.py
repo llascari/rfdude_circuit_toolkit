@@ -227,10 +227,11 @@ def run(a, s, sch, out, version, tell=print, rough=None):
         if s["mesh_check"]:
             texts["mesh"] = native.text({}, 2)
             todo_ok.append(("mesh", {}))
-        files = native_sonnet.collect(native, texts, out, tell, "the same command again")
-        if files is None:
+        got = native_sonnet.solved(a, native, texts, out, s, todo_ok, tell)
+        if got is None:
             return None
-        return _report(s, sch, todo, todo_ok, d, drawn, names, files, {}, out, version, tell, rough, model, word)
+        files, failed = got
+        return _report(s, sch, todo, todo_ok, d, drawn, names, files, failed, out, version, tell, rough, model, word, getattr(a, "so_far", False))
     texts = {n: json.dumps(study.changed(b.model, {}, d), sort_keys=True) for n, b in drawn.items()}
     if s["mesh_check"] and s["solver"] == "mom25d":
         texts["mesh"] = json.dumps(study.changed(d.model, {}, d, 0.93), sort_keys=True)
@@ -238,13 +239,15 @@ def run(a, s, sch, out, version, tell=print, rough=None):
     files, not_solved = study.solve(s, todo_ok, d.model, d, out, version, a, tell, texts)
     version = study.made_by(files, s["solver"], version)
     failed.update(not_solved)
-    return _report(s, sch, todo, todo_ok, d, drawn, names, files, failed, out, version, tell, rough, model, word)
+    return _report(s, sch, todo, todo_ok, d, drawn, names, files, failed, out, version, tell, rough, model, word, getattr(a, "so_far", False))
 
 
-def _report(s, sch, todo, todo_ok, d, drawn, names, files, failed, out, version, tell, rough, model, word):
+def _report(s, sch, todo, todo_ok, d, drawn, names, files, failed, out, version, tell, rough, model, word, so_far=False):
     import skrf
     import sweep_report
     nets = {n: skrf.Network(str(f)) for n, f in files.items()}
+    if "nominal" not in nets:
+        raise SystemExit("There is no nominal result yet, and every result is compared with it.")
     what = study.looked_for(nets["nominal"], s)
     got = measured({n: x for n, x in nets.items() if n != "mesh"}, [c for c in todo_ok if c[0] != "mesh"], what, names, s)
     noise = {k: abs(v - got["nominal"][k]) for k, v in study.measure(nets["mesh"], what).items() if v is not None} if "mesh" in nets else {}
@@ -261,6 +264,6 @@ def _report(s, sch, todo, todo_ok, d, drawn, names, files, failed, out, version,
     kept = {} if s.get("native") else keep(sch, todo, drawn, files, out, here, s["band"], rough, model)
     report = sweep_report.write(s, d, [c for c in todo if c[0] in got], nets, what, got, noise, names, failed, sch.stem, version, here, [c for c in todo if c[0] in kept], (word, model.program if model else "Qucs-S"))
     tell("Report: %s" % report)
-    if failed:
+    if failed and not so_far:
         raise SystemExit("NOT EVERY CASE has a result: %d of %d are missing." % (len(failed), len(todo)))
     return report

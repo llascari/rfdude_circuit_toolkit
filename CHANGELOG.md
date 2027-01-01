@@ -2,12 +2,18 @@
 
 What changed for the user, newest first. The rules for versions: [docs/releases.md](docs/releases.md).
 
-## 0.1.0, not released yet
+## 0.1.0, 2027-01-01
 
-The first version. Until it is released, a copy from Git calls itself `0.1.0.dev0` and names its commit.
+The first release. Nothing has to be solved or converted again: there was no release before it. A copy from Git that is older calls itself `0.1.0.dev0`.
 
 **What it does**
 
+- **The usual jobs by name:** `rf-solve`, `rf-compare`, `rf-translate`, `rf-tolerances` and more ask for what is missing, show the full command and start it, at the command line or with `--window`. [The list](docs/howto.md#the-usual-jobs-by-name).
+- **One window for everything:** `rf-start`, also in the menu of the desktop. Choose a design, see it, click the job. A field for every option is under "More options".
+- **Follow a run and look through its cases:** `rf-browse` shows a tolerance run or sweep while it works: state, progress, the log of the solver, the copper of a case, and any S-parameters of any cases in one plot. It can report on the cases solved so far, stop the run after a question, and save a variant as a new design. [How](docs/howto.md#follow-a-run-and-look-through-its-cases).
+- **No run ends by accident:** every window asks before it stops a run, and the safe answer is the one that Enter gives.
+- **Any design can be solved directly:** `rf-solve my_filter.sonx`, also DXF, Genesys and schematics. It is converted only if the solver needs a board, compared with the original, and never changed itself. [What happens to it](docs/howto.md#solve-a-design-of-another-program-directly).
+- **You see the copper first:** the form of `rf-solve --window` draws each design when you choose it, and `--show` opens the picture and the report.
 - **Solve:** `rfsolve run` takes a KiCad board, or a design from Qucs-S, circuitRF, DXF, Genesys or Sonnet, to six open-source field solvers and puts the results into one plot, on this computer or on several (`--fleet`).
 - **Translate:** `rfsolve convert` takes layouts and schematics between KiCad, Genesys, Qucs-S, circuitRF, LTspice, Sonnet, Hertzon and DXF, one or many, and checks each file that it writes. [What goes where](docs/translate.md).
 - **A schematic from a layout**, made from its lines, tees, coupled lines, gaps, R, L, C and so on. `rfsolve elements` shows what in a layout only a field solver can calculate.
@@ -16,15 +22,17 @@ The first version. Until it is released, a copy from Git calls itself `0.1.0.dev
 - **A FreeCAD model from any layout:** `rfsolve convert my_filter.kicad_pcb --to freecad` gives each line a width and a length with a name, ready for `rfsolve sweep`. Vias are in it.
 - **A Python script for EMerge from any layout:** `rfsolve convert <board> --to emerge` writes one file with comments that draws, meshes and solves the board, and needs only EMerge. [For experiments](docs/howto.md#experiment-with-emerge-in-python).
 - **Tolerances and sizes:** `rfsolve study` shows what the board maker's tolerances do, with an estimate of the yield; `rfsolve sweep` tries other sizes of a Qucs-S schematic or of a [FreeCAD model](docs/howto.md#a-freecad-model-also-with-other-sizes).
-- **Tolerances and sweeps of a Sonnet project without translation:** `rfsolve study my.sonx` and `rfsolve sweep my.sonx` write copies of the project in which only the chosen values differ, and make the report from what your Sonnet solved. [How](rfsolve/README.md#a-sonnet-project-in-its-own-format).
+- **Tolerances and sweeps of a Sonnet project without translation:** `rfsolve study my.sonx` and `rfsolve sweep my.sonx` write copies of the project in which only the chosen values differ, and make the report from what your Sonnet solved. If Sonnet is on the computer, one button or `--solve` starts it. [How](rfsolve/README.md#a-sonnet-project-in-its-own-format).
 - **Files for Sonnet, Genesys and LTspice** are named in the README as a main purpose, with [what each program gets](README.md#files-for-sonnet-genesys-and-ltspice).
 - **Each run writes a report**, `report.md` and `report.pdf` in the results folder: how far the solvers are apart, the curves, the schematic, the copper that they got, and how each one was solved. `rfsolve compare` makes it from older results too. [What is in it](rfsolve/README.md#start-your-own-board-in-four-steps).
 - **Does each example agree with the file it came from?** `rfsolve examples --truth` compares every board in `circuits/` with its [origin file](circuits/README.md#origin-files-one-for-each-open-format) and its schematic. With `--solve` a solver must also give the values that somebody else measured, published or calculated. `[truth]` in `circuit.toml` names them.
 - **Windows** for translating, tolerances and sizes: `rfsolve window`, `study --window`, `sweep --window`. [Guide with pictures](docs/guide.md).
 - **Gerber, GDSII, STEP, FreeCAD (also with other sizes), SVG, PDF and other board programs:** [the way in for each](docs/other-formats.md), and out to GDSII, with four small tools in `rfsolve/extra/`. A whole Gerber set goes in at once, with its drills as vias. GDSII brings its vias too, if you name their layer.
+- **No silent giants:** mom25d says at once how many unknowns a board has, and does not begin one with more than 100,000 unless you add `--large`.
 - **A solver cannot bring the computer down:** on this computer too, `run`, `study`, `sweep` and `vary` limit its memory (80 % of what is free, or `--memory`).
 - **Newer solvers are welcome.** `rfsolve trial` solves test circuits with each new release and with the one that is here, and says if it is good. [How we keep up](docs/updates.md).
 - **A private copy of all that the installer fetches:** `rfsolve/extra/mirror.sh`, and `RFSOLVE_MIRROR=<folder> rfsolve/install.sh` installs from it without the internet. [Why and how](docs/updates.md#a-private-copy-for-the-day-when-something-is-gone).
+- **For computers without the internet:** one download for Linux, Windows or macOS with everything in it, and a script that collects the solvers too on a USB drive. [How](docs/install.md#without-the-internet).
 - **[How do I …?](docs/howto.md)** Short answers with one command each, also for the other programs around it.
 - **Demos:** `demos/showcase.sh` shows all of this with the circuits here and the solvers that are installed, on one page with pictures; [one script for each](demos/README.md).
 - **For other programs:** the [neutral netlist](docs/rfnet.md), `.rfnet`, and `translate.py`, which needs only Python. [Schemas](docs/schemas/) for it and for the settings files.

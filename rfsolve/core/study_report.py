@@ -202,6 +202,7 @@ def curves(todo, nets, what, s, base, path):
     corner, chance = ([c for c, _ in todo if c.startswith(w) and c in nets] for w in ("corner_", "random-"))
     groups += [("all corners", corner, None)] if corner else []
     groups += [("%d random boards" % len(chance), chance, None)] if chance else []
+    groups = groups or [("nothing else is solved yet", [], None)]
     plt, fig, ax = _figure(len(paths), len(groups), figsize=(max(7, 4.6 * len(groups)), 3.7 * len(paths)), squeeze=False, sharey="row", sharex=True)
     for row, p in zip(ax, paths):
         g, y0 = curve(nets["nominal"], p)
@@ -216,7 +217,7 @@ def curves(todo, nets, what, s, base, path):
                 for c, col in zip(group, (LOW, HIGH)):
                     v = dict(todo)[c][n]
                     a.plot(*curve(nets[c], p), color=col if v > 0 else LOW, lw=1.6, label="%+.4g mm" % v if n in FROM_DRAWN else "%.4g %s" % (base[n] + v, VARY[n][1]))
-            else:
+            elif group:
                 every = np.stack([curve(nets[c], p)[1] for c in group])
                 a.fill_between(g, every.min(axis=0), every.max(axis=0), color="#86b6ef", lw=0, label="between all %d %s" % (len(group), "corners" if group is corner else "boards"))
                 for c in chance if group is chance and len(chance) <= 60 else ():

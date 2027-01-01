@@ -7,8 +7,8 @@ Decided by the maintainer on 2026-12-29, and built step by step. It has to be th
 | Thing | State |
 | --- | --- |
 | Neutral netlist, [`.rfnet`](rfnet.md): schematics | version 1, with rules 1 to 3 below, a [schema](schemas/rfnet-1.schema.json) and a sample in the tests |
-| Version, `rfsolve --version`, [`CHANGELOG.md`](../CHANGELOG.md) | built: 0.1.0.dev0, nothing released. In every report and written `.rfnet`; not shown in the windows yet |
-| Looking for a new version | built, on by default; tested with a made-up server only, because no release exists |
+| Version, `rfsolve --version`, [`CHANGELOG.md`](../CHANGELOG.md) | built. The first release is 0.1.0, of 2027-01-01. In every report and written `.rfnet`; not shown in the windows yet |
+| Looking for a new version | built, on by default; the tests use a made-up server |
 | `circuit.toml`, `study.toml`, `sweep.toml`, job files of `convert` | version 1 each, with rules 1 to 3 below, a [schema](schemas/) and a sample in the tests. One reader for all: [`settings_file.py`](../rfsolve/core/settings_file.py) |
 | Layouts | one record in the middle, [`Layout`](../rfsolve/core/formats/records.py), but only in memory. No neutral file |
 | Package | built: [`pyproject.toml`](../pyproject.toml), the small installation. Tried on Linux with Python 3.11 and 3.14, with the oldest and the newest packages it allows. [How to install](install.md). Not on PyPI |
@@ -28,9 +28,10 @@ Only the maintainer does it.
 2. A new version of a file format has its sample in `rfsolve/tests/samples/` and its schema.
 3. `CHANGELOG.md`: the version with its date. What to solve or convert again stands first.
 4. `rfsolve/core/VERSION`: the number without `.dev0`. Commit and push.
-5. `git tag v0.1.0`, push the tag, and make a **GitHub release** from it. Without the release `rfsolve update` finds nothing. The tag begins with `v`, and the release is not marked as a pre-release.
-6. Install it on another computer: `uv tool install git+https://github.com/llascari/rfdude_circuit_toolkit@v0.1.0`. Translate one file, and look at `rfsolve --version`.
-7. `VERSION` goes to the next number with `.dev0`, with a new part in the changelog. Commit and push.
+5. Actions > release > Run workflow: [`release.yml`](../.github/workflows/release.yml) builds the [packages for computers without the internet](install.md#without-the-internet), and installs and uses each one on its system. It publishes nothing. Green?
+6. `git tag v0.1.0`, and push the tag. The same workflow then makes a **draft release** with the packages, `rfsolve-offline.py`, the checksums and the part of the changelog. Read it, and press **Publish release**. Until then nobody sees it, and `rfsolve update` finds nothing. The tag begins with `v`, and the release is not marked as a pre-release.
+7. Install it on another computer: `uv tool install git+https://github.com/llascari/rfdude_circuit_toolkit@v0.1.0`. Translate one file, and look at `rfsolve --version`.
+8. `VERSION` goes to the next number with `.dev0`, with a new part in the changelog. Commit and push.
 
 ## Looking for a new version
 
@@ -39,7 +40,6 @@ Only the maintainer does it.
 - **It only tells:** one line at the bottom of the window, or one line at the end of a command on a terminal. Never in a script or on the lab computers. It never installs by itself.
 - **Off** with `update_check = false` in `~/.config/rfsolve/settings.toml`, which `rfsolve update --off` writes, or `RFSOLVE_NO_UPDATE_CHECK=1`.
 - **`rfsolve update`** asks now, and shows where the notes are and how to get the new version.
-- Until the first release the answer is "not found", and it stays silent.
 
 ## File formats
 

@@ -13,6 +13,8 @@ import tomllib
 from pathlib import Path
 
 import freecad
+import guard
+import live
 import settings_file
 import study
 import sweep
@@ -101,7 +103,7 @@ class Window:
         self.text = {k: tk.StringVar(root) for k in ("band", "levels", "solver", "quality", "random", "distribution")}
         for i, (key, name, tip) in enumerate((("band", "Band, GHz", "For example 18:33. Empty: the band of the circuit folder"),
                                               ("levels", "Follow the edges at, dB", "So many dB below the best nominal value. For example 3, 10, 20"),
-                                              ("solver", "Solver", "sonnet: writes one project for each case, to solve with your own licence. Start then makes the report"),
+                                              ("solver", "Solver", "sonnet: writes one project for each case, to solve with your own licence. The browser has a button for it"),
                                               ("quality", "Mesh", "Narrow gaps and circuits above 20 GHz need the fine mesh"),
                                               ("random", "Random boards", "0 is the fastest: only the limits. Or so many boards on which everything that is ticked has a random value, for the spread. Each hole on its own needs them: 10 if this is 0"),
                                               ("distribution", "Their distribution", "normal: a bell curve with the limits at 3 sigma. uniform: every value inside the limits as likely"))):
@@ -163,6 +165,10 @@ class Window:
         ttk.Button(foot, text="Open folder", command=lambda: self.open_file(".")).grid(row=0, column=3, padx=(6, 0))
         self.report = ttk.Button(foot, text="Open report", command=lambda: self.open_file("report"))
         self.report.grid(row=0, column=4, padx=(6, 0))
+        self.browse = ttk.Button(foot, text="Browse the cases", command=self.open_browser)
+        self.browse.grid(row=2, column=3, columnspan=2, sticky="ew", padx=(6, 0), pady=(6, 0))
+        Tip(self.browse, "All cases in a table, with the copper and the curves of each. Opens by itself after a run")
+        self.browse_after, self.browser = False, None
         self.bar = ttk.Progressbar(foot, mode="determinate")
         self.bar.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(8, 0), padx=(0, 6))
         self.look = ttk.Button(foot, text="Show changes", command=lambda: self.run(listing=True))
@@ -170,11 +176,11 @@ class Window:
         Tip(self.look, "Draw the changed copper. Nothing is solved")
         self.go = ttk.Button(foot, text="Start", style="Go.TButton", command=self.run)
         self.go.grid(row=1, column=3, sticky="ew", padx=(6, 0), pady=(8, 0))
-        self.stop = ttk.Button(foot, text="Stop", command=self.end, state="disabled")
+        self.stop = ttk.Button(foot, text="Stop …", command=self.ask_stop, state="disabled")
         self.stop.grid(row=1, column=4, sticky="ew", padx=(6, 0), pady=(8, 0))
         Tip(self.stop, "Solved cases stay. Start goes on from there")
         self.status = ttk.Label(foot, text="", anchor="w")
-        self.status.grid(row=2, column=0, columnspan=5, sticky="ew", pady=(6, 0))
+        self.status.grid(row=2, column=0, columnspan=3, sticky="ew", pady=(6, 0))
         root.protocol("WM_DELETE_WINDOW", self.close)
         self.show_mode()
         self.fill(self.tool.settings())
@@ -499,6 +505,15 @@ class Window:
             return convert.show(f)
         self.say("There is nothing to open yet for these settings.", True)
 
+    def open_browser(self):
+        """A program of its own: it stays when this window is closed."""
+        import browse
+        out = Path(self.out.get()).expanduser() if self.out.get().strip() else None
+        here = None if not out or not out.is_dir() else out if live.running(out) else self.result() or next(iter(browse.folders(out)), None)
+        if not here:
+            return self.say("There are no solved cases yet. Press Start.", True)
+        self.browser = browse.beside(here)
+
     # ---- the run
 
     def run(self, listing=False):
@@ -592,13 +607,20 @@ class Window:
         self.process.stdout.close()
         self.process = None
         self.lock(False)
-        stopped = code < 0
+        live.was_stopped(Path(self.out.get()).expanduser())
+        stopped = code < 0 or self.last.startswith("Stopped by you")
         self.values()
         if code == 0 and not self.listing:
             self.bar.configure(value=self.bar.cget("maximum"))
         if code == 0 and not self.listing and self.result():
             self.shown.set("curves")
             self.say("Done. %s" % self.last)
+            if self.browse_after and not (self.browser and self.browser.poll() is None):      # one that is open shows the report by itself
+                self.open_browser()
+        elif code == 0 and not self.listing and (live.read(Path(self.out.get()).expanduser()) or {}).get("ended") == live.WAITING:
+            self.say("The Sonnet projects are written. The browser shows the cases that wait, with a button to solve them if Sonnet is here")
+            if self.browse_after and not (self.browser and self.browser.poll() is None):
+                self.open_browser()
         elif code == 0:
             self.say("This is what changes. Press Start to solve." if self.listing else self.last)
         else:
@@ -608,13 +630,29 @@ class Window:
         self.changed = changed
         self.draw()
 
+    def ask_stop(self):
+        """True if nothing runs any more."""
+        if not self.process:
+            return True
+        out = Path(self.out.get()).expanduser()
+        how = guard.ask(self.root, "Solved cases stay, and Start goes on from there. To stop now gives up the case that is being solved.", after=live.running(out))
+        if how == guard.AFTER and live.running(out):
+            live.stop(out, how)
+            self.say("Stops after this case …")
+        elif how == guard.NOW:
+            self.end()
+            return True
+        return not self.process
+
     def end(self):
         if self.process:
             system.end(self.process, now=False)                                     # the command and its solver
             self.say("Stopping …")
 
     def close(self):
-        self.end()
+        """Closing the window would end the run, so it asks too."""
+        if not self.ask_stop():
+            return
         self.root.destroy()
 
 
@@ -629,5 +667,7 @@ def main(design=None, settings=None, mode="study"):
         raise SystemExit("No window can be opened here (%s). `rfsolve study` does the same without one." % e)
     root.geometry("%dx%d" % (min(1400, root.winfo_screenwidth() - 60), min(860, root.winfo_screenheight() - 100)))
     import update
-    update.in_window(Window(root, design, settings, mode))
+    w = Window(root, design, settings, mode)
+    w.browse_after = True
+    update.in_window(w)
     root.mainloop()

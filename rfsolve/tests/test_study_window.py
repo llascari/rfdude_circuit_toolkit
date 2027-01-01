@@ -43,7 +43,7 @@ class Windows(test_window.Base):
         w.go.invoke()
         self.wait(w)
         self.assertEqual({f.stem for f in (self.dir / "diplexer-kband/diplexer_study/sonnet").glob("*.sonx")}, {"nominal", "er-low", "er-high"})
-        self.assertIn("Then the same command again makes the report", w.status.cget("text"))
+        self.assertIn("with a button to solve them", w.status.cget("text"))
 
     @KICAD
     def test_holes_are_there_when_the_board_has_some(self):
@@ -148,7 +148,11 @@ class Windows(test_window.Base):
         while not (out / "cases/nominal/key").exists() and time.time() < end:
             self.root.update()
             time.sleep(0.01)
-        w.stop.invoke()
+        with mock.patch.object(study_window.guard, "ask", return_value="keep"):                 # a slip of the hand
+            w.stop.invoke()
+        self.assertIsNotNone(w.process)
+        with mock.patch.object(study_window.guard, "ask", return_value="now"):
+            w.stop.invoke()
         self.wait(w)
         self.assertIn("Stopped", w.status.cget("text"))
         self.assertEqual(study.reports(out), [])

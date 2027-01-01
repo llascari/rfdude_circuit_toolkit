@@ -47,9 +47,7 @@ class Study(unittest.TestCase):
         import skrf
         self.calls = []
 
-        def run(cmd, **k):
-            if "one" not in [str(c) for c in cmd]:
-                return real(cmd, **k)
+        def run(cmd, *a, **k):
             board, out = map(Path, cmd[cmd.index("one") + 2:][:2])
             m = json.loads(board.read_text())
             self.calls.append(out.name)
@@ -64,8 +62,7 @@ class Study(unittest.TestCase):
             s[:, 0, 0] = s[:, 1, 1] = np.sqrt(1 - s21 ** 2)
             skrf.Network(f=f, s=s, z0=50, f_unit="ghz").write_touchstone("mom25d", dir=str(out))
             return mock.Mock(returncode=0, stdout="", stderr="")
-        real = subprocess.run
-        return mock.patch.object(study.subprocess, "run", side_effect=run)
+        return mock.patch.object(limits, "run", side_effect=run)
 
     def go(self, d, broken=(), **k):
         s = study.settings(**dict(dict(tolerance=["height=0.02", "etch=0.01mm"], band="5:6.6"), **k))

@@ -57,7 +57,7 @@ Never use these alone if the reader could take them for something else.
 | `emerge` | EMerge | 3D finite elements, fixed mesh | open |
 | `openems` | openEMS | 3D time domain | open |
 
-**Commercial**, usable if you have your own licence. `rfsolve` never starts them to solve something. It writes their files, reads their files, and shows results that they saved beside the others:
+**Commercial**, usable if you have your own licence. `rfsolve` starts only Sonnet, and only [when you ask for it](rfsolve/README.md#a-sonnet-project-in-its-own-format). It writes their files, reads their files, and shows results that they saved beside the others:
 
 | Program | Its solver | Around the board | With `rfsolve` |
 | --- | --- | --- | --- |
@@ -145,6 +145,7 @@ Files that are no designs:
 - **Layout record** (`Layout`): one layout in memory between two file formats: copper, stackup, ports, vias, parts, box, band. A **format table** says what each file format can hold of it.
   **Lost** means left out with a message, **approximated** a little different, **refused** not written because it would be another circuit.
 - **Schematic record** (`Schematic`): the same for a drawn schematic: parts with their pins, nets and sizes, wires, formulas, one board, band. **Laid out anew**: written with named nets in place of wires, because the drawing in the source does not show its connections.
+- **Recipe**: one of the [usual jobs by name](docs/howto.md#the-usual-jobs-by-name), such as `rf-solve`: it asks for what is missing and starts an ordinary `rfsolve` command. Not a job file, which stores the answers of one translation.
 - **Conversion job file** (`.toml`): inputs, formats and answers for `rfsolve convert`. An **answer** is what a file does not say itself, such as the stackup of a DXF.
 - **Recognized schematic**: a schematic that was made from the copper of a layout, from its [standard elements](#board-and-materials). A **proposal**: it can be another circuit than the designer meant, so compare it with a field solver.
 - **Read back**: a file that we wrote is read again and compared with its source. It finds faults of the writer, not of the reader: both sides come through our own readers.
@@ -177,6 +178,7 @@ Files that are no designs:
 - **Study**: one tolerance analysis, with all that it needs in a `study.toml`: [`rfsolve study`](rfsolve/README.md#what-tolerances-do).
 - **Registration error**: all holes of a board are shifted together against the copper. A **random drill error** (`scatter`) shifts each hole on its own.
 - **In its own format** (a study or sweep): each case is a copy of the original project with only the chosen values changed, not a project made anew from the prepared board. [Which programs](docs/howto.md#know-which-designs-can-be-varied-in-their-own-format).
+- **Report on a part**: a report on the cases that are solved so far, made while a run works or after it was stopped. It says how many cases are missing. The report at the end of a run is the full one.
 - **Random board**: a case on which everything that varies has a random value inside its limits.
 - **Corner**: a case with every value at one of its limits.
 - **Yield**: the share of boards that meet all limits of the design. An **estimated yield** comes from a fit to a few solved cases, a **solved** one from counting solved random boards. Say which.

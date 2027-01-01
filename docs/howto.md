@@ -2,13 +2,46 @@
 
 Short answers, each with a command and a link to the details. Windows, step by step: [user guide](guide.md). Words: [glossary](../GLOSSARY.md). What another program does well is not built in here: then the answer is its command.
 
+**Begin here:** [the usual jobs by name](#the-usual-jobs-by-name)
+
 **Get a design in:** [KiCad](#a-kicad-board) · [Gerber](#gerber-files) · [FreeCAD](#a-freecad-model-also-with-other-sizes) · [DXF, SVG, PDF](#a-drawing-dxf-svg-or-pdf) · [STEP, GDSII](#step-or-gdsii) · [Altium, Eagle and others](#a-board-of-altium-eagle-or-another-program) · [Sonnet, Genesys, Qucs-S, circuitRF, LTspice](#a-design-of-another-rf-program)
 
-**Solve and understand:** [first look](#solve-a-board-for-the-first-time) · [which solver](#choose-a-solver) · [is it right?](#know-whether-a-result-is-right) · [solver or circuit model](#know-whether-a-circuit-simulator-is-enough) · [parts R, L, C](#solve-a-board-with-r-l-and-c) · [tolerances, yield](#see-what-tolerances-do) · [other sizes](#try-other-sizes) · [long work on other computers](#give-long-work-to-other-computers) · [without translation](#know-which-designs-can-be-varied-in-their-own-format) · [compare with a measurement](#compare-with-a-measurement)
+**Solve and understand:** [first look](#solve-a-board-for-the-first-time) · [which solver](#choose-a-solver) · [is it right?](#know-whether-a-result-is-right) · [solver or circuit model](#know-whether-a-circuit-simulator-is-enough) · [parts R, L, C](#solve-a-board-with-r-l-and-c) · [tolerances, yield](#see-what-tolerances-do) · [other sizes](#try-other-sizes) · [follow a run, look through its cases](#follow-a-run-and-look-through-its-cases) · [long work on other computers](#give-long-work-to-other-computers) · [without translation](#know-which-designs-can-be-varied-in-their-own-format) · [compare with a measurement](#compare-with-a-measurement)
 
 **Get something out:** [other RF programs](#take-a-design-to-another-rf-program) · [a Python script for EMerge](#experiment-with-emerge-in-python) · [Gerber, STEP, PDF, a picture](#make-gerber-step-pdf-or-a-picture-of-a-board) · [GDSII](other-formats.md#gdsii) · [a schematic from a layout](#make-a-schematic-from-a-layout)
 
 **Trouble:** [short questions and answers](#short-questions-and-answers)
+
+## The usual jobs by name
+
+```bash
+rf-solve my_filter.kicad_pcb 0.5:6        # or only rf-solve: it asks for the rest
+rf-solve my_filter.kicad_pcb --window     # the same, filled in and started in a window
+rf-start                                  # one window for all of them: choose a design, see it, click the job
+rfsolve do                                # the list in the terminal, to choose from
+```
+
+| Command | Job | Starts |
+| --- | --- | --- |
+| `rf-look` | what is on a layout, and which copper is a [standard element](../GLOSSARY.md#board-and-materials). Solves nothing | `check` for a board or circuit folder, and `elements` |
+| `rf-solve` | solve once, with the quick solver mom25d | `run` |
+| `rf-compare` | solve with several solvers: `quick` (mom25d, circuitRF, Hertzon, as far as they are here), `all`, or names | `run` |
+| `rf-translate` | into the files of other programs | `convert` |
+| `rf-schematic` | a schematic from a layout | `convert` |
+| `rf-tolerances` | what the limits of the board maker do | `study` |
+| `rf-sizes` | try other values for named sizes | `sweep` |
+| `rf-browse` | [follow a run, and look through its cases](#follow-a-run-and-look-through-its-cases) | `browse` |
+| `rf-new` | a starter board | `new` |
+| `rf-window` | translate with the mouse | `window` |
+| `rf-start` | one window for all of these | the windows of the jobs |
+
+- **It shows the full `rfsolve` command first**, to copy, change or learn.
+- **The design comes first, then the rest, then any option of that `rfsolve` command:** `rf-solve my_filter.kicad_pcb 0.5:6 --fleet`. `rf-solve --help` names the words.
+- **Any design can be named**, not only a board: [what happens to it](#solve-a-design-of-another-program-directly).
+- **You always see the copper first.** The form draws it beside the fields as soon as a design is chosen, with the stackup and the impedance at the ports: exactly what the solvers will get. At the command line the picture is named before solving starts. `--show` opens it, and the report at the end.
+- **In a script**, where nobody can answer, it stops and says what is missing.
+- **`rf-compare` solves.** `rfsolve compare` is another thing: it writes the report again from results that exist.
+- **`--window`** opens [the windows for translating, tolerances and sizes](guide.md) where there is one, and a small form for the other jobs. Under **More options** the form has a field for every option of its command. Formats are boxes to tick. `--form` opens it for translating, tolerances and sizes too; in `rf-start` that is "All options …".
 
 ## Get a design in
 
@@ -110,6 +143,27 @@ rfsolve run circuits/open-stub --solvers mom25d                   # half a minut
 
 Open `report.pdf` in the results folder first ([what is in it](../rfsolve/README.md#start-your-own-board-in-four-steps)). Look at the copper before you believe a curve. [Finished ones to look at](example-reports.md). More numbers are in [`summary.txt`](../GLOSSARY.md#comparing-results).
 
+### Solve a design of another program directly
+
+```bash
+rf-solve my_filter.sonx                                           # its own band is used
+rf-tolerances my_filter.sonx er=0.05 --solve --browse             # stays a Sonnet project; your Sonnet solves it
+rf-tolerances my_filter.sonx er=0.05 --solver mom25d              # now it needs a board, and gets one
+```
+
+`run`, `check` and `study` take these files too. **A design is converted only if the chosen solver cannot use it as it is**, and your file is never changed:
+
+| Design | What becomes of it |
+| --- | --- |
+| Sonnet project, tolerances or sizes | nothing is converted: Sonnet solves changed copies of it |
+| Sonnet project, another solver | a board with the same copper, ports, stackup, roughness and band. A metal box comes along, and is used with `--box`. A result of Sonnet beside it is in the plot |
+| circuitRF layout | a board with its ports, stackup, vias and roughness |
+| DXF | a board with the same copper. Its stackup, and often its ports, are typed by you |
+| Genesys with a layout | a board |
+| A schematic of Genesys, circuitRF or LTspice, or a neutral netlist | it holds no layout. Qucs-RFlayout draws one from its sizes, and a line says so |
+
+The board is read again and compared with your design. The lines `same`, `note` and `NOT EXACT` say what came of it, and what would be another circuit is refused. It is in `my_filter_sonx_results/board/`. If you change that board by hand, it is not replaced.
+
 ### Choose a solver
 
 **For planar circuits** (lines, stubs, filters, patches on one layer) start with a planar solver, which meshes only the copper:
@@ -165,6 +219,25 @@ rfsolve study --window
 | a FreeCAD model with named sizes | [`rfsolve sweep`](#a-freecad-model-also-with-other-sizes) |
 | a Sonnet project with variables | [`rfsolve sweep`](../rfsolve/README.md#a-sonnet-project-in-its-own-format), on the project itself |
 | a KiCad board | change it by hand; height and εr go with [`rfsolve study`](../rfsolve/README.md#what-tolerances-do) |
+
+### Follow a run, and look through its cases
+
+```bash
+rf-browse my_filter.sch                # the design, or its results folder *_study or *_sweep
+rf-sizes my_filter.sch --browse        # starts the sweep and opens the browser with it
+```
+
+![A sweep that is running: two cases are chosen, with their copper and curves beside the nominal one](images/window-browse.png)
+
+- **State:** running, stopped, failed or finished, how many cases are solved, which one is being solved and since when, and about how long it still takes. Each case has its own state. A new result appears by itself.
+- **Look at cases:** click one, or several with Ctrl, to see the copper and curves beside the nominal ones. **Choose all** draws every case. Tick which curves you want: S11, S21 and so on, one or several. Each case has its colour, each S-parameter its kind of line. More than three cases go from light to dark blue in the order of the table, and the curve under the mouse is drawn thicker and named. Click a column to sort. A filter leaves the cases whose value lies in a range. A result with more power out than in is marked as not physical.
+- **Solver log:** what the solver says, while it says it. It follows the case that is being solved; click another case to read that one.
+- **Report now** makes a report on the cases that are solved so far, marked as made on a part. The run goes on. The full report is made at the end by itself, and the browser changes to it.
+- **Stop the run …** asks first. "Stop after this case" loses nothing. "Stop now" needs a tick and a second click, and gives up only the case that is being solved. Enter, Escape and closing the question all keep the run. Closing the browser does not stop anything. The same command later goes on where it stopped.
+- **Solve in Sonnet** is there when cases wait for Sonnet and it is on this computer. It uses [your own licence](../rfsolve/README.md#a-sonnet-project-in-its-own-format). Progress, log and stop are as for the other solvers.
+- **Use this one** saves a case of a sweep as a new design in a new folder. Nothing is written over. A case of a tolerance study cannot be used so: it is a board as it may come from the maker, not a design.
+
+Without a window: `rfsolve browse my_filter.sch --list` prints the table, `--report` makes the report on what is there. A run on other computers (`--fleet`) cannot be stopped here; its cases appear when they come back. Ctrl+C in a terminal stops a run at once, without a question.
 
 ### Give long work to other computers
 
@@ -294,7 +367,9 @@ A proposal, to be compared with a field solver. [What it can hold](../rfsolve/RE
 | Question | Answer |
 | --- | --- |
 | Why was a solver "skipped"? | The board has something that it cannot solve, and the line says what: parts or vias. The others go on. |
+| Can I install it on a computer without the internet? | Yes: [one download, or a USB drive with the solvers too](install.md#without-the-internet) |
 | Two solvers disagree. Which one is right? | Often neither quite. Read [the traps](solver-notes.md#traps) first, then use a finer mesh and a third solver. |
+| mom25d says "too large for a quick solve". | The thinnest slanted or curved copper sets the cells of the whole board, and a band that starts low needs long feed lines. Try `--quality fast` or a higher start of the band. `--large` begins it all the same: many minutes to hours, and tens of GB. |
 | The result is too good, like a bare line. | Look at the copper in the picture, and whether [parts touch](../rfsolve/README.md#rules-for-a-board). Until 2026-12-30 mom25d also [lost stubs with a round end](solver-notes.md#traps): solve such a board again. |
 | `from-dxf` cannot find my port. | The message names the nearest edge. Ports are in mm, whatever the unit of the drawing. |
 | Is the width at a port wrong? | It probably sits on a connector pad. [Cut the pad off](other-formats.md#gerber). |

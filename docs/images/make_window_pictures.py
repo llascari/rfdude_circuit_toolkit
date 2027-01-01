@@ -1,6 +1,6 @@
-"""Make the pictures of the windows for docs/guide.md again, after a change of a window.
+"""Make the pictures of the windows for docs/guide.md and docs/howto.md again, after a change of a window.
 
-    ~/.local/share/rfsolve/main/bin/python docs/images/make_window_pictures.py [translate] [study] [sweep] [freecad]
+    ~/.local/share/rfsolve/main/bin/python docs/images/make_window_pictures.py [translate] [study] [sweep] [freecad] [browse]
 
 The windows open only on a screen that nobody sees (Xvfb), are used through their buttons, and solve small circuits with mom25d. About three minutes for each kind.
 """
@@ -161,9 +161,36 @@ def freecad(root):
     picture(root, "freecad-2-results")
 
 
+def browse(root):
+    """A sweep that is running, with two of its cases chosen."""
+    import browse_window
+    import live
+    folder = circuit("shorted-stubs")
+    out = folder / "shorted_stubs_sweep"
+    p = subprocess.Popen([sys.executable, str(ROOT / "rfsolve/core/main.py"), "sweep", str(folder), "--vary", "Ls=7.8:8.6:0.2mm", "--vary", "Ws=0.8,1mm"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+    try:
+        end = time.time() + 600
+        while len(list(out.glob("cases/*/key"))) < 4:
+            if p.poll() is not None or time.time() > end:
+                raise SystemExit("The sweep did not get far enough for a picture.")
+            time.sleep(0.2)
+        w = browse_window.Window(root, out)
+        w.table.selection_set(w.table.get_children()[1:3])
+        w.shown_paths["S11"].set(True)
+        end = time.time() + 3
+        while time.time() < end:
+            root.update()
+            time.sleep(0.02)
+        picture(root, "browse")
+    finally:
+        if live.running(out):
+            live.stop(out, "now")
+        p.wait()
+
+
 def main(names):
     import tkinter as tk
-    known = dict(translate=translate, study=study, sweep=sweep, freecad=freecad)
+    known = dict(translate=translate, study=study, sweep=sweep, freecad=freecad, browse=browse)
     if set(names) - set(known):
         raise SystemExit("Known: %s" % ", ".join(known))
     p = screen()

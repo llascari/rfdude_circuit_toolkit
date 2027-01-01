@@ -16,6 +16,8 @@ methods agree, you can believe them. Where they do not, the plot shows it before
 
 **Sonnet and Genesys (Momentum)** are commercial solvers, and [making files for the commercial programs](../README.md#files-for-sonnet-genesys-and-ltspice) is a main purpose of `rfsolve`. With your own licence they are part of the comparison on your computer: it brings designs [to Sonnet](#to-sonnet) and takes the stored results of [Sonnet](#start-from-a-sonnet-project) and [Genesys](#start-from-a-genesys-workspace) into the same plot.
 
+**Nothing to remember:** [`rf-solve`, `rf-translate` and nine more](../docs/howto.md#the-usual-jobs-by-name) do the usual jobs by name and ask for what is missing. The rest of this page is about the full commands.
+
 ## Start: your own board in four steps
 
 ```bash
@@ -329,7 +331,7 @@ rfsolve to-sonnet my_filter.kicad_pcb --band 0.5:6       # my_filter.sonx: walls
 rfsolve to-sonnet ../circuits/diplexer-kband --box       # in the metal box of the circuit
 ```
 
-It takes what `run` takes: a KiCad board, a circuit folder or a circuitRF layout. `rfsolve` writes the project and does not start Sonnet. The settings:
+It takes what `run` takes: a KiCad board, a circuit folder or a circuitRF layout. `rfsolve` writes the project; you solve it in Sonnet. The settings:
 
 - Cells fit the copper, 8 or more across the narrow lines (`--cells`). The command says how far copper had to move to the grid: look at it.
 - Edge mesh and the ABS frequency sweep (Sonnet's adaptive one) are on. Metal is thin copper with its thickness and roughness; `--thick` makes two sheets.
@@ -369,9 +371,9 @@ It solves the nominal board and each parameter at both limits, and writes a repo
 - **Mesh check:** the nominal board is solved once more with cells 7 % smaller. A shift that is not clearly larger than that is marked and is not a result. It changes the cells of the nominal board only.
 - **Etching with mom25d:** as soon as a study lists etching, its cases, the nominal one too, get a [following grid](../GLOSSARY.md#solvers). Without it a grid line or cell more or less [looks like an effect](../docs/solver-notes.md#traps). The nominal curve of such a study can differ a little from that of `rfsolve run`, and adding etching later solves all cases again. A case takes up to twice as long.
 - **`--corners`** adds all limits at the same time, in every combination. Without it the report adds the shifts up.
-- Solved cases stay: the same command goes on where it stopped. `--fleet` uses [other computers](../docs/howto.md#give-long-work-to-other-computers).
+- Solved cases stay: the same command goes on where it stopped. [`rfsolve browse`](../docs/howto.md#follow-a-run-and-look-through-its-cases) follows a run, shows the log of the solver, and can report on a part or stop it. `--fleet` uses [other computers](../docs/howto.md#give-long-work-to-other-computers).
 - **With Sonnet:** `--solver sonnet` writes one project per case into `<board>_study/sonnet/`, all with the same cells, walls and reference planes. Solve them with your own licence, so that
-  `nominal.s3p` stands beside `nominal.sonx` and so on. The same command again then makes the report. `rfsolve` does not start Sonnet.
+  `nominal.s3p` stands beside `nominal.sonx` and so on. The same command again then makes the report. Or let `rfsolve` [start your Sonnet](#a-sonnet-project-in-its-own-format): `--solve`.
   Solved projects can be copied into `sonnet/` of a new folder, with their times (`cp -p`): if they are the same projects, they are not to be solved again.
 - **A Sonnet project stays a Sonnet project:** [its own section](#a-sonnet-project-in-its-own-format).
 
@@ -439,12 +441,13 @@ The report shows the changed copper, the curves, and each band edge over the val
 ```bash
 rfsolve study my_filter.sonx --tolerance height=5% --tolerance er=0.05 --tolerance etch=0.05mm
 rfsolve sweep my_filter.sonx --vary W1=0.8:1.2:0.1mm                      # a variable or dimension parameter of the project
-my_filter_study/sonnet/run_all.sh                                         # your Sonnet solves the copies; then the first command again makes the report
+rfsolve study my_filter.sonx --tolerance er=0.05 --solve --browse         # your Sonnet solves the copies now, and the browser follows it
 ```
 
 **Nothing is translated.** Each case is a copy of your project in which only the chosen values differ. Box, cells, mesh, ports and reference planes stay as you set them, and so does everything that `rfsolve` does not know. The original is not changed.
 
-- **Your Sonnet solves, not `rfsolve`.** `run_all.sh` starts `em` for each copy without a result, one after the other. You can also open the copies in Sonnet; each result, `.s2p` or with your number of ports, belongs beside its copy.
+- **Your Sonnet solves, on this computer and with your licence, and only when you ask for it:** with `--solve`, with a yes at the question in a terminal, or with the button **Solve in Sonnet** in the form and in [the browser](../docs/howto.md#follow-a-run-and-look-through-its-cases). One case after the other; the report comes by itself. Its command `em` must be in the `PATH`, or `SONNET_DIR` must name its folder.
+- **Without that,** nothing is started. Solve the copies where Sonnet is: `sonnet/run_all.sh` does all, or open each in Sonnet. Each result, `.s2p` or with your number of ports, belongs beside its copy. Then the first command again makes the report.
 - **Tolerances:** `height`, `er`, `tand`, `copper`, `etch`, and every variable of the project, as `--tolerance W1=0.02mm`. `height`, `er` and `tand` are those of the dielectric between the ports and the next metal; the command prints which level that is. A length needs its unit.
 - **Dimension parameters:** the copy gets the new value, and Sonnet moves the metal itself.
 - **`etch`** moves every edge of the metal at the ports. It is refused, with the reason, if that metal has dimension parameters (give those a tolerance), or if its pieces do not allow it without new corners.
@@ -453,7 +456,7 @@ my_filter_study/sonnet/run_all.sh                                         # your
 - **Two things are changed in every copy if they are needed**, and a NOTE says so: a Touchstone output is added if the project has none, and a parameter sweep of its own is switched off.
 - **Not yet:** holes (`shift`, `drill`, `scatter`), and the window. For holes make a board first: [`rfsolve from-sonnet`](#start-from-a-sonnet-project).
 
-Tried with em 19.54 on Linux on 2027-01-01. `run_all.sh` is for Linux. The [results stay with you](../docs/commercial-programs.md).
+Tried with em 19.54 on Linux on 2027-01-01, also with the button. Nobody has tried it on Windows. `run_all.sh` is for Linux. The [results stay with you](../docs/commercial-programs.md).
 
 ## In a metal box
 

@@ -171,7 +171,11 @@ class Windows(Base):
         while w.done < 2 and time.time() < end:
             self.root.update()
             time.sleep(0.01)
-        w.stop.invoke()
+        with mock.patch.object(window.guard, "ask", return_value="keep"):
+            w.stop.invoke()
+        self.assertIsNotNone(w.process)
+        with mock.patch.object(window.guard, "ask", return_value="now"):
+            w.stop.invoke()
         self.wait(w, 20)
         self.assertEqual(w.status.cget("text"), "Stopped. The same command again goes on from here.")
         made = len(list(self.dir.glob("converted/*/dxf/*.dxf")))

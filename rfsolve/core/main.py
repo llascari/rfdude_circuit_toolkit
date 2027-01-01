@@ -120,8 +120,8 @@ def fleet(names, out, args, freqs):
     shutil.copy(HERE.parent / "rfsolve", box / "rfsolve")
     (box / "rfsolve").chmod(0o755)                              # an installed package has lost it
     shutil.copy(out / "board.json", box / "board.json")
-    (box / "jobs.txt").write_text("".join("./rfsolve one %s board.json \"$FLEET_OUT\" --band %s --points %d --quality %s\n" %
-                                          (n, args.band, args.points, args.quality) for n in names))
+    (box / "jobs.txt").write_text("".join("./rfsolve one %s board.json \"$FLEET_OUT\" --band %s --points %d --quality %s%s\n" %
+                                          (n, args.band, args.points, args.quality, " --large" * bool(getattr(args, "large", False))) for n in names))
     git = lambda *a: subprocess.run(["git", "-c", "user.name=rfsolve", "-c", "user.email=rfsolve@localhost", *a], cwd=box, check=True,
                                     capture_output=True)
     git("init", "-q"), git("add", "-A"), git("commit", "-qm", "board")
@@ -242,13 +242,15 @@ def circuit_band(name):
 
 
 def results_folder(src, a):
+    if getattr(a, "home", None):                       # of a design that from_other made a board of
+        return a.home
     if src.parent.name == src.stem + "_results":       # a board that from_layout drew
         return src.parent
     return src.with_name(src.stem + ("_box_results" if a.box else "_results"))
 
 
 def cmd_run(a):
-    if from_layout(a):
+    if from_layout(a, "results"):
         a.redraw = False
     circuit(a)
     if a.box and not a.metal:
@@ -273,6 +275,7 @@ def cmd_run(a):
     out = Path(a.out).resolve() if a.out else results_folder(src, a)
     d = read(src, out, a.ports, a.roughness, a.metal, not a.no_parts, a.close_gaps)
     describe(d)
+    look(d, out, getattr(a, "show", False))
     gaps.stop(d, a.allow_gaps)
     if a.box and a.solvers == "all":
         a.solvers = ",".join(n for n in BOXED if n not in ON_REQUEST)
@@ -297,8 +300,9 @@ def cmd_run(a):
         import limits
         failed = {}
         for n in names:
+            print("  Log of %s while it runs: %s" % (n, out / "solver.log"), flush=True)
             p = limits.run([sys.executable, str(HERE / "main.py"), "one", n, str(out / "board.json"), str(out), "--band", a.band, "--points",
-                            str(a.points), "--quality", a.quality] + (["--threads", str(a.threads)] if a.threads else []), a.memory, a.minutes, a.threads)
+                            str(a.points), "--quality", a.quality] + (["--threads", str(a.threads)] if a.threads else []) + ["--large"] * bool(getattr(a, "large", False)), a.memory, a.minutes, a.threads, log=out / "solver.log")
             (out / n).mkdir(exist_ok=True)
             (out / n / "run.txt").write_text(p.stdout + p.stderr)
             print("  " + (p.stdout.strip().splitlines() or [""])[-1] if not p.returncode else "  %s %s" % (n, "skipped" if "skipped: " in p.stderr else "FAILED"), flush=True)
@@ -308,13 +312,14 @@ def cmd_run(a):
     how = dict(band=a.band, points=a.points, quality=a.quality, known=list(SOLVERS), failed=failed)
     (out / "run.json").write_text(json.dumps(how, indent=1))                    # for `compare` later
     compare(d, out, "%s, %s GHz" % (src.stem, a.band), a.baseline, a.reference or [], failed, src.with_suffix(".sch"), getattr(a, "measured", False), how, getattr(a, "sheets", None) or sheets(src.parent, {"board": src.name}), getattr(a, "about", None))
+    opened(a, out / "report.pdf", out / "report.md")
     broken = [n for n, why in failed.items() if "skipped: " not in why]           # a solver that cannot take this board is no failure
     if broken:
         raise SystemExit("NOT EVERY SOLVER finished: " + ", ".join(broken))
 
 
 def cmd_compare(a):
-    from_layout(a)
+    from_layout(a, "results")
     circuit(a)
     src = Path(a.board).resolve()
     out = results_folder(src, a)
@@ -324,21 +329,56 @@ def cmd_compare(a):
             getattr(a, "measured", False), how, getattr(a, "sheets", None) or sheets(src.parent, {"board": src.name}), getattr(a, "about", None))
 
 
-def cmd_check(a):
+def look(d, out, show=False):
+    """The picture of what the solvers will get."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     import report
-    from_layout(a)
+    fig, ax = plt.subplots(figsize=(8, 6), facecolor="#fcfcfb")
+    report.draw(ax, d.copper, d.ports, d.vias)
+    fig.savefig(out / "check.png", dpi=110)
+    plt.close(fig)
+    print("Picture of what the solvers will get: %s" % (out / "check.png"), flush=True)
+    opened(argparse.Namespace(show=show), out / "check.png")
+
+
+def opened(a, *files):
+    """--show: the first of these that is there, as a double click opens it."""
+    import convert
+    file = next((f for f in files if f.exists()), None)
+    if getattr(a, "show", False) and file:
+        convert.show(file)
+
+
+def new_report(out, before):
+    """The files of the report that this command made, for opened. A run that made none shows no older one."""
+    import study
+    return [h / (h.name + e) for h in study.reports(out)[::-1] if h not in before for e in (".pdf", ".md")]
+
+
+def with_board(a):
+    """A Qucs-S schematic without a board beside it gets one in the results folder."""
+    src = Path(a.board).resolve()
+    if src.suffix.lower() == ".sch" and src.is_file():
+        board = src.with_suffix(".kicad_pcb")
+        if not board.exists():
+            a.home = Path(a.out).resolve() if a.out else src.with_name(src.stem + ("_study" if getattr(a, "cmd", "") == "study" else "_results"))
+            a.home.mkdir(parents=True, exist_ok=True)
+            board = a.home / board.name
+            cmd_from_qucs(argparse.Namespace(schematic=str(src), out=str(board), force=True))
+        a.board = str(board)
+
+
+def cmd_check(a):
+    from_layout(a, "results")
     circuit(a)
+    with_board(a)
     src = Path(a.board).resolve()
     out = Path(a.out).resolve() if a.out else results_folder(src, a)
     d = read(src, out, a.ports, a.roughness, a.metal)
     describe(d)
-    fig, ax = plt.subplots(figsize=(8, 6), facecolor="#fcfcfb")
-    report.draw(ax, d.copper, d.ports, d.vias)
-    fig.savefig(out / "check.png", dpi=110)
-    print("Picture of what the solvers will get: %s" % (out / "check.png"))
+    look(d, out, getattr(a, "show", False))
 
 
 def cmd_from_qucs(a):
@@ -464,12 +504,74 @@ def cmd_to_sonnet(a):
         print("WARNING: " + w)
 
 
-def from_layout(a):
-    """A circuitRF layout named in place of a board: draw its board in the results folder, new at every run."""
+OTHERS = ("dxf", "sonnet", "genesys", "circuitrf-sch", "netlist", "ltspice")          # designs of other programs that become a board before they are solved
+DRAWING = ("unit", "height", "er", "tand", "copper", "layer", "port")                   # what a DXF does not say itself
+
+
+def made_from(src, home, a):
+    """The checked translation of `rfsolve convert`, in the results folder: the circuit folder that it made, or the schematic of a design that has no layout. It refuses what would be another circuit."""
+    import convert
+    from formats import table
+    more = [x for k in DRAWING for v in [getattr(a, k, None)] if v for w in (v if isinstance(v, list) else [v]) for x in ["--%s=%s" % (k, w)]]
+    for to in ("kicad", "qucs") if "layout" in table.FORMATS[table.kind(src)].gives else ("qucs",):
+        out = home / ("board" if to == "kicad" else "schematic")
+        p = subprocess.run([sys.executable, str(HERE / "main.py"), "convert", str(src), "--to", to, "--out", str(out), *more], capture_output=True, text=True, encoding="utf-8", env=dict(os.environ, RFSOLVE_NO_UPDATE_CHECK="1", PYTHONUTF8="1"))
+        found = [d for f in (out / convert.MEMORY).rglob("record.json") for d in json.loads(f.read_text(encoding="utf-8"))["designs"]]
+        if not found:
+            raise SystemExit("%s could not be read: %s" % (src.name, ((p.stderr or p.stdout).strip().splitlines() or ["no message"])[-1]))
+        good = [d for d in found if d["state"] != "skipped"]
+        if good:
+            break
+    else:
+        raise SystemExit("%s: %s" % (src.name, found[0]["text"]))
+    wanted = getattr(a, "design", None)
+    if wanted or len(good) > 1:
+        good = [d for d in good if d["name"] == wanted]
+        if not good:
+            raise SystemExit("%s holds several designs. Choose one with --design: %s" % (src.name, ", ".join(d["name"] for d in found if d["state"] != "skipped")))
+    d = good[0]
+    t = d["targets"].get(to)
+    if d["state"] == "question":
+        raise SystemExit("%s: %s For example: --height 0.508 --er 3.66 --tand 0.0037 --unit mm --port 0,0 --port 20,0" % (src.name, d["text"]))
+    if d["state"] == "kept":
+        raise SystemExit("%s was changed by hand since it was made from %s. Solve it itself, or move it away to have it made again." % (out / d["folder"] / to, src.name))
+    if not t or t["state"] not in convert.MADE:
+        raise SystemExit("%s cannot become a board that is the same circuit: %s" % (src.name, t["text"] if t else d["text"]))
+    print("%s made from %s, and read again to compare. In %s" % ("Board" if to == "kicad" else "Schematic", src.name, out / d["folder"] / to))
+    for m in d["messages"] + t["messages"]:
+        print("  %s: %s" % ({convert.EXACT: "same", convert.NOTE: "note"}.get(m["level"], "NOT EXACT"), m["text"]))
+    return to, out / d["folder"] / to, next(iter((out / d["folder"] / to).glob("*.sch")), None)
+
+
+def from_other(a, what):
+    """A design of another program named in place of a board: make its board in the results folder. Nothing beside the design is changed."""
+    from formats import table
+    src = Path(a.board).resolve()
+    if not src.is_file() or table.kind(src) not in OTHERS:
+        return False
+    a.home = Path(a.out).resolve() if getattr(a, "out", None) else src.with_name("%s_%s%s_%s" % (src.stem, src.suffix[1:].lower(), "_box" if a.box else "", what))
+    to, folder, sheet = made_from(src, a.home, a)
+    a.board = str(folder)
+    if to == "qucs":                                                        # no layout in it: Qucs-RFlayout draws one from the schematic, as for a Qucs-S schematic
+        a.board = str(sheet.with_suffix(".kicad_pcb"))
+        print("  note: %s holds no layout. It is drawn from the sizes in the schematic" % src.name)
+        cmd_from_qucs(argparse.Namespace(schematic=str(sheet), out=a.board, force=True))
+    if table.kind(src) == "sonnet" and hasattr(a, "reference") and not a.reference:
+        stored = [f for f in src.parent.glob(src.stem + ".s*p") if re.fullmatch(r"\.s\d+p", f.suffix)]
+        if len(stored) == 1:
+            print("  note: %s, stored beside the project, is in the plot too" % stored[0].name)
+            a.reference = [str(stored[0])]
+    return True
+
+
+def from_layout(a, what=None):
+    """A circuitRF layout named in place of a board: draw its board in the results folder, new at every run. what: "results" or "study", for a design of another program too."""
     import read_clay
+    if what and from_other(a, what):
+        return True
     clay = read_clay.find(a.board)
     if clay:
-        a.board = str(Path.cwd() / (clay.stem + "_results") / (clay.stem + ".kicad_pcb"))
+        a.board = str((Path(a.out).resolve() if getattr(a, "cmd", "") == "check" and a.out else Path.cwd() / (clay.stem + "_results")) / (clay.stem + ".kicad_pcb"))
         a.roughness = cmd_from_circuitrf(argparse.Namespace(layout=clay, out=a.board, force=True, solved=True))["rough"]
     return bool(clay)
 
@@ -477,7 +579,7 @@ def from_layout(a):
 def own_format(file, a):
     """A Sonnet project, whose copies are changed themselves. Or None. Other layouts that are no board: what to do with them."""
     import native_sonnet
-    other = {".wsg": "rfsolve from-genesys %s", ".wsx": "rfsolve from-genesys %s", ".wsp": "rfsolve from-genesys %s", ".dxf": "rfsolve from-dxf %s", ".gds": "rfsolve convert %s --to kicad"}
+    other = {".gds": "rfsolve/extra/gds_and_dxf.py %s"}
     if file.is_file() and file.suffix.lower() in other:
         raise SystemExit("%s: a study changes a board. Make one first: %s" % (file.name, other[file.suffix.lower()] % file.name))
     if file.is_file() and file.suffix.lower() == ".hzn":
@@ -486,6 +588,8 @@ def own_format(file, a):
         return None
     if not file.is_file():
         raise SystemExit("%s does not exist." % file)
+    if a.solver not in (None, "sonnet") and a.cmd == "study":
+        return None                                                         # another solver needs a board: from_other makes it
     if a.solver not in (None, "sonnet"):
         raise SystemExit("%s is solved by Sonnet itself. For %s: rfsolve from-sonnet %s, then the same command on the board that it makes." % (file.name, a.solver, file.name))
     typed = [k for k in ("band", "points", "quality", "box", "fleet", "close_gaps", "ports") if getattr(a, k, None)]
@@ -505,7 +609,8 @@ def cmd_study(a):
         raise SystemExit("Name a circuit folder or a .kicad_pcb, or use --window.")
     given = Path(a.board).resolve()
     native = own_format(given, a)
-    from_layout(a)
+    if not native:                                                          # a Sonnet project for Sonnet stays one
+        from_layout(a, "study")
     file = a.settings or (given / "study.toml" if (given / "study.toml").exists() else None)
     many = lambda t: [x.strip() for x in t.split(",") if x.strip()] if t is not None else None
     try:
@@ -519,7 +624,9 @@ def cmd_study(a):
     if native:
         import native_sonnet
         out = Path(a.out).resolve() if a.out else given.parent / (given.stem + "_study")
-        return native_sonnet.study_of(a, native, s, out, lambda *t: print(*t, flush=True))
+        began = study.reports(out)
+        native_sonnet.study_of(a, native, s, out, lambda *t: print(*t, flush=True))
+        return opened(a, *new_report(out, began))
     if s["solver"] not in (*SOLVERS, "sonnet"):
         raise SystemExit("Unknown solver %s. Known: %s, sonnet" % (s["solver"], ", ".join(SOLVERS)))
     a.box, a.band = s["box"], s["band"]
@@ -528,19 +635,23 @@ def cmd_study(a):
         raise SystemExit("A study in the box needs a circuit folder whose circuit.toml has a [box], and one of the solvers " + ", ".join(BOXED))
     if not a.band:
         raise SystemExit("--band START:STOP in GHz is missing, for example --band 5:7")
+    with_board(a)
     band(a.band, s["points"])
     s["band"] = a.band
     src = Path(a.board).resolve().with_suffix(".kicad_pcb")
-    out = Path(a.out).resolve() if a.out else (given if given.is_dir() else given.parent) / (src.stem + "_study")
+    out = Path(a.out).resolve() if a.out else getattr(a, "home", None) or (given if given.is_dir() else given.parent) / (src.stem + "_study")
+    began = study.reports(out)
     d = read(src, out, a.ports, a.roughness, a.metal, close=s["close_gaps"])
     describe(d)
     gaps.stop(d, s["allow_gaps"] or a.list, ("--close-gaps 0.05 (in study.toml: close_gaps = 0.05)", "--allow-gaps (allow_gaps = true)"))
     study.run(a, s, d, out, src.stem, "Sonnet, by its owner" if s["solver"] == "sonnet" else versions.of(s["solver"]), lambda *t: print(*t, flush=True))
+    opened(a, *new_report(out, began))
 
 
 def cmd_sweep(a):
     """Other values for named sizes of a schematic or a FreeCAD model."""
     import freecad
+    import study
     import sweep
     import versions
     if a.window:
@@ -556,7 +667,10 @@ def cmd_sweep(a):
         file = a.settings
         s = sweep.settings(file, vary=a.vary, only=[x.strip() for x in a.only.split(",")] if a.only else None, grid=a.grid, mesh_check=a.mesh_check, paths=[x.strip() for x in a.paths.split(",")] if a.paths else None,
                            levels=[float(x) for x in a.levels.split(",")] if a.levels else None)
-        return sweep.run(a, s, given, Path(a.out).resolve() if a.out else given.parent / (given.stem + "_sweep"), "Sonnet, by its owner", lambda *t: print(*t, flush=True))
+        out = Path(a.out).resolve() if a.out else given.parent / (given.stem + "_sweep")
+        began = study.reports(out)
+        sweep.run(a, s, given, out, "Sonnet, by its owner", lambda *t: print(*t, flush=True))
+        return opened(a, *new_report(out, began))
     sch = given if freecad.is_model(given) else Path(a.board).with_suffix(".sch")
     if given.is_dir() and not sch.exists() and sch.with_suffix(".FCStd").exists():
         sch = sch.with_suffix(".FCStd")
@@ -579,7 +693,9 @@ def cmd_sweep(a):
         raise SystemExit("--band START:STOP in GHz is missing, for example --band 5:7")
     band(s["band"], s["points"])
     out = Path(a.out).resolve() if a.out else sch.parent / (sch.stem + "_sweep")
+    began = study.reports(out)
     sweep.run(a, s, sch, out, versions.of(s["solver"]), lambda *t: print(*t, flush=True), a.roughness)
+    opened(a, *new_report(out, began))
 
 
 def vary_project(a):
@@ -684,14 +800,30 @@ def qucs_model(sch, out, n):
 
 
 def main():
-    ap = argparse.ArgumentParser(prog="rfsolve", description=__doc__)
-    ap.set_defaults(roughness=None, metal=None, box=False)
     import update
-    ap.add_argument("--version", action="store_true", help="the version, with its commit, and stop")
     if sys.argv[1:2] == ["--version"]:                                      # asks Git, so only when it is wanted
         import versions
         return print(versions.ourselves())
+    if sys.argv[1:2] == ["do"]:                                             # has its own words; the command that it starts speaks about updates
+        import recipes
+        return recipes.main(sys.argv[2:])
+    a = parser()[0].parse_args()
+    if getattr(a, "fleet", False):
+        need_fleet()
+    try:
+        a.f(a)
+    finally:
+        if a.cmd not in ("update", "one", "window", "browse"):
+            update.after_command()
+
+
+def parser():
+    """(the parser of the command line, {command: its own parser}). The forms make their fields from it."""
+    ap = argparse.ArgumentParser(prog="rfsolve", description=__doc__)
+    ap.set_defaults(roughness=None, metal=None, box=False)
+    ap.add_argument("--version", action="store_true", help="the version, with its commit, and stop")
     sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("do", help="the usual jobs by name, which ask for what is missing: rf-solve, rf-translate and so on", add_help=False)
     p = sub.add_parser("run", help="solve a .kicad_pcb, a Qucs .sch, a circuitRF layout or a circuit folder, and compare the solvers")
     p.add_argument("board")
     p.add_argument("--out", help="results folder (default <board>_results)")
@@ -715,7 +847,8 @@ def main():
     o.add_argument("board")
     o.add_argument("out")
     o.add_argument("--threads", type=int, help="threads of the engine; none: the solver chooses by the size of the model")
-    o.set_defaults(f=lambda a: one(a.solver, a.board, a.out, band(a.band, a.points), a.quality, a.threads))
+    o.add_argument("--large", action="store_true", help="begin also a board that is too large for a quick solve")
+    o.set_defaults(f=lambda a: (a.large and os.environ.update(RFSOLVE_LARGE="1"), one(a.solver, a.board, a.out, band(a.band, a.points), a.quality, a.threads)))
     for q in (p, o):
         q.add_argument("--band", required=q is o, metavar="START:STOP", help="GHz (a circuit folder has its own)")
         q.add_argument("--points", type=int, default=201)
@@ -846,7 +979,7 @@ def main():
     t.add_argument("--corners", action=argparse.BooleanOptionalAction, help="also all limits at the same time, in every combination")
     t.add_argument("--mesh-check", action=argparse.BooleanOptionalAction, help="also the nominal board with other cells, to see which shifts mean nothing (default: yes, mom25d)")
     t.add_argument("--list", action="store_true", help="show the cases and draw what changes; solve nothing")
-    t.add_argument("--solver", help="default mom25d. sonnet: write one project for each case, to solve with your own licence; the same command again then makes the report")
+    t.add_argument("--solver", help="default mom25d. sonnet: write one project for each case, to solve with your own licence: --solve, or where Sonnet is")
     t.add_argument("--quality", choices=("fast", "normal", "fine"))
     t.add_argument("--band", metavar="START:STOP", help="GHz (a circuit folder has its own)")
     t.add_argument("--points", type=int)
@@ -859,6 +992,11 @@ def main():
     t.add_argument("--minutes", type=int, help="time limit of one case (default on the fleet 120, here none)")
     t.add_argument("--memory", help="limit of one case, for example 8G (default on the fleet 16G, here 80 %% of what is free)")
     t.set_defaults(f=cmd_study)
+    b = sub.add_parser("browse", help="the cases of a study or sweep, also while it runs: state and solver log, sort and filter, copper and curves, and go on with one")
+    b.add_argument("folder", nargs="?", help="a results folder, or a design with its results beside it (default: this folder)")
+    b.add_argument("--list", action="store_true", help="only print the table: of the run that is working, or else of the newest report")
+    b.add_argument("--report", action="store_true", help="make a report on the cases that are solved so far. Does not disturb a run")
+    b.set_defaults(f=lambda a: __import__("browse").command(a))
     n = sub.add_parser("new", help="a starter board to edit in KiCad: 50 ohm line, ports, ground, stackup")
     n.add_argument("board")
     n.add_argument("--er", type=float, default=4.5)
@@ -935,14 +1073,22 @@ def main():
     u.add_argument("--off", action="store_true", help="no longer look for one by itself once a day")
     u.add_argument("--on", action="store_true", help="look again")
     u.set_defaults(f=lambda a: __import__("update").run(a))
-    a = ap.parse_args()
-    if getattr(a, "fleet", False):
-        need_fleet()
-    try:
-        a.f(a)
-    finally:
-        if a.cmd not in ("update", "one", "window"):
-            update.after_command()
+    for n in ("run", "check", "study", "compare"):
+        g = sub.choices[n].add_argument_group("for a design of another program, which becomes a board first")
+        g.add_argument("--design", metavar="NAME", help="which one, if the file holds several")
+        g.add_argument("--height", help="of a DXF: dielectric, mm, or with a unit: 10mil"), g.add_argument("--er", help="of a DXF"), g.add_argument("--tand", help="of a DXF")
+        g.add_argument("--copper", help="of a DXF: thickness, mm (default 0.018)"), g.add_argument("--unit", choices=("mm", "m", "um", "in", "mil"), help="of a DXF that does not say it")
+        g.add_argument("--layer", action="append", help="of a DXF: use only this layer (repeatable)")
+        g.add_argument("--port", action="append", metavar="X,Y", help="of a DXF: a point near the end of a line, mm; repeat it for P2, P3 ...")
+    for n in ("run", "check", "study", "sweep"):
+        if n in ("study", "sweep"):
+            sub.choices[n].add_argument("--browse", action="store_true", help="open the window with all cases, to follow the run and to look at the results")
+            sub.choices[n].add_argument("--solve", action="store_true", help="for Sonnet: solve the projects now with the Sonnet of this computer, and your licence. Without it a terminal asks")
+            sub.choices[n].add_argument("--so-far", action="store_true", help=argparse.SUPPRESS)
+        if n != "check":
+            sub.choices[n].add_argument("--large", action="store_true", help="begin also a board that is too large for a quick solve with mom25d: many minutes to hours, and tens of GB")
+        sub.choices[n].add_argument("--show", action="store_true", help="open the picture" if n == "check" else "open the picture of the copper before, and the report at the end" if n == "run" else "open the report at the end")
+    return ap, sub.choices
 
 
 if __name__ == "__main__":

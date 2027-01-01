@@ -77,6 +77,8 @@ From the comparison of 2026-12-28 ([findings](solver-notes.md#traps)):
 
 ## Edges on the grid of mom25d
 
+- **Small cells only where they are needed.** The thinnest slanted or curved copper sets the cells of the whole board, also of the 100 mm feed lines. On [`bandpass-9th-kicad`](../circuits/bandpass-9th-kicad/README.md) thin tracks in the ground areas make 478,000 unknowns (normal, 0.1 to 2 GHz); with cells of 1 mm it would be 56,000. Left: leave out copper that hardly matters, or a finer grid only at it. It changes results, so compare first.
+
 Every run has [exact copper edges](solver-notes.md#traps) since 2026-12-29. Left: `rfsolve sweep` still makes a new grid for each value, so a line more or less can show as a small jump. Only studies with etching have a [following grid](../GLOSSARY.md#solvers). It needs the same edges in all cases, which a changed length gives and a new part does not.
 
 ## Parameter sweeps and tolerance analysis
@@ -141,7 +143,7 @@ Another program can [call the translator with a neutral netlist](rfnet.md). To m
 - Components (R, L, C) in both directions, and edge vias to ground.
 - Two signal layers and stripline: every solver input here has one layer, so this is a change of the whole program.
 - Openings in the ground. The prepared board cannot hold them, so no solver gets them.
-- [Tolerances in its own format](../rfsolve/README.md#a-sonnet-project-in-its-own-format): holes, the window, a `run_all` for Windows, and etching of metal whose pieces meet in the middle of an edge.
+- [Tolerances in its own format](../rfsolve/README.md#a-sonnet-project-in-its-own-format): holes, the window, starting Sonnet on Windows (built, not tried), and etching of metal whose pieces meet in the middle of an edge.
 - mom25d stops at `no mesh edges on the gap cut` when the lines of two folded stubs on 0.127 mm alumina get 0.0302 mm narrower (2027-01-01).
 - The same for a Hertzon project: `vary` changes its variables, but makes no tolerance report.
 

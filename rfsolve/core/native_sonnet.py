@@ -25,7 +25,7 @@ BOARD = ("height", "er", "tand", "copper", "etch")                          # th
 FILE = ('<File Type="TOUCH" Name="$BASENAME.s%dp" UseInterpolatedData="TRUE" IncludeComments="FALSE" Precision="15" Parameter="S" Format="RI">'
         '<Terminations Type="STD" Single="TRUE"><Port Rp="50" Xp="0" Lp="0" Cp="0"/></Terminations></File>')
 RUN = """#!/bin/sh
-# Solves each project here that has no result yet, one after the other, with your own Sonnet licence. You start it: rfsolve does not.
+# Solves each project here that has no result yet, one after the other, with your own Sonnet licence. rfsolve does the same with --solve.
 cd "$(dirname "$0")" || exit 1
 for f in %s; do
     d=${f%%/*}
@@ -358,9 +358,9 @@ class Native:
 
 # ---- the copies and their results
 
-def collect(native, texts, out, tell, again):
-    """Write the copies, each in a folder of its own with the name of the original, and take the results that are there: {case: Touchstone file}, or None if one is missing."""
-    folder, files, open_ = out / "sonnet", {}, []
+def collect(native, texts, out):
+    """Write the copies, each in a folder of its own with the name of the original, and take the results that are there: {case: Touchstone file}."""
+    folder, files = out / "sonnet", {}
     folder.mkdir(parents=True, exist_ok=True)
     for case, data in texts.items():
         here = folder / case
@@ -373,13 +373,24 @@ def collect(native, texts, out, tell, again):
         if len(got) > 1:
             raise SystemExit("%s holds more than one result: %s. Keep the one that counts." % (here, ", ".join(sorted(f.name for f in got))))
         files.update({case: got[0]} if got else {})
-        open_ += [] if got else [case]
     (folder / "run_all.sh").write_text(RUN % " ".join(shlex.quote("%s/%s" % (c, native.path.name)) for c in texts), encoding="utf-8")
     (folder / "run_all.sh").chmod(0o755)
-    if not open_:
-        return files
+    return files
+
+
+def solved(a, native, texts, out, s, todo, tell):
+    """({case: Touchstone file}, {case: why there is none}), or None: somebody has to solve them in Sonnet first. Solves them here if that is wanted."""
+    import sonnet_run
+    files, folder = collect(native, texts, out), out / "sonnet"
+    open_ = [c for c in texts if c not in files]
+    if not open_ or getattr(a, "so_far", False):
+        return files, {c: "not solved yet" for c in open_}
     tell("%d copies of %s are in %s. To solve: %s" % (len(texts), native.path.name, folder, ", ".join(open_)))
-    tell("Solve them with your own licence: run_all.sh there does all, one after the other. Or open each in Sonnet; its .s%dp belongs beside it. Then %s makes the report." % (native.nports, again))
+    if sonnet_run.wanted(a, len(open_)):
+        new, failed = sonnet_run.solve({c: folder / c / native.path.name for c in open_}, True, out, s, todo, files, a, tell)
+        return dict(files, **new), failed
+    tell("Solve them with your own licence: run_all.sh there does all, one after the other. Or open each in Sonnet; its .s%dp belongs beside it. Then the same command again makes the report." % native.nports)
+    sonnet_run.by_hand(a, out, s, todo)
     return None
 
 
@@ -418,7 +429,7 @@ def study_of(a, native, s, out, tell=print):
     d = native.design({})
     d.texts = lambda name, change: native.text(as_change(native, change), 2 if name == "mesh" else 1)
     d.case = lambda change: native.design(as_change(native, change))
-    d.collect = lambda texts: collect(native, texts, out, tell, "the same command again")
+    d.solved = lambda texts, todo: solved(a, native, texts, out, s, todo, tell)
     on, _ = study.amounts(s, d)
     for n in on:
         if n in ("height", "er", "tand", "copper") and not native.nominal()[n] and n != "tand":

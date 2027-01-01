@@ -19,6 +19,7 @@ import time
 from pathlib import Path
 
 import limits
+from live import Run
 import settings_file
 
 HERE = Path(__file__).resolve().parent
@@ -261,30 +262,59 @@ def solve(s, todo, model, d, out, version, a, tell=print, texts=None):
     import main
     band, folder = s["band"], out / "cases"
     folder.mkdir(parents=True, exist_ok=True)
-    files, failed, new = {}, {}, []
+    files, failed, new, keys, so_far = {}, {}, [], {}, getattr(a, "so_far", False)
     etching = s["solver"] == "mom25d" and "etch" in s["tolerance"]           # also when it is switched off: else every other case would be solved again
     for name, change in todo:
         text = texts[name] if texts else json.dumps(changed(model, change, d, 0.93 if name == "mesh" else 1.0, etching), sort_keys=True)
         key = hashlib.sha256(json.dumps([text, s["solver"], s["quality"], band, s["points"], version, *INPUT.get(s["solver"], ())]).encode()).hexdigest()
-        here = folder / name
+        here, keys[name] = folder / name, key
         done = next(here.glob(s["solver"] + ".s*p"), None) if (here / "key").exists() and (here / "key").read_text() == key else None
         if done:
             files[name] = done
             continue
+        if so_far:
+            failed[name] = "not solved yet"
+            continue
+        new.append((name, key, text))
+    if so_far:
+        if "nominal" not in files:
+            raise SystemExit("The nominal case is not solved yet, and every result is compared with it.")
+        return files, failed
+    live = Run(out, s, todo, keys, files, bool(a.fleet))                    # from here on nobody else works in this folder
+    try:
+        if getattr(a, "browse", False):
+            import browse
+            browse.beside(out)
+        files, failed = _solve(s, new, files, failed, folder, a, tell, band, live)
+    except BaseException as e:
+        live.end("stopped" if live.wanted() or isinstance(e, KeyboardInterrupt) else "failed")
+        raise
+    live.end("solved")
+    return files, failed
+
+
+def _solve(s, new, files, failed, folder, a, tell, band, live):
+    import main
+    for name, _, text in new:
+        here = folder / name
         shutil.rmtree(here, ignore_errors=True)
         here.mkdir()
         (here / "board.json").write_text(text)
-        new.append((name, key))
+    new = [n[:2] for n in new]
     if files:
-        tell("%d of %d cases are there already" % (len(files), len(todo)))
-    call = lambda board, to: ["one", s["solver"], str(board), str(to), "--band", band, "--points", str(s["points"]), "--quality", s["quality"]]
+        tell("%d of %d cases are there already" % (len(files), len(files) + len(new)))
+    call = lambda board, to: ["one", s["solver"], str(board), str(to), "--band", band, "--points", str(s["points"]), "--quality", s["quality"], *["--large"] * bool(getattr(a, "large", False))]
     if a.fleet and new:
         failed.update(_fleet(s, new, folder, call, a, tell))
     for i, (name, key) in enumerate(new, 1):
         here, t = folder / name, time.time()
+        if live.wanted() and not a.fleet:
+            raise SystemExit(stopped(len(files), len(files) + len(new) - i + 1 + len(failed)))
         if not a.fleet:
-            p = limits.run([sys.executable, str(HERE / "main.py"), *call(here / "board.json", here)], *(getattr(a, k, None) for k in ("memory", "minutes", "threads")))
-            (here / "run.txt").write_text(p.stdout + p.stderr)
+            live.write(now=name, since=t, failed=failed)
+            p = limits.run([sys.executable, str(HERE / "main.py"), *call(here / "board.json", here)], *(getattr(a, k, None) for k in ("memory", "minutes", "threads")), log=here / "run.txt", stop=lambda: live.wanted() == "now")
+            if p.returncode == limits.STOPPED:
+                raise SystemExit(stopped(len(files), len(files) + len(new) - i + 1 + len(failed)))
             if p.returncode:
                 failed[name] = (p.stderr.strip().splitlines() or ["no message"])[-1][:300]
         file = next(here.glob(s["solver"] + ".s*p"), None)
@@ -309,7 +339,7 @@ def made_by(files, solver, otherwise):
 
 
 def for_sonnet(s, todo, boards, d, out, tell):
-    """One Sonnet project for each case, all with the same cells and walls. Sonnet is started by its owner; what it saved beside a project (<case>.sNp) is read."""
+    """One Sonnet project for each case, all with the same cells and walls. What Sonnet saved beside a project (<case>.sNp) is read."""
     import write_sonnet
     folder, files, open_ = out / "sonnet", {}, []
     folder.mkdir(parents=True, exist_ok=True)
@@ -333,6 +363,10 @@ def for_sonnet(s, todo, boards, d, out, tell):
             tell("All projects: %d x %d cells of %.5g x %.5g mm. The straight edges of all cases are within %.2g um of a cell%s" % (
                 *i["cells"], *i["cell"], 1000 * i["off"], "" if i["off"] <= 0.0011 else ". WARNING: that is much for a small change of the etching" + (". Try --quality fine" if s["quality"] != "fine" else "")))
     return files, open_, folder
+
+
+def stopped(n, of):
+    return "Stopped by you. %d of %d cases are solved and stay. The same command goes on from here. A report on what is there: rf-browse, Report now" % (n, of)
 
 
 def _fleet(s, new, folder, call, a, tell):
@@ -519,16 +553,22 @@ def run(a, s, d, out, title, version, tell=print):
         tell("Nothing was solved. What changes: %s" % (out / "geometry.png"))
         return None
     if s.get("native"):
-        files, failed = d.collect(texts), {}
-        if files is None:
+        got = d.solved(texts, todo)
+        if got is None:
             return None
+        files, failed = got
     elif s["solver"] == "sonnet":
+        import sonnet_run
         files, open_, folder = for_sonnet(s, todo, boards, d, out, tell)
-        if open_:
+        failed = {n: "not solved yet" for n in open_}
+        if open_ and not getattr(a, "so_far", False) and sonnet_run.wanted(a, len(open_)):
+            new, failed = sonnet_run.solve({n: folder / (n + ".sonx") for n in open_}, False, out, s, todo, files, a, tell)
+            files.update(new)
+        elif open_ and not getattr(a, "so_far", False):
+            sonnet_run.by_hand(a, out, s, todo)
             tell("Run these in Sonnet, with your own licence: %s\nin %s. Each needs its Touchstone file beside it, for example nominal.s%dp. Then the same command again makes the report." % (
                 ", ".join(n + ".sonx" for n in open_), folder, len(d.ports)))
             return None
-        failed = {}
     else:
         files, failed = solve(s, todo, model, d, out, version, a, tell)
         version = made_by(files, s["solver"], version)
@@ -551,7 +591,7 @@ def run(a, s, d, out, title, version, tell=print):
     guess = study_yield.estimate(s, d, todo, nets, got, what, met)
     report = study_report.write(s, d, todo, nets, what, got, rows, met, failed, title, version, here, guess)
     tell("Report: %s" % report)
-    if failed:
+    if failed and not getattr(a, "so_far", False):
         raise SystemExit("NOT EVERY CASE was solved: %d of %d are missing." % (len(failed), len(todo)))
     return report
 

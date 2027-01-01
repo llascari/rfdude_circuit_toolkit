@@ -8,6 +8,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
 
+def named():
+    """The commands rf-solve, rf-translate and so on, by the name that was typed: `rfsolve do solve`. Their list: core/recipes.py."""
+    sys.argv[1:1] = ["do", Path(sys.argv[0]).stem.removeprefix("rf-")]
+    main()
+
+
 def main():
     """The command `rfsolve`. Where `rfsolve install solvers` made the environment of the solvers, it runs there: some solvers are Python packages."""
     home = Path(os.environ.get("RFSOLVE_HOME", "~/.local/share/rfsolve")).expanduser() / "main"

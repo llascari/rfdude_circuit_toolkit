@@ -45,7 +45,7 @@ Lance is not an EM or circuit expert by any means, but has been using Sonnet and
 
 ## What you can rely on
 
-Nothing is released yet. This is the state of each part:
+The first release is [0.1.0](CHANGELOG.md). This is the state of each part:
 
 | Part | State |
 | --- | --- |
@@ -57,14 +57,14 @@ Nothing is released yet. This is the state of each part:
 | Microstrip parts for LTspice | **Best effort**, good for a first look, not for the design of a filter |
 | Files for Genesys and Sonnet | Opened there in [a few trials](docs/translation-results.md#phase-5-what-came-out-so-far); the other files are checked by our own reader only |
 | Windows and macOS | Translating by command is **tested** on GitHub's computers; the window is not, and the solvers are for Linux. [What works there](docs/install.md#5-windows) |
-| File formats `.rfnet` and the settings files | Version 1. It can still change until the first release, and [not after it](docs/releases.md#file-formats) |
+| File formats `.rfnet` and the settings files | Version 1, fixed since release 0.1.0: [later programs read it too](docs/releases.md#file-formats) |
 
 ## Only translating between programs
 
 Solving is optional. `rfsolve convert` takes layouts and schematics between Genesys, KiCad, Qucs-S, circuitRF, Sonnet, DXF, Hertzon and LTspice, with ports, substrate and sweep set up for the simulation there, and checks every file that it writes:
 
 ```bash
-uv tool install git+https://github.com/llascari/rfdude_circuit_toolkit   # without the solvers; other ways: docs/install.md
+uv tool install git+https://github.com/llascari/rfdude_circuit_toolkit   # without the solvers; other ways, also without the internet: docs/install.md
 rfsolve convert old_designs/ --to kicad-sch,qucs,ltspice       # a whole folder
 ```
 

@@ -118,9 +118,9 @@ rfsolve study circuits/shorted-stubs --window     # with a circuit folder or a K
 ### Good to know
 
 - **Line width (etching) with mom25d:** the grid [follows the copper](../GLOSSARY.md#solvers). Such a study solves its own nominal board, which can differ a little from the one of `rfsolve run`.
-- **Stop** keeps the solved cases, and **Start** goes on from there. Earlier settings show their earlier results again.
+- **Stop …** asks first, keeps the solved cases, and **Start** goes on from there. **Browse the cases** shows the run [while it works, with the log of the solver](howto.md#follow-a-run-and-look-through-its-cases). Earlier settings show their earlier results again.
 - **Open report** opens the PDF, or the Markdown file if there is none. Every run has a folder of its own with the time in its name; nothing is replaced.
-- With **Solver: sonnet**, Start writes Sonnet projects. Solve them with your own licence, then press Start again for the report.
+- With **Solver: sonnet**, Start writes Sonnet projects, and the browser opens with the cases that wait. If Sonnet is on this computer, **Solve in Sonnet** there solves them with your licence and makes the report. Else solve them where it is, then press Start again.
 - **Save settings…** writes a `study.toml`. Lab computers and limits of the design are only for the command.
 
 **The same as a command:**
@@ -220,10 +220,12 @@ The results are in `my_filter_results/`. Open `report.pdf` first ([finished exam
 
 | Command | What it does |
 | --- | --- |
+| `do` | [the usual jobs by name](howto.md#the-usual-jobs-by-name), which ask for what is missing: `rf-solve`, `rf-translate` and so on |
 | `new`, `check`, `run` | start a board, look at what the solvers get, solve and compare |
 | `compare` | write the comparison again from results that exist, for example with a new measurement: `--reference measured.s2p` |
 | `elements` | which copper is a line, tee, step and so on that a circuit simulator can calculate, and what is left for a field solver, with a picture |
 | `study`, `sweep` | tolerances; other sizes of a schematic |
+| `browse` | [follow a run, and look through the cases](howto.md#follow-a-run-and-look-through-its-cases) of a study or sweep |
 | `convert`, `window`, `formats` | translate; the same in a window; what each format can hold |
 | `from-qucs`, `from-dxf`, `from-circuitrf`, `from-sonnet` | one design to a KiCad board, to solve or to go on in KiCad |
 | `from-genesys` | everything in a Genesys workspace: boards, schematics, equations, stored results |

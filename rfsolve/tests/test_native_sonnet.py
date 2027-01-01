@@ -190,12 +190,11 @@ class Commands(Case):
         self.assertEqual(run(), [])
 
     def test_other_formats_and_options_say_what_to_do(self):
-        for name, words in (("a.wsg", "from-genesys"), ("a.dxf", "from-dxf"), ("a.hzn", "vary")):
+        for name, words in (("a.gds", "gds_and_dxf"), ("a.hzn", "vary")):
             (self.dir / name).write_text("")
             self.assertIn(words, self.rfsolve("study", self.dir / name, "--tolerance", "er=1", ok=False))
         file = self.project()
         self.assertIn("leave this option out", self.rfsolve("study", file, "--tolerance", "er=0.1", "--band", "1:2", ok=False))
-        self.assertIn("from-sonnet", self.rfsolve("study", file, "--tolerance", "er=0.1", "--solver", "mom25d", ok=False))
         self.assertIn("holes are not moved", self.rfsolve("study", file, "--tolerance", "shift=0.1", ok=False))
 
 

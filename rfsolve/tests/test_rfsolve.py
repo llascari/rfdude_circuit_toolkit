@@ -33,6 +33,7 @@ from shapely.ops import unary_union  # noqa: E402
 import cells  # noqa: E402
 import design  # noqa: E402
 import examples  # noqa: E402
+import limits  # noqa: E402
 import main  # noqa: E402
 from needs import KICAD, MOM25D, QUCS, SHELL  # noqa: E402
 
@@ -1995,6 +1996,15 @@ class Commands(unittest.TestCase):
             self.assertEqual(p.returncode, 0, p.stderr)
             self.assertAlmostEqual(size() - before, 4.0, 2)
 
+    def test_mom25d_says_how_large_a_board_is_and_does_not_begin_a_giant(self):
+        for n, asked, begins, note in ((5000, "", True, False), (50000, "", True, True), (478000, "", False, False), (478000, "1", True, True)):
+            out = io.StringIO()
+            with self.subTest(n=n, asked=asked), mock.patch.dict(os.environ, RFSOLVE_LARGE=asked), contextlib.redirect_stdout(out):
+                with contextlib.nullcontext() if begins else self.assertRaisesRegex(SystemExit, "too large for a quick solve: 478,000 unknowns.*--large"):
+                    solve_mom25d.sized(n, 0.083)
+            self.assertIn("mesh: {:,} unknowns".format(n), out.getvalue())
+            self.assertEqual("NOTE" in out.getvalue(), note)
+
     @KICAD
     def test_a_failed_solver_makes_the_command_fail_and_a_skipped_one_does_not(self):
         board = ROOT.parent / "circuits/line-50ohm/line_50ohm.kicad_pcb"
@@ -2004,7 +2014,7 @@ class Commands(unittest.TestCase):
                                        reference=None, baseline=None, redraw=False, fleet=False, solvers="mom25d", memory=None, minutes=None, threads=None)
                 d = main.read(board, Path(t), None)
                 with mock.patch.object(main, "read", return_value=d), mock.patch.object(main, "compare") as compare, mock.patch.object(
-                        main.subprocess, "run", return_value=mock.Mock(returncode=1, stdout="", stderr=message)):
+                        limits, "run", return_value=mock.Mock(returncode=1, stdout="", stderr=message)):
                     with self.assertRaisesRegex(SystemExit, "NOT EVERY SOLVER finished: mom25d") if fails else contextlib.nullcontext():
                         main.cmd_run(a)
                 compare.assert_called_once()                               # what there is, is still compared

@@ -19,4 +19,4 @@ This is the work of one person, so an answer can take some days. A fix gets a no
 
 ## Supported versions
 
-Until the first release, only the latest commit of `main` is supported.
+Only the newest release and the latest commit of `main` are supported.

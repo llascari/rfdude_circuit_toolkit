@@ -1,0 +1,108 @@
+# The downloads of a release, for computers without the internet: built, installed and used on Linux, Windows and macOS, with every way to the internet closed.
+# A tag v0.1.0 also makes a DRAFT release with these files and the part of CHANGELOG.md. Nobody sees it until the maintainer presses "Publish release" (docs/releases.md).
+# By hand (Actions > release > Run workflow) it only builds and tests; the files hang on the run.
+name: release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  RFSOLVE_NO_UPDATE_CHECK: "1"
+  RFSOLVE_NO_PAUSE: "1"
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, system: linux}
+          - {os: windows-latest, system: windows}
+          - {os: macos-latest, system: macos}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Build
+        run: |
+          mkdir dist
+          python rfsolve/extra/offline.py dist --system ${{ matrix.system }} --archive
+      - name: Install it without the internet, and use it
+        env:                                                                   # a door that nobody opens
+          HTTP_PROXY: http://127.0.0.1:9
+          HTTPS_PROXY: http://127.0.0.1:9
+          ALL_PROXY: http://127.0.0.1:9
+        run: |
+          mkdir use && cp circuits/coupled-line-filter/native/{sonnet.sonx,genesys.wsg} use && cd use
+          python -c "import glob, shutil; shutil.unpack_archive(glob.glob('../dist/*.zip' if '${{ matrix.system }}' == 'windows' else '../dist/*.tar.gz')[0], '.')"
+          if [ ${{ matrix.system }} = windows ]; then cd rfsolve-*/ && MSYS2_ARG_CONV_EXCL='*' cmd.exe /c install.cmd; else cd rfsolve-*/ && bash install.sh; fi
+          cd ..
+          export PATH="$HOME/.local/bin:$PATH"
+          rfsolve --version | tee version.txt
+          grep -qF "rfsolve $(cat ../rfsolve/core/VERSION)" version.txt
+          rfsolve formats
+          rfsolve convert sonnet.sonx --to dxf,sonnet --out layout
+          rfsolve convert genesys.wsg --to qucs,ltspice --out schematic
+          "$HOME"/.local/share/rfsolve/python-*/$([ ${{ matrix.system }} = windows ] && echo python.exe || echo bin/python3) -c "import tkinter; print('Tk', tkinter.TkVersion)"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.system }}
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+          if-no-files-found: error
+  solvers:                                                                     # does the script still find all that it fetches? Its package is not published
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: mkdir ../usb && python3 rfsolve/extra/offline.py ../usb --solvers
+      - name: Install it without the internet
+        env:
+          HTTP_PROXY: http://127.0.0.1:9
+          HTTPS_PROXY: http://127.0.0.1:9
+          ALL_PROXY: http://127.0.0.1:9
+        run: |
+          bash ../usb/rfsolve-*/install.sh                                     # openEMS, KiCad and Qucs-RFlayout are MISSING: they are not in it
+          ~/.local/share/rfsolve/main/bin/python -c "import mom25d, mom.cli"
+          ~/.local/share/rfsolve/emerge/bin/python -c "import emerge"
+          ~/.local/bin/circuitrf --version
+  draft:
+    if: github.ref_type == 'tag'
+    needs: [package, solvers]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+          merge-multiple: true
+      - name: A draft, for the maintainer to publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(cat rfsolve/core/VERSION)"
+          [ "$TAG" = "v$version" ] || { echo "The tag is $TAG, but rfsolve/core/VERSION says $version"; exit 1; }
+          cp rfsolve/extra/offline.py files/rfsolve-offline.py
+          (cd files && sha256sum * > SHA256SUMS && cat SHA256SUMS)
+          awk -v v="## $version," 'index($0, "## ") == 1 {on = index($0, v) == 1; next} on' CHANGELOG.md | sed -E "s#\]\((\.github|docs|circuits|demos|rfsolve|README|GLOSSARY)#](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/\1#g" > notes.md
+          [ -s notes.md ]
+          gh release create "$TAG" files/* --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "rfsolve $version" --notes-file notes.md
