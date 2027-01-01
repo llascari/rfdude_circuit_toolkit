@@ -1,0 +1,189 @@
+"""Make the pictures of the windows for docs/guide.md again, after a change of a window.
+
+    ~/.local/share/rfsolve/main/bin/python docs/images/make_window_pictures.py [translate] [study] [sweep] [freecad]
+
+The windows open only on a screen that nobody sees (Xvfb), are used through their buttons, and solve small circuits with mom25d. About three minutes for each kind.
+"""
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+CIRCUITS = ROOT / "circuits"
+sys.path.insert(0, str(ROOT / "rfsolve/core"))
+
+
+def screen():
+    """A screen of its own, never the one of the person who works here."""
+    if not shutil.which("Xvfb"):
+        raise SystemExit("Xvfb is not here: these pictures are made only on a screen that nobody sees.")
+    os.environ.pop("WAYLAND_DISPLAY", None)
+    r, w = os.pipe()
+    p = subprocess.Popen(["Xvfb", "-displayfd", str(w), "-screen", "0", "1400x900x24", "-nolisten", "tcp"], pass_fds=(w,), stderr=subprocess.DEVNULL)
+    os.close(w)
+    with os.fdopen(r) as f:
+        os.environ["DISPLAY"] = ":" + f.readline().strip()
+    return p
+
+
+def wait(root, w, limit=1500):
+    end = time.time() + limit
+    while w.process:
+        if time.time() > end:
+            raise SystemExit("The window did not finish: %s" % w.status.cget("text"))
+        root.update()
+        time.sleep(0.01)
+    for _ in range(5):
+        root.update()
+    if str(w.status.cget("foreground")) == "#b3261e":                       # no picture of an error
+        raise SystemExit("The window says: %s" % w.status.cget("text"))
+
+
+def picture(root, name):
+    from PIL import ImageGrab
+    for _ in range(5):
+        root.update()
+        time.sleep(0.05)
+    x, y, w, h = root.winfo_rootx(), root.winfo_rooty(), root.winfo_width(), root.winfo_height()
+    ImageGrab.grab(bbox=(x, y, x + w, y + h), xdisplay=os.environ["DISPLAY"]).convert("P", palette=1, colors=256).save(HERE / ("window-%s.png" % name), optimize=True)
+    print("window-%s.png" % name, flush=True)
+
+
+def circuit(name):
+    """A copy to work on: the window writes its results beside the board."""
+    shutil.copytree(CIRCUITS / name, name, ignore=shutil.ignore_patterns("*_results", "*_study", "*_sweep", "native", "source"), dirs_exist_ok=True)
+    return Path(name).resolve()
+
+
+def short(w):
+    """The output folder without the temporary place of this run."""
+    w.out.set(os.path.relpath(w.out.get()))
+    w.root.update()
+
+
+def translate(root):
+    import window
+    w = window.Window(root)
+    w.own_out = True
+    w.out.set(str(Path("converted").resolve()))
+    for v in w.to.values():
+        v.set(False)
+    for k in ("kicad", "dxf", "sonnet", "circuitrf", "qucs", "kicad-sch", "ltspice"):
+        if str(w.checks[k].cget("state")) != "disabled":
+            w.to[k].set(True)
+    picture(root, "translate-1-empty")
+    w.buttons["examples"].invoke()
+    w.go.invoke()
+    wait(root, w)
+    w.table.selection_set(next(str(p) for p, label in w.rows if label == "diplexer-kband"))
+    picture(root, "translate-2-done")
+    # a DXF, which does not say what it is made of
+    shutil.copy(CIRCUITS / "coupled-line-filter/native/kicad.dxf", "filter.dxf")
+    w.names = []
+    w.add([str(Path("filter.dxf").resolve())])
+    for k, v in w.to.items():
+        v.set(k in ("kicad", "sonnet"))
+    w.go.invoke()
+    wait(root, w)
+    w.table.selection_set(str(w.rows[0][0]))
+    root.update()
+    for key, text in dict(er="3.66", height="0.508 mm", tand="0.0037", copper="35 um", band="5:6.6").items():
+        w.fields[key].set(text)
+    if not w.picking:
+        w.pick.invoke()
+    s = w.shown()["scale"]
+    (x0, y0, x1, y1), (u0, v0, u1, v1) = s["pixels"], s["mm"]
+    x, y = 10.02, -10.5                                                     # the end of one line: the second one is still to be clicked
+    w.canvas.event_generate("<Button-1>", x=round(w.corner[0] + w.zoom * (x0 + (x - u0) / (u1 - u0) * (x1 - x0))), y=round(w.corner[1] + w.zoom * (y0 + (y - v0) / (v1 - v0) * (y1 - y0))))
+    picture(root, "translate-3-ports")
+
+
+def study(root):
+    import study_window
+    w = study_window.Window(root, circuit("shorted-stubs"))
+    wait(root, w)
+    for n, v in w.on.items():
+        v.set(n in ("height", "er", "drill"))
+    w.edited()
+    short(w)
+    w.look.invoke()
+    wait(root, w)
+    w.shown.set("geometry"), w.draw()
+    picture(root, "study-1-changes")
+    w.go.invoke()
+    wait(root, w)
+    for i, page in enumerate(("curves", "sensitivity", "yield"), 2):
+        w.shown.set(page), w.draw()
+        picture(root, "study-%d-%s" % (i, page))
+
+
+def sweep(root):
+    import study_window
+    w = study_window.Window(root, circuit("shorted-stubs"), mode="sweep")
+    wait(root, w)
+    short(w)
+    w.look.invoke()
+    wait(root, w)
+    w.shown.set("geometry"), w.draw()
+    picture(root, "sweep-1-changes")
+    w.go.invoke()
+    wait(root, w)
+    w.shown.set("results"), w.draw()
+    picture(root, "sweep-2-results")
+
+
+def freecad(root):
+    import freecad
+    import study_window
+    if not freecad.program():
+        raise SystemExit("FreeCAD is not here.")
+    shutil.copy(ROOT / "rfsolve/extra/freecad_example.py", ".")
+    env = {k: v for k, v in os.environ.items() if k != "DISPLAY"}
+    subprocess.run([*freecad.program(), "freecad_example.py", "--pass", "stub.FCStd"], env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=100)
+    w = study_window.Window(root, Path("stub.FCStd").resolve(), mode="sweep")
+    root.update()
+    w.text["band"].set("1:6"), w.text["quality"].set("fast"), w.option["mesh_check"].set(False)
+    for n, v in w.size_on.items():
+        v.set(n in ("ls", "pad"))
+    w.size_values["ls"].set("6, 7, 9, 10 mm"), w.size_values["pad"].set("3, 5 mm")
+    w.edited()
+    short(w)
+    w.go.invoke()
+    wait(root, w)
+    w.shown.set("geometry"), w.draw()
+    picture(root, "freecad-1-changes")
+    w.shown.set("results"), w.draw()
+    picture(root, "freecad-2-results")
+
+
+def main(names):
+    import tkinter as tk
+    known = dict(translate=translate, study=study, sweep=sweep, freecad=freecad)
+    if set(names) - set(known):
+        raise SystemExit("Known: %s" % ", ".join(known))
+    p = screen()
+    try:
+        for n in names or known:
+            t = Path(tempfile.gettempdir()) / ("rfsolve-" + n)              # a plain name: it is in the pictures
+            t.mkdir()                                                       # an error if it is there: it may be somebody's
+            try:
+                os.chdir(t)
+                root = tk.Tk()
+                root.geometry("1320x840+0+0")
+                known[n](root)
+                root.destroy()
+            finally:
+                os.chdir(HERE)
+                shutil.rmtree(t)
+    finally:
+        p.terminate()
+        p.wait()
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

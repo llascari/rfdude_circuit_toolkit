@@ -1,0 +1,200 @@
+{
+  "FormatVersion": 2,
+  "CellName": "pin_diode",
+  "GridSize": 100,
+  "GridSnap": true,
+  "AuthorGridDivisor": 20,
+  "Components": [
+    {
+      "InstanceName": "X1",
+      "Symbol": "Srl",
+      "X": 0,
+      "Y": -600,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "Rpack",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "L",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "InstanceName": "R1",
+      "Symbol": "Resistor",
+      "X": 0,
+      "Y": 200,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "Rpin",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "InstanceName": "C1",
+      "Symbol": "Capacitor",
+      "X": 800,
+      "Y": 200,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "C",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "InstanceName": "Pin1",
+      "Symbol": "Pin",
+      "X": -300,
+      "Y": -1000,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Num",
+          "Expression": "1",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "Name",
+          "Expression": "1",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "InstanceName": "Pin2",
+      "Symbol": "Pin",
+      "X": -300,
+      "Y": 600,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Num",
+          "Expression": "2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "Name",
+          "Expression": "2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    }
+  ],
+  "Wires": [
+    {
+      "Points": [
+        [
+          -200,
+          -1000
+        ],
+        [
+          0,
+          -1000
+        ],
+        [
+          0,
+          -800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          0,
+          -400
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          0,
+          -200
+        ],
+        [
+          800,
+          -200
+        ],
+        [
+          800,
+          0
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          0,
+          400
+        ],
+        [
+          0,
+          600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          -200,
+          600
+        ],
+        [
+          0,
+          600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          0,
+          600
+        ],
+        [
+          800,
+          600
+        ],
+        [
+          800,
+          400
+        ]
+      ]
+    }
+  ],
+  "NetLabels": [],
+  "Analyses": []
+}

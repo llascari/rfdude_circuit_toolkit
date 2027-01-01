@@ -1,0 +1,5 @@
+title    = "Wilkinson divider at 2.4 GHz with its resistor, RO4350B"
+board    = "wilkinson.kicad_pcb"
+band     = "1:4"                 # GHz
+source   = "circuits/make_parts.py"
+licence  = "GPL-3.0"

@@ -1,0 +1,5 @@
+title    = "Two shorted stubs on opposite sides, 10 GHz, RO4350B"
+board    = "shorted_stubs.kicad_pcb"
+band     = "7:13"                   # GHz
+source   = "circuits/make_basic.py"
+licence  = "GPL-3.0"

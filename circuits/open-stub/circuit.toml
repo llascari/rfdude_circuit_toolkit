@@ -1,0 +1,6 @@
+title    = "Open quarter-wave stub at 2.45 GHz, FR-4"
+board    = "open_stub.kicad_pcb"
+schematic = "open_stub.sch"
+band     = "0.5:6"                  # GHz
+source   = "circuits/make_basic.py"
+licence  = "GPL-3.0"

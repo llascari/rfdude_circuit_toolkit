@@ -1,0 +1,260 @@
+# User guide: the windows and the command line
+
+What to start for which job, with pictures. A short answer to one question: [How do I …?](howto.md) Every window only runs a command of `rfsolve`, so both give the same files. Details of each command: [`rfsolve/README.md`](../rfsolve/README.md). Words: [`GLOSSARY.md`](../GLOSSARY.md).
+
+## Which one do I need?
+
+| I want to … | Window | Command |
+| --- | --- | --- |
+| take designs from one program to another | `rfsolve window` | [`rfsolve convert`](#translate-designs) |
+| know what the tolerances of the board maker do, and the yield | `rfsolve study --window` | [`rfsolve study`](#tolerances-and-yield) |
+| try other sizes of a Qucs-S schematic | `rfsolve sweep --window` | [`rfsolve sweep`](#other-sizes-of-a-schematic) |
+| solve a board with several solvers and compare them | none | [`rfsolve run`](#solve-a-board) |
+| try other sizes of a FreeCAD model | `rfsolve sweep stub.FCStd --window` | [`rfsolve sweep`](#other-sizes-of-a-freecad-model) |
+| draw a new board | KiCad | [`rfsolve new`](#solve-a-board) |
+
+Tolerances and sizes are two modes of one window; two buttons at the top left change between them. The window for translating is also in the menu of the desktop: "rfsolve: translate layouts".
+
+**To practise without files of your own:** run the [demos](../demos/README.md), which show each command before they run it. Or press **Try the examples** in the first window, and open `circuits/shorted-stubs` in the second one. The pictures on this page are made with them.
+
+## Translate designs
+
+```bash
+rfsolve window                      # empty
+rfsolve window old_designs/         # with a folder, or with files
+```
+
+### 1. Choose the designs and the formats
+
+![The empty window for translating](images/window-translate-1-empty.png)
+
+1. **Add files…** or **Add folder…**. A folder is searched with everything below it.
+2. Tick the formats. The upper line is for layouts, the lower one for schematics. A grey format needs a program that is not on this computer. Hold the mouse over a format to see what it cannot hold.
+3. Look at the output folder. Each design gets its own folder in it.
+4. Press **Translate**.
+
+**Leave out, where a format cannot hold them** decides what happens to a design with vias, parts (R, L, C) or a solder mask. Not ticked, the file is refused, because without them it would be another circuit. **or placeholders** writes the design with an empty box in each place that you must finish: an unknown part of a schematic, or a shape of a layout that has [no circuit model](../rfsolve/README.md#a-schematic-from-a-layout).
+
+### 2. Look at the result
+
+![The examples after translating, one of them selected](images/window-translate-2-done.png)
+
+Every file is read again and compared with its source. Select a line to see its picture: the source, each written file, and below it the difference in red. The text says what is exact and what was lost.
+
+What each state means exactly: [the list](../rfsolve/README.md#what-you-get-and-the-states).
+
+| State | What to do |
+| --- | --- |
+| ok | nothing |
+| ok, losses | the copper is the same; read what the format could not hold |
+| answer? | fill in the fields at the left, see below |
+| refused | read the reason: the file cannot be read, or without the part that is named it would be another circuit |
+| kept | you changed that file by hand, so it was not written again |
+| WRONG, failed | do not use the file, and please [report it](../README.md#problems-and-changes) |
+| not in it | the design has nothing for this format |
+
+A design that has a layout and a schematic opens to two lines. With many formats the table is wider than the window: move it with the bar below it.
+
+### 3. Answer what a DXF does not say
+
+![A DXF whose first port was clicked](images/window-translate-3-ports.png)
+
+A DXF has only copper. Type the substrate; every length needs its unit, such as `5 mil` or `0.127 mm`. For the ports press **Pick the ports in the picture** and click the end of each line, P1 first. Then press **Translate** again. Several selected files get the same answer.
+
+### Good to know
+
+- **Stop** keeps what is finished. **Translate** goes on from there.
+- A file that you changed by hand is kept. **Write all again…** replaces it, after a question.
+- **Open report** shows the state of every file, **Open overview** a small picture of every design.
+- `job.toml` in the output folder holds everything you typed. `rfsolve convert job.toml` does it again without the window. **Save job…** writes it to another place.
+
+**The same as a command:**
+
+```bash
+rfsolve convert old_designs/ --to kicad,sonnet --out translated
+rfsolve convert old.dxf --to sonnet --er 9.9 --height 5mil --tand 0.002 --port 2.58,-2.84 --port 8.39,-2.84 --band 5:20
+```
+
+## Tolerances and yield
+
+```bash
+rfsolve study --window                            # empty
+rfsolve study circuits/shorted-stubs --window     # with a circuit folder or a KiCad board
+```
+
+### 1. Say what varies
+
+![What changes on the board, before anything is solved](images/window-study-1-changes.png)
+
+1. **Open circuit folder…** or **Open board or schematic…**. A `study.toml` in the folder fills in the window.
+2. Tick what varies, and type how much, plus and minus: `0.025 mm`, `5%`, or for the dielectric constant a number. Use the limits of your board maker.
+3. Look at **What changes**: the copper, a hole and the board from the side, at both limits. Nothing is solved yet. After a change press **Show changes**.
+4. Look at the number of cases below the settings. Each one is a solve.
+5. Press **Start**.
+
+| Setting | Usual | Change it when |
+| --- | --- | --- |
+| Mesh | normal | `fine` for narrow gaps and above 20 GHz |
+| Follow the edges at, dB | 3, 20 | your limits are at other levels |
+| Random boards | 0 | you want to check the yield estimate: 20 |
+| In the metal box of the circuit | as in the folder | the housing matters. Only for a circuit with a `[box]` |
+| Also all limits at the same time | off | you want the worst case. With three parameters 8 more cases |
+| Mesh check | on | leave it on: it shows which shifts mean nothing |
+
+### 2. Read the results
+
+![Curves at the limits](images/window-study-2-curves.png)
+
+**Curves:** one picture for each parameter, nominal in black, the two limits in colour. Look first whether the curves only move or also change their shape.
+
+![Sensitivity of each band edge](images/window-study-3-sensitivity.png)
+
+**Sensitivity:** how far each band edge moves for each parameter. The longest bar, at the top, is the tolerance to discuss with the board maker. The grey range is what another mesh does: a bar that is not clearly longer is no result.
+
+![Estimated spread of the band edges](images/window-study-4-yield.png)
+
+**Yield:** 10,000 boards, estimated from the solved cases in seconds. It shows how far each band edge spreads. The share of good boards needs the limits of the design, which stand in the `study.toml` ([how](../rfsolve/README.md#yield-without-a-solver)). [How well the estimate does](sweeps.md#yield-without-a-solver).
+
+### Good to know
+
+- **Line width (etching) with mom25d:** the grid [follows the copper](../GLOSSARY.md#solvers). Such a study solves its own nominal board, which can differ a little from the one of `rfsolve run`.
+- **Stop** keeps the solved cases, and **Start** goes on from there. Earlier settings show their earlier results again.
+- **Open report** opens the PDF, or the Markdown file if there is none. Every run has a folder of its own with the time in its name; nothing is replaced.
+- With **Solver: sonnet**, Start writes Sonnet projects. Solve them with your own licence, then press Start again for the report.
+- **Save settings…** writes a `study.toml`. Lab computers and limits of the design are only for the command.
+
+**The same as a command:**
+
+```bash
+rfsolve study circuits/shorted-stubs --tolerance height=5% --tolerance er=0.05 --tolerance drill=0.05mm --only height,er,drill
+rfsolve study circuits/shorted-stubs --list       # only draw what changes
+```
+
+## Other sizes of a schematic
+
+```bash
+rfsolve sweep --window
+rfsolve sweep circuits/shorted-stubs --window
+```
+
+For a Qucs-S schematic whose sizes have names, such as `W1=1 mm` in an equation. Each case is drawn from the schematic again and solved.
+
+### 1. Choose names and values
+
+![The names of a schematic and what they change](images/window-sweep-1-changes.png)
+
+The window lists every name that changes the board, with its value now. Without a `sweep.toml` it proposes values 10 % below and above. Tick one and type its values: a list, `0.8, 1, 1.4 mm`, or start, stop and step, `8:8.4:0.1 mm`. Usually one name moves at a time. **Every combination of the values** solves all of them, which soon is a lot: look at the number of cases.
+
+### 2. Read the results
+
+![Band edges over the length of the stubs](images/window-sweep-2-results.png)
+
+**Results over the value** shows each band edge over the size. The black point is the schematic as it is, and the grey band is the mesh check. The slope tells how much to change a length to move the band. With several names, choose one beside the button.
+
+### 3. Go on with one of the designs
+
+Press **Open report**. Its table "Designs" lists every design with its values. Each one is saved in the folder of the report, and a later sweep does not change it:
+
+| In `designs/<design>/` | To go on |
+| --- | --- |
+| `<name>.sch` | open it in Qucs-S: your schematic with the values of this design |
+| `<name>.kicad_pcb` | open it in KiCad |
+| `<name>.s2p` | the solved result, for a circuit simulator |
+| all of it | `rfsolve run designs/Ls-8.4` solves it with other solvers; `rfsolve study designs/Ls-8.4` shows its tolerances |
+
+The report as a Markdown file has links to all of them; the PDF shows the same names, but cannot open them.
+
+- After a change in the schematic open it again: the list is read when it is opened. Results from before the change are not shown any more.
+- Only the schematic counts. What was changed by hand on the KiCad board is not in the cases.
+
+**The same as a command:**
+
+```bash
+rfsolve sweep circuits/shorted-stubs --vary Ls=8:8.4:0.1mm --only Ls
+```
+
+## Other sizes of a FreeCAD model
+
+The same window, with a model drawn in FreeCAD instead of a schematic. FreeCAD must be installed; its own window stays closed.
+
+```bash
+freecadcmd rfsolve/extra/freecad_example.py --pass stub.FCStd          # a model to practise with: the one in the pictures
+rfsolve sweep stub.FCStd --window
+```
+
+![A FreeCAD model with other stub lengths and pads](images/window-freecad-1-changes.png)
+
+1. **Tick sizes and type values,** as above. The list has the sizes of the model that change the board, first those that change the shape of the copper. The first look takes some seconds: FreeCAD tries every size once.
+2. **Type the band** and press **Show changes**: is it what you meant? Then **Start**.
+3. **Read the results** as for a schematic. Here a longer stub moves the notch down:
+
+![The notch over the length of the stub](images/window-freecad-2-results.png)
+
+**Open report** lists every design. In `designs/<design>/` is a FreeCAD model with the values of that design, beside its KiCad board and its result. Your own model is not changed.
+
+**Your own model** needs a part with the label `Copper`, sizes with names, and best also points `P1` and `P2` where the ports are: [what a model must hold](other-formats.md#freecad). If the window says that ports, height or εr are missing, put them into the model, or give them as options of the command.
+
+**The same as a command:**
+
+```bash
+rfsolve sweep stub.FCStd --band 1:6 --vary ls=6,7,9,10mm --vary pad=3,5mm --quality fast
+```
+
+## The command line
+
+`rfsolve` alone lists the commands, and `rfsolve run --help` the options of one. A board is a `.kicad_pcb`, or a [circuit folder](../circuits/README.md) with a `circuit.toml`, which already knows its band and box.
+
+### Solve a board
+
+```bash
+rfsolve new my_filter --er 3.66 --height 0.508 --tand 0.0037       # a board with a 50 ohm line, two ports, ground and stackup
+kicad my_filter.kicad_pcb                                          # draw, save
+rfsolve check my_filter.kicad_pcb                                  # seconds: what the solvers will get, with a picture
+rfsolve run my_filter.kicad_pcb --band 0.5:6 --solvers mom25d      # a first look
+rfsolve run my_filter.kicad_pcb --band 0.5:6                       # all solvers, one after another
+```
+
+The results are in `my_filter_results/`. Open `report.pdf` first ([finished examples](example-reports.md)), then read `summary.txt` ([its columns](../GLOSSARY.md#comparing-results)). Believe a result where independent methods agree.
+
+### All commands
+
+| Command | What it does |
+| --- | --- |
+| `new`, `check`, `run` | start a board, look at what the solvers get, solve and compare |
+| `compare` | write the comparison again from results that exist, for example with a new measurement: `--reference measured.s2p` |
+| `elements` | which copper is a line, tee, step and so on that a circuit simulator can calculate, and what is left for a field solver, with a picture |
+| `study`, `sweep` | tolerances; other sizes of a schematic |
+| `convert`, `window`, `formats` | translate; the same in a window; what each format can hold |
+| `from-qucs`, `from-dxf`, `from-circuitrf`, `from-sonnet` | one design to a KiCad board, to solve or to go on in KiCad |
+| `from-genesys` | everything in a Genesys workspace: boards, schematics, equations, stored results |
+| `to-sonnet`, `to-hertzon`, `vary` | a project for that program, with more settings than `convert`; solve a Hertzon project for several values |
+| `keep` | copy finished results to the shared artifact folder |
+| `versions`, `trial`, `examples` | versions of the solvers; [try their newest releases](updates.md); check the core examples |
+| `install`, `update` | what is on this computer and what is missing, with `install solvers` to get the solvers; look for a new version of `rfsolve` |
+
+### Options that many commands have
+
+| Option | Meaning |
+| --- | --- |
+| `--band 0.5:6` | GHz |
+| `--quality fast`, `normal`, `fine` | the mesh. `fast` is for a first look only |
+| `--box` | in the metal box of the `circuit.toml` |
+| `--list` | say or draw what would be done; solve and write no result |
+| `--fleet`, `--on lab-a` | on the lab computers, or on these |
+| `--out folder` | where the results go |
+| `--force` | replace files that exist. Without it nothing of yours is written over |
+
+A command that failed ends with an error status, so it can be used in a script. A solver that cannot solve a board says "skipped" with the reason; that is no error.
+
+## If something does not work
+
+| What you see | Why, and what helps |
+| --- | --- |
+| "Not installed yet" | [install it](install.md); for translating only, one command |
+| "The window needs Tk" | the package `python3-tk` is missing |
+| A format or solver is grey | its program is not on this computer, or not [connected](install.md#4-each-program) |
+| "No result for these settings yet" | the settings in the window have no solved cases. Press Start, or go back to the earlier settings |
+| "No band edge could be estimated here" | the curve has no clear edge at the levels in "Follow the edges at". Try other levels, or a wider band |
+| Two solvers disagree | read [the known traps](solver-notes.md#traps) before you believe either |
+
+The pictures of this page are made by [`make_window_pictures.py`](images/make_window_pictures.py), on a screen that nobody sees. Run it again after a change of a window.

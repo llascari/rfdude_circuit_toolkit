@@ -1,0 +1,23 @@
+title    = "Stub low-pass for 2 GHz, Butterworth of third order, RO4350B, an example of circuitRF"
+board    = "stub_lowpass.kicad_pcb"
+band     = "0.5:5"                 # GHz
+source   = "https://github.com/potatobeanradio/circuitRF, version 1.11.10, examples/Planar Filters/Stub Lowpass"
+licence  = "MIT, Copyright (c) 2026 potatobeanradio: source/LICENSE"
+
+[truth]
+origin   = ["source/Stub Lowpass/layout/Stub Lowpass.clay", "source/Stub Lowpass/schematic/Stub Lowpass.csch"]
+saved_by = "circuitRF, by its author"
+
+[[truth.point]]
+path = "S21"
+level = -3.01
+ghz = 2.0
+within = 5                       # percent
+kind = "theory"
+
+[[truth.point]]
+path = "S21"
+level = -20
+ghz = 2.892
+within = 2                       # percent
+kind = "theory"

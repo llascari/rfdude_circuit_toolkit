@@ -1,0 +1,127 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Settings of rfsolve: convert, version 1",
+ "description": "See docs/releases.md.",
+ "type": "object",
+ "properties": {
+  "format": {
+   "const": "rfsolve convert 1"
+  },
+  "made_by": {
+   "type": "string"
+  },
+  "needs": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "what a reader must know to use this file; it refuses the file if it does not"
+  },
+  "inputs": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "convert": {
+   "type": "object",
+   "properties": {
+    "to": {
+     "type": [
+      "string",
+      "array"
+     ],
+     "items": {
+      "type": "string"
+     }
+    },
+    "out": {
+     "type": "string"
+    },
+    "allow": {
+     "type": [
+      "string",
+      "array"
+     ],
+     "items": {
+      "type": "string"
+     }
+    },
+    "minutes": {
+     "type": "number"
+    }
+   },
+   "additionalProperties": false
+  },
+  "answer": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "files": {
+      "type": [
+       "string",
+       "array"
+      ],
+      "items": {
+       "type": "string"
+      }
+     },
+     "er": {
+      "type": [
+       "string",
+       "number"
+      ]
+     },
+     "height": {
+      "type": [
+       "string",
+       "number"
+      ]
+     },
+     "tand": {
+      "type": [
+       "string",
+       "number"
+      ]
+     },
+     "copper": {
+      "type": [
+       "string",
+       "number"
+      ]
+     },
+     "unit": {
+      "type": "string"
+     },
+     "layer": {
+      "type": [
+       "string",
+       "array"
+      ],
+      "items": {
+       "type": "string"
+      }
+     },
+     "port": {
+      "type": [
+       "string",
+       "array"
+      ],
+      "items": {
+       "type": "string"
+      }
+     },
+     "band": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   }
+  }
+ },
+ "additionalProperties": false,
+ "required": [
+  "inputs"
+ ]
+}

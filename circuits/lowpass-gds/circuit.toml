@@ -1,0 +1,10 @@
+title    = "Stub low-pass filter on 0.51 mm RO4003, from a GDSII file"
+board    = "lowpass_gds.kicad_pcb"
+band     = "0.1:6"                 # GHz
+source   = "https://github.com/VolkerMuehlhaus/gds2sim, commit cc47d026, gui/src/examples/pcb_lowpass"
+licence  = "GPL-3.0, V. Muehlhaus and the IHP PDK authors: source/LICENSE"
+
+[truth]                               # no value from outside was found
+origin   = "source/pcb_lowpass.gds"
+saved_by = "the authors of gds2sim"
+layer    = "10/0"

@@ -1,0 +1,16 @@
+title    = "Patch antenna for 5.8 GHz with an inset feed, RO4350B, an example of circuitRF"
+board    = "patch.kicad_pcb"
+band     = "5.3:6.3"               # GHz
+source   = "https://github.com/potatobeanradio/circuitRF, version 1.11.10, examples/Patch Antenna"
+licence  = "MIT, Copyright (c) 2026 potatobeanradio: source/LICENSE"
+
+[truth]
+origin   = "source/patch/layout/patch.clay"
+saved_by = "circuitRF, by its author"
+
+[[truth.point]]
+path = "S11"
+level = "lowest"
+ghz = 5.8
+within = 1                       # percent
+kind = "design"                  # what its author designed it for; nobody published a result

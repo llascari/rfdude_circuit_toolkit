@@ -1,0 +1,5 @@
+title    = "Low-pass filter at 1 GHz with L, C, L, RO4350B"
+board    = "lc_lowpass.kicad_pcb"
+band     = "0.1:4"                 # GHz
+source   = "circuits/make_parts.py"
+licence  = "GPL-3.0"

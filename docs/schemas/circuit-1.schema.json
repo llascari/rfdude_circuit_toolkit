@@ -1,0 +1,194 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Settings of rfsolve: circuit, version 1",
+ "description": "See docs/releases.md.",
+ "type": "object",
+ "properties": {
+  "format": {
+   "const": "rfsolve circuit 1"
+  },
+  "made_by": {
+   "type": "string"
+  },
+  "needs": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "what a reader must know to use this file; it refuses the file if it does not"
+  },
+  "title": {
+   "type": "string"
+  },
+  "board": {
+   "type": "string",
+   "description": "the board file, beside this file"
+  },
+  "schematic": {
+   "type": "string",
+   "description": "the schematic that is the master of the schematic formats, beside this file: a Qucs-S .sch or a circuitRF .csch"
+  },
+  "report_schematic": {
+   "type": [
+    "string",
+    "array"
+   ],
+   "items": {
+    "type": "string"
+   },
+   "description": "the schematic to draw in the report of a run, beside this file, or a list, if it is not the master: .sch, .csch or .kicad_sch"
+  },
+  "band": {
+   "type": "string",
+   "description": "START:STOP, GHz"
+  },
+  "measured": {
+   "type": "string"
+  },
+  "ports": {
+   "type": "string",
+   "description": "names of the ports in the board, P1,P2,..."
+  },
+  "source": {
+   "type": "string"
+  },
+  "licence": {
+   "type": "string"
+  },
+  "roughness": {
+   "type": "number",
+   "description": "um"
+  },
+  "box": {
+   "type": "object",
+   "properties": {
+    "walls": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 4,
+     "maxItems": 4,
+     "description": "x0, y0, x1, y1 on the board, mm"
+    },
+    "cover": {
+     "type": "number",
+     "description": "air above the board, mm"
+    },
+    "reference": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "walls",
+    "cover"
+   ]
+  },
+  "truth": {
+   "type": "object",
+   "properties": {
+    "origin": {
+     "type": [
+      "string",
+      "array"
+     ],
+     "items": {
+      "type": "string"
+     },
+     "description": "the file that the board was made from, beside this file, or a list: its layout and its schematic"
+    },
+    "saved_by": {
+     "type": "string",
+     "description": "the program or people that made that file, not rfsolve"
+    },
+    "ports": {
+     "type": "string",
+     "description": "names of the ports in a KiCad origin file, if other than in the board"
+    },
+    "layer": {
+     "type": "string",
+     "description": "of a GDSII file, for example 10/0"
+    },
+    "left_out": {
+     "type": "integer",
+     "minimum": 0,
+     "description": "pieces of copper of that file that the board leaves out on purpose"
+    },
+    "limit": {
+     "type": "number",
+     "description": "how far the edges may differ, mm (default 0.001)"
+    },
+    "solver": {
+     "type": "string",
+     "description": "for the values (default mom25d)"
+    },
+    "box": {
+     "type": "boolean"
+    },
+    "curve": {
+     "type": "string",
+     "description": "Touchstone file, or .spice file with nets IN and OUT, of somebody else for the schematic with ideal R, L and C; circuit theory must give the same"
+    },
+    "nets": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "for the curve: the nets of the ports in the schematic"
+    },
+    "point": {
+     "type": "array",
+     "description": "values that somebody else measured, published, calculated or designed for",
+     "items": {
+      "type": "object",
+      "properties": {
+       "path": {
+        "type": "string",
+        "description": "for example S21"
+       },
+       "level": {
+        "type": [
+         "number",
+         "string"
+        ],
+        "description": "dB, or lowest"
+       },
+       "ghz": {
+        "type": "number"
+       },
+       "within": {
+        "type": "number",
+        "description": "percent"
+       },
+       "kind": {
+        "enum": [
+         "measured",
+         "published",
+         "theory",
+         "design"
+        ]
+       }
+      },
+      "additionalProperties": false,
+      "required": [
+       "path",
+       "level",
+       "ghz",
+       "within",
+       "kind"
+      ]
+     }
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "origin",
+    "saved_by"
+   ]
+  }
+ },
+ "required": [
+  "board"
+ ]
+}

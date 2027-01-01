@@ -1,0 +1,174 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Settings of rfsolve: sweep, version 1",
+ "description": "See docs/releases.md.",
+ "type": "object",
+ "properties": {
+  "format": {
+   "const": "rfsolve sweep 1"
+  },
+  "made_by": {
+   "type": "string"
+  },
+  "needs": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "what a reader must know to use this file; it refuses the file if it does not"
+  },
+  "study": {
+   "type": "object",
+   "properties": {
+    "grid": {
+     "type": "boolean"
+    },
+    "solver": {
+     "type": "string"
+    },
+    "quality": {
+     "type": "string"
+    },
+    "band": {
+     "type": "string",
+     "description": "START:STOP, GHz"
+    },
+    "points": {
+     "type": "integer",
+     "minimum": 2
+    },
+    "box": {
+     "type": "boolean"
+    },
+    "corners": {
+     "type": "boolean"
+    },
+    "mesh_check": {
+     "type": "boolean"
+    },
+    "levels": {
+     "type": "array",
+     "items": {
+      "type": "number",
+      "exclusiveMinimum": 0
+     },
+     "description": "dB below the best"
+    },
+    "paths": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "random": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "distribution": {
+     "enum": [
+      "normal",
+      "uniform"
+     ]
+    },
+    "seed": {
+     "type": "integer"
+    },
+    "close_gaps": {
+     "type": "number",
+     "description": "mm"
+    },
+    "allow_gaps": {
+     "type": "boolean"
+    }
+   },
+   "additionalProperties": false
+  },
+  "board": {
+   "type": "object",
+   "properties": {
+    "part": {
+     "type": "string",
+     "description": "label of the copper in a FreeCAD model, usually Copper"
+    },
+    "er": {
+     "type": "number"
+    },
+    "tand": {
+     "type": "number"
+    },
+    "height": {
+     "type": "number",
+     "description": "mm"
+    },
+    "copper": {
+     "type": "number",
+     "description": "mm"
+    },
+    "ports": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "X,Y in mm, for a FreeCAD model without points P1, P2 ..."
+    }
+   },
+   "additionalProperties": false
+  },
+  "sweep": {
+   "type": "object",
+   "additionalProperties": {
+    "type": [
+     "object",
+     "string",
+     "number"
+    ],
+    "properties": {
+     "values": {
+      "type": [
+       "string",
+       "number"
+      ]
+     },
+     "on": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "limits": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "from": {
+      "type": "number",
+      "description": "GHz"
+     },
+     "to": {
+      "type": "number",
+      "description": "GHz"
+     },
+     "above": {
+      "type": "number",
+      "description": "dB"
+     },
+     "below": {
+      "type": "number",
+      "description": "dB"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "from",
+     "to"
+    ]
+   }
+  }
+ },
+ "additionalProperties": false
+}

@@ -1,0 +1,3526 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE GENESYSV1.00>
+
+<Item Type="WorkspaceData">
+<ClientWnd><T>Array_I64</T><D>1;4;;;5M;9A</D></ClientWnd>
+<IsOpen><T>Bool</T><D>1</D></IsOpen>
+<Time>2026:363:07:33:38</Time>
+<ToolbarSize><T>Int</T><D>25</D></ToolbarSize>
+<Ver><T>Double</T><D>2012.01</D></Ver>
+<Version>1.30</Version>
+<Item XName="Designs" UserName="Designs" Type="Folder">
+<IsOpen><T>Bool</T><D>1</D></IsOpen>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Item XName="Page" Type="PageMgr" />
+<Item XName="rfsolve" UserName="rfsolve" Type="Folder">
+<IsOpen><T>Bool</T><D>1</D></IsOpen>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Item XName="Linear1" UserName="Linear1" Type="Linear Analysis">
+<AutoRecalc><T>Bool</T><D>1</D></AutoRecalc>
+<CalcNoise><T>Int</T><D>1</D></CalcNoise>
+<NeedRun><T>Bool</T><D>0</D></NeedRun>
+<Selected><T>Bool</T><D>1</D></Selected>
+<Item XName="ConfigurationName" Type="Param">
+<Data />
+<TextParam><T>Bool</T><D>1</D></TextParam></Item>
+<Item XName="CustomSinks" Type="SerItem" />
+<Item XName="DCAnalysis" Type="Param">
+<DataEntry />
+<TextParam><T>Bool</T><D>1</D></TextParam></Item>
+<Item XName="DataName" Type="Param">
+<DataEntry>Linear1_Data</DataEntry>
+<TextParam><T>Bool</T><D>1</D></TextParam></Item>
+<Item XName="Delta" Type="Param">
+<DataEntry>1000000</DataEntry>
+<Unit><T>Int</T><D>1001</D></Unit></Item>
+<Item XName="DesignName" Type="Param">
+<DataEntry>coupled_line_filter</DataEntry>
+<TextParam><T>Bool</T><D>1</D></TextParam></Item>
+<Item XName="Gmin" Type="Param">
+<DataEntry>100e-12</DataEntry>
+<Unit><T>Int</T><D>3001</D></Unit></Item>
+<Item XName="HBAnalysis" Type="Param">
+<Data />
+<TextParam><T>Bool</T><D>1</D></TextParam></Item>
+<Item XName="List" Type="Param">
+<DataEntry />
+<Unit><T>Int</T><D>1001</D></Unit></Item>
+<Item XName="NumPoints" Type="Param">
+<DataEntry>401</DataEntry>
+<Unit><T>Int</T><D>0</D></Unit></Item>
+<Item XName="NumPointsOpt" Type="Param">
+<Data><T>Int</T><D>0</D></Data></Item>
+<Item XName="PrefReductionSize" Type="Param">
+<DataEntry>18</DataEntry></Item>
+<Item XName="Start" Type="Param">
+<DataEntry>3e+09</DataEntry>
+<Unit><T>Int</T><D>1001</D></Unit></Item>
+<Item XName="Stop" Type="Param">
+<DataEntry>9e+09</DataEntry>
+<Unit><T>Int</T><D>1001</D></Unit></Item>
+<Item XName="SweepType" Type="Param">
+<Data><T>Int</T><D>0</D></Data></Item>
+<Item XName="Temperature" UserName="RoomTemp" Help="8228" Type="Param">
+<DataEntry>27.0</DataEntry>
+<Unit><T>Int</T><D>44769</D></Unit></Item></Item>
+<Item XName="Page" Type="PageMgr" />
+<Item XName="coupled_line_filter" UserName="coupled_line_filter" Type="Design">
+<Intent><T>Int</T><D>1</D></Intent>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Item XName="Connectivity" Type="DesignTopology">
+<Item XName="N1" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>1</ResolvedNetName>
+<SchObject>Connect0</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>1</ResolvedNetName>
+<SchObject>Connect1</SchObject></Item></Item>
+<Item XName="N10" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>4</ResolvedNetName>
+<SchObject>Connect21</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>4</ResolvedNetName>
+<SchObject>Connect27</SchObject></Item></Item>
+<Item XName="N11" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>5</ResolvedNetName>
+<SchObject>Connect22</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>5</ResolvedNetName>
+<SchObject>Connect23</SchObject></Item></Item>
+<Item XName="N12" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>6</ResolvedNetName>
+<SchObject>Connect24</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>6</ResolvedNetName>
+<SchObject>Connect25</SchObject></Item></Item>
+<Item XName="N13" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>6</ResolvedNetName>
+<SchObject>Connect25</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>6</ResolvedNetName>
+<SchObject>Connect26</SchObject></Item></Item>
+<Item XName="N14" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>7</ResolvedNetName>
+<SchObject>Connect28</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>7</ResolvedNetName>
+<SchObject>Connect29</SchObject></Item></Item>
+<Item XName="N15" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>3</ResolvedNetName>
+<SchObject>Connect3</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>3</ResolvedNetName>
+<SchObject>Connect4</SchObject></Item></Item>
+<Item XName="N16" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>8</ResolvedNetName>
+<SchObject>Connect30</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>8</ResolvedNetName>
+<SchObject>Connect31</SchObject></Item></Item>
+<Item XName="N17" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>8</ResolvedNetName>
+<SchObject>Connect31</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>8</ResolvedNetName>
+<SchObject>Connect37</SchObject></Item></Item>
+<Item XName="N18" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>9</ResolvedNetName>
+<SchObject>Connect32</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>9</ResolvedNetName>
+<SchObject>Connect33</SchObject></Item></Item>
+<Item XName="N19" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>10</ResolvedNetName>
+<SchObject>Connect34</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>10</ResolvedNetName>
+<SchObject>Connect35</SchObject></Item></Item>
+<Item XName="N2" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>11</ResolvedNetName>
+<SchObject>Connect10</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>11</ResolvedNetName>
+<SchObject>Connect39</SchObject></Item></Item>
+<Item XName="N20" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>10</ResolvedNetName>
+<SchObject>Connect35</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>10</ResolvedNetName>
+<SchObject>Connect36</SchObject></Item></Item>
+<Item XName="N21" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>11</ResolvedNetName>
+<SchObject>Connect38</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>11</ResolvedNetName>
+<SchObject>Connect39</SchObject></Item></Item>
+<Item XName="N22" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>3</ResolvedNetName>
+<SchObject>Connect4</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>3</ResolvedNetName>
+<SchObject>Connect19</SchObject></Item></Item>
+<Item XName="N23" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>12</ResolvedNetName>
+<SchObject>Connect40</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>12</ResolvedNetName>
+<SchObject>Connect41</SchObject></Item></Item>
+<Item XName="N24" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>12</ResolvedNetName>
+<SchObject>Connect41</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>12</ResolvedNetName>
+<SchObject>Connect47</SchObject></Item></Item>
+<Item XName="N25" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>13</ResolvedNetName>
+<SchObject>Connect42</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>13</ResolvedNetName>
+<SchObject>Connect43</SchObject></Item></Item>
+<Item XName="N26" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>14</ResolvedNetName>
+<SchObject>Connect44</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>14</ResolvedNetName>
+<SchObject>Connect45</SchObject></Item></Item>
+<Item XName="N27" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>14</ResolvedNetName>
+<SchObject>Connect45</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>14</ResolvedNetName>
+<SchObject>Connect46</SchObject></Item></Item>
+<Item XName="N28" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>15</ResolvedNetName>
+<SchObject>Connect48</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>15</ResolvedNetName>
+<SchObject>Connect49</SchObject></Item></Item>
+<Item XName="N29" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>5</ResolvedNetName>
+<SchObject>Connect5</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>5</ResolvedNetName>
+<SchObject>Connect23</SchObject></Item></Item>
+<Item XName="N3" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>13</ResolvedNetName>
+<SchObject>Connect11</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>13</ResolvedNetName>
+<SchObject>Connect43</SchObject></Item></Item>
+<Item XName="N30" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>16</ResolvedNetName>
+<SchObject>Connect50</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>16</ResolvedNetName>
+<SchObject>Connect51</SchObject></Item></Item>
+<Item XName="N31" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>16</ResolvedNetName>
+<SchObject>Connect51</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>16</ResolvedNetName>
+<SchObject>Connect57</SchObject></Item></Item>
+<Item XName="N32" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>17</ResolvedNetName>
+<SchObject>Connect52</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>17</ResolvedNetName>
+<SchObject>Connect53</SchObject></Item></Item>
+<Item XName="N33" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>18</ResolvedNetName>
+<SchObject>Connect54</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>18</ResolvedNetName>
+<SchObject>Connect55</SchObject></Item></Item>
+<Item XName="N34" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>18</ResolvedNetName>
+<SchObject>Connect55</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>18</ResolvedNetName>
+<SchObject>Connect56</SchObject></Item></Item>
+<Item XName="N35" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>7</ResolvedNetName>
+<SchObject>Connect6</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>7</ResolvedNetName>
+<SchObject>Connect7</SchObject></Item></Item>
+<Item XName="N36" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>7</ResolvedNetName>
+<SchObject>Connect7</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>7</ResolvedNetName>
+<SchObject>Connect29</SchObject></Item></Item>
+<Item XName="N37" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>9</ResolvedNetName>
+<SchObject>Connect8</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>9</ResolvedNetName>
+<SchObject>Connect33</SchObject></Item></Item>
+<Item XName="N38" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>11</ResolvedNetName>
+<SchObject>Connect9</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>11</ResolvedNetName>
+<SchObject>Connect10</SchObject></Item></Item>
+<Item XName="N39" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>1</ResolvedNetName>
+<SchObject>Connect0</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>Port_1</PartID>
+<PinName>Port_1</PinName>
+<SchObject>Part0</SchObject>
+<TermNum>1</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect0</MappedSchObject>
+<NetName>1</NetName></Item></Item></Item></Item>
+<Item XName="N4" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>15</ResolvedNetName>
+<SchObject>Connect12</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>15</ResolvedNetName>
+<SchObject>Connect13</SchObject></Item></Item>
+<Item XName="N40" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>1</ResolvedNetName>
+<SchObject>Connect1</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS1</PartID>
+<PinName>Port_1</PinName>
+<SchObject>Part1</SchObject>
+<TermNum>1</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect1</MappedSchObject>
+<NetName>1</NetName></Item></Item></Item></Item>
+<Item XName="N41" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>20</ResolvedNetName>
+<SchObject>Connect2</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS1</PartID>
+<PinName>Port_2</PinName>
+<SchObject>Part1</SchObject>
+<TermNum>2</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect2</MappedSchObject>
+<NetName>20</NetName></Item></Item></Item></Item>
+<Item XName="N42" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>9</ResolvedNetName>
+<SchObject>Connect8</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS10</PartID>
+<PinName>Port_1</PinName>
+<SchObject>Part10</SchObject>
+<TermNum>1</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect8</MappedSchObject>
+<NetName>9</NetName></Item></Item></Item></Item>
+<Item XName="N43" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>11</ResolvedNetName>
+<SchObject>Connect9</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS10</PartID>
+<PinName>Port_2</PinName>
+<SchObject>Part10</SchObject>
+<TermNum>2</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect9</MappedSchObject>
+<NetName>11</NetName></Item></Item></Item></Item>
+<Item XName="N44" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>11</ResolvedNetName>
+<SchObject>Connect38</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS11</PartID>
+<PinName>Port_1</PinName>
+<SchObject>Part11</SchObject>
+<TermNum>1</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect38</MappedSchObject>
+<NetName>11</NetName></Item></Item></Item></Item>
+<Item XName="N45" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>12</ResolvedNetName>
+<SchObject>Connect40</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS11</PartID>
+<PinName>Port_2</PinName>
+<SchObject>Part11</SchObject>
+<TermNum>2</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect40</MappedSchObject>
+<NetName>12</NetName></Item></Item></Item></Item>
+<Item XName="N46" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>13</ResolvedNetName>
+<SchObject>Connect42</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS11</PartID>
+<PinName>Port_3</PinName>
+<SchObject>Part11</SchObject>
+<TermNum>3</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect42</MappedSchObject>
+<NetName>13</NetName></Item></Item></Item></Item>
+<Item XName="N47" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>14</ResolvedNetName>
+<SchObject>Connect44</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS11</PartID>
+<PinName>Port_4</PinName>
+<SchObject>Part11</SchObject>
+<TermNum>4</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect44</MappedSchObject>
+<NetName>14</NetName></Item></Item></Item></Item>
+<Item XName="N48" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>14</ResolvedNetName>
+<SchObject>Connect46</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS12</PartID>
+<PinName>Port_1</PinName>
+<SchObject>Part12</SchObject>
+<TermNum>1</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect46</MappedSchObject>
+<NetName>14</NetName></Item></Item></Item></Item>
+<Item XName="N49" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>12</ResolvedNetName>
+<SchObject>Connect47</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS13</PartID>
+<PinName>Port_1</PinName>
+<SchObject>Part13</SchObject>
+<TermNum>1</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect47</MappedSchObject>
+<NetName>12</NetName></Item></Item></Item></Item>
+<Item XName="N5" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>15</ResolvedNetName>
+<SchObject>Connect13</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>15</ResolvedNetName>
+<SchObject>Connect49</SchObject></Item></Item>
+<Item XName="N50" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>13</ResolvedNetName>
+<SchObject>Connect11</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS14</PartID>
+<PinName>Port_1</PinName>
+<SchObject>Part14</SchObject>
+<TermNum>1</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect11</MappedSchObject>
+<NetName>13</NetName></Item></Item></Item></Item>
+<Item XName="N51" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>15</ResolvedNetName>
+<SchObject>Connect12</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS14</PartID>
+<PinName>Port_2</PinName>
+<SchObject>Part14</SchObject>
+<TermNum>2</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect12</MappedSchObject>
+<NetName>15</NetName></Item></Item></Item></Item>
+<Item XName="N52" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>15</ResolvedNetName>
+<SchObject>Connect48</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS15</PartID>
+<PinName>Port_1</PinName>
+<SchObject>Part15</SchObject>
+<TermNum>1</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect48</MappedSchObject>
+<NetName>15</NetName></Item></Item></Item></Item>
+<Item XName="N53" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>16</ResolvedNetName>
+<SchObject>Connect50</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS15</PartID>
+<PinName>Port_2</PinName>
+<SchObject>Part15</SchObject>
+<TermNum>2</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect50</MappedSchObject>
+<NetName>16</NetName></Item></Item></Item></Item>
+<Item XName="N54" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>17</ResolvedNetName>
+<SchObject>Connect52</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS15</PartID>
+<PinName>Port_3</PinName>
+<SchObject>Part15</SchObject>
+<TermNum>3</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect52</MappedSchObject>
+<NetName>17</NetName></Item></Item></Item></Item>
+<Item XName="N55" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>18</ResolvedNetName>
+<SchObject>Connect54</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS15</PartID>
+<PinName>Port_4</PinName>
+<SchObject>Part15</SchObject>
+<TermNum>4</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect54</MappedSchObject>
+<NetName>18</NetName></Item></Item></Item></Item>
+<Item XName="N56" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>18</ResolvedNetName>
+<SchObject>Connect56</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS16</PartID>
+<PinName>Port_1</PinName>
+<SchObject>Part16</SchObject>
+<TermNum>1</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect56</MappedSchObject>
+<NetName>18</NetName></Item></Item></Item></Item>
+<Item XName="N57" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>16</ResolvedNetName>
+<SchObject>Connect57</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS17</PartID>
+<PinName>Port_1</PinName>
+<SchObject>Part17</SchObject>
+<TermNum>1</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect57</MappedSchObject>
+<NetName>16</NetName></Item></Item></Item></Item>
+<Item XName="N58" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>17</ResolvedNetName>
+<SchObject>Connect14</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS18</PartID>
+<PinName>Port_1</PinName>
+<SchObject>Part18</SchObject>
+<TermNum>1</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect14</MappedSchObject>
+<NetName>17</NetName></Item></Item></Item></Item>
+<Item XName="N59" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>19</ResolvedNetName>
+<SchObject>Connect15</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS18</PartID>
+<PinName>Port_2</PinName>
+<SchObject>Part18</SchObject>
+<TermNum>2</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect15</MappedSchObject>
+<NetName>19</NetName></Item></Item></Item></Item>
+<Item XName="N6" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>17</ResolvedNetName>
+<SchObject>Connect14</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>17</ResolvedNetName>
+<SchObject>Connect53</SchObject></Item></Item>
+<Item XName="N60" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>19</ResolvedNetName>
+<SchObject>Connect15</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS19</PartID>
+<PinName>Port_1</PinName>
+<SchObject>Part19</SchObject>
+<TermNum>1</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect15</MappedSchObject>
+<NetName>19</NetName></Item></Item></Item></Item>
+<Item XName="N61" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>2</ResolvedNetName>
+<SchObject>Connect17</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS19</PartID>
+<PinName>Port_2</PinName>
+<SchObject>Part19</SchObject>
+<TermNum>2</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect17</MappedSchObject>
+<NetName>2</NetName></Item></Item></Item></Item>
+<Item XName="N62" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>20</ResolvedNetName>
+<SchObject>Connect2</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS2</PartID>
+<PinName>Port_1</PinName>
+<SchObject>Part2</SchObject>
+<TermNum>1</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect2</MappedSchObject>
+<NetName>20</NetName></Item></Item></Item></Item>
+<Item XName="N63" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>3</ResolvedNetName>
+<SchObject>Connect3</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS2</PartID>
+<PinName>Port_2</PinName>
+<SchObject>Part2</SchObject>
+<TermNum>2</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect3</MappedSchObject>
+<NetName>3</NetName></Item></Item></Item></Item>
+<Item XName="N64" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>2</ResolvedNetName>
+<SchObject>Connect16</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>Port_2</PartID>
+<PinName>Port_1</PinName>
+<SchObject>Part20</SchObject>
+<TermNum>1</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect16</MappedSchObject>
+<NetName>2</NetName></Item></Item></Item></Item>
+<Item XName="N65" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>3</ResolvedNetName>
+<SchObject>Connect18</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS3</PartID>
+<PinName>Port_1</PinName>
+<SchObject>Part3</SchObject>
+<TermNum>1</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect18</MappedSchObject>
+<NetName>3</NetName></Item></Item></Item></Item>
+<Item XName="N66" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>4</ResolvedNetName>
+<SchObject>Connect20</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS3</PartID>
+<PinName>Port_2</PinName>
+<SchObject>Part3</SchObject>
+<TermNum>2</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect20</MappedSchObject>
+<NetName>4</NetName></Item></Item></Item></Item>
+<Item XName="N67" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>5</ResolvedNetName>
+<SchObject>Connect22</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS3</PartID>
+<PinName>Port_3</PinName>
+<SchObject>Part3</SchObject>
+<TermNum>3</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect22</MappedSchObject>
+<NetName>5</NetName></Item></Item></Item></Item>
+<Item XName="N68" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>6</ResolvedNetName>
+<SchObject>Connect24</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS3</PartID>
+<PinName>Port_4</PinName>
+<SchObject>Part3</SchObject>
+<TermNum>4</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect24</MappedSchObject>
+<NetName>6</NetName></Item></Item></Item></Item>
+<Item XName="N69" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>6</ResolvedNetName>
+<SchObject>Connect26</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS4</PartID>
+<PinName>Port_1</PinName>
+<SchObject>Part4</SchObject>
+<TermNum>1</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect26</MappedSchObject>
+<NetName>6</NetName></Item></Item></Item></Item>
+<Item XName="N7" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>2</ResolvedNetName>
+<SchObject>Connect16</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>2</ResolvedNetName>
+<SchObject>Connect17</SchObject></Item></Item>
+<Item XName="N70" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>4</ResolvedNetName>
+<SchObject>Connect27</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS5</PartID>
+<PinName>Port_1</PinName>
+<SchObject>Part5</SchObject>
+<TermNum>1</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect27</MappedSchObject>
+<NetName>4</NetName></Item></Item></Item></Item>
+<Item XName="N71" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>5</ResolvedNetName>
+<SchObject>Connect5</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS6</PartID>
+<PinName>Port_1</PinName>
+<SchObject>Part6</SchObject>
+<TermNum>1</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect5</MappedSchObject>
+<NetName>5</NetName></Item></Item></Item></Item>
+<Item XName="N72" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>7</ResolvedNetName>
+<SchObject>Connect6</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS6</PartID>
+<PinName>Port_2</PinName>
+<SchObject>Part6</SchObject>
+<TermNum>2</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect6</MappedSchObject>
+<NetName>7</NetName></Item></Item></Item></Item>
+<Item XName="N73" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>7</ResolvedNetName>
+<SchObject>Connect28</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS7</PartID>
+<PinName>Port_1</PinName>
+<SchObject>Part7</SchObject>
+<TermNum>1</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect28</MappedSchObject>
+<NetName>7</NetName></Item></Item></Item></Item>
+<Item XName="N74" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>8</ResolvedNetName>
+<SchObject>Connect30</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS7</PartID>
+<PinName>Port_2</PinName>
+<SchObject>Part7</SchObject>
+<TermNum>2</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect30</MappedSchObject>
+<NetName>8</NetName></Item></Item></Item></Item>
+<Item XName="N75" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>9</ResolvedNetName>
+<SchObject>Connect32</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS7</PartID>
+<PinName>Port_3</PinName>
+<SchObject>Part7</SchObject>
+<TermNum>3</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect32</MappedSchObject>
+<NetName>9</NetName></Item></Item></Item></Item>
+<Item XName="N76" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>10</ResolvedNetName>
+<SchObject>Connect34</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS7</PartID>
+<PinName>Port_4</PinName>
+<SchObject>Part7</SchObject>
+<TermNum>4</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect34</MappedSchObject>
+<NetName>10</NetName></Item></Item></Item></Item>
+<Item XName="N77" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>10</ResolvedNetName>
+<SchObject>Connect36</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS8</PartID>
+<PinName>Port_1</PinName>
+<SchObject>Part8</SchObject>
+<TermNum>1</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect36</MappedSchObject>
+<NetName>10</NetName></Item></Item></Item></Item>
+<Item XName="N78" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>8</ResolvedNetName>
+<SchObject>Connect37</SchObject></Item>
+<Item XName="P1" Type="PartPin">
+<PartID>MS9</PartID>
+<PinName>Port_1</PinName>
+<SchObject>Part9</SchObject>
+<TermNum>1</TermNum>
+<Item XName="Subterminals" Type="SerItem">
+<Item XName="T1" Type="SubTerm">
+<MappedSchObject>Connect37</MappedSchObject>
+<NetName>8</NetName></Item></Item></Item></Item>
+<Item XName="N8" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>3</ResolvedNetName>
+<SchObject>Connect18</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>3</ResolvedNetName>
+<SchObject>Connect19</SchObject></Item></Item>
+<Item XName="N9" Type="Nexus">
+<Item XName="C1" Type="ConnEndpoint">
+<ResolvedNetName>4</ResolvedNetName>
+<SchObject>Connect20</SchObject></Item>
+<Item XName="C2" Type="ConnEndpoint">
+<ResolvedNetName>4</ResolvedNetName>
+<SchObject>Connect21</SchObject></Item></Item></Item>
+<Item XName="DesignExtensions" Type="DesignExtensions" />
+<Item XName="Page" Type="PageMgr">
+<Item XName="Display0" Type="DesignDisp">
+<CurTab>Schematic</CurTab>
+<DVport><T>Array_Dbl64</T><D>1;4;;;W524;en14</D></DVport>
+<PVPort><T>Array_Dbl64</T><D>1;4;;;OsA5{M21y24;OdR9outzc24</D></PVPort>
+<Show><T>Bool</T><D>1</D></Show>
+<ShowCmd><T>Int</T><D>1</D></ShowCmd>
+<Window><T>Array_I64</T><D>1;4;;;4B;55</D></Window>
+<ZOrder><T>Int</T><D>0</D></ZOrder>
+<Item XName="TabInfo" Type="SerItem">
+<Item XName="PartList" Type="TabInfo">
+<PageNo><T>Int</T><D>0</D></PageNo></Item>
+<Item XName="Schematic" Type="TabInfo">
+<PageNo><T>Int</T><D>0</D></PageNo></Item></Item></Item></Item>
+<Item XName="PartList" Type="PartList">
+<Selected><T>Bool</T><D>0</D></Selected>
+<Item XName="MS1" Type="Part">
+<Category>Microstrip</Category>
+<Description>Microstrip Line</Description>
+<Footprint />
+<MathLang><T>Bool</T><D>0</D></MathLang>
+<Model>MLI</Model>
+<ModelID />
+<Netlist>Port_1,1?Connect1|Port_2,20?Connect2</Netlist>
+<ParentPartName>MLI_MLI_SLI</ParentPartName>
+<SectionNum><T>Int</T><D>0</D></SectionNum>
+<ShortSymbol>SHORT_TLE</ShortSymbol>
+<Symbol>TLE</Symbol>
+<Item XName="ModelsParamSet" Type="ModelsParamSet">
+<Item XName="ModelSet_0" Type="ModelListEntry">
+<Indentifier />
+<ModelName>MLI</ModelName>
+<SymbolName>TLE</SymbolName>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="L" Type="PartParam">
+<DataEntry>0.005</DataEntry>
+<Description>L</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item>
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry>0.001112</DataEntry>
+<Description>W</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item></Item></Item></Item>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="L" Type="PartParam">
+<DataEntry>0.005</DataEntry>
+<Description>L</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item>
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry>0.001112</DataEntry>
+<Description>W</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item></Item></Item>
+<Item XName="MS10" Type="Part">
+<Category>Microstrip</Category>
+<Description>Microstrip Step</Description>
+<Footprint />
+<MathLang><T>Bool</T><D>0</D></MathLang>
+<Model>MST</Model>
+<ModelID />
+<Netlist>Port_1,9?Connect8|Port_2,11?Connect9</Netlist>
+<ParentPartName>MST_TRL_STEP</ParentPartName>
+<SectionNum><T>Int</T><D>0</D></SectionNum>
+<ShortSymbol />
+<Symbol>TRL_STEP</Symbol>
+<Item XName="ModelsParamSet" Type="ModelsParamSet">
+<Item XName="ModelSet_0" Type="ModelListEntry">
+<Indentifier />
+<ModelName>MST</ModelName>
+<SymbolName>TRL_STEP</SymbolName>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="NAR" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>NAR</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item>
+<Item XName="OPTION" Type="PartParam">
+<DataEntry>0</DataEntry>
+<Default><T>Bool</T><D>1</D></Default>
+<Description>OPTION</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>16</D></Validate></Item>
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item></Item>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="NAR" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>NAR</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item>
+<Item XName="OPTION" Type="PartParam">
+<DataEntry>0</DataEntry>
+<Default><T>Bool</T><D>1</D></Default>
+<Description>OPTION</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>16</D></Validate></Item>
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item>
+<Item XName="MS11" Type="Part">
+<Category>Microstrip</Category>
+<Description>Coupled Microstrip Lines</Description>
+<Footprint />
+<MathLang><T>Bool</T><D>0</D></MathLang>
+<Model>MCP</Model>
+<ModelID />
+<Netlist>Port_1,11?Connect38|Port_2,12?Connect40|Port_3,13?Connect42|Port_4,14?Connect44</Netlist>
+<ParentPartName>MCP_TRL_COUPLED</ParentPartName>
+<SectionNum><T>Int</T><D>0</D></SectionNum>
+<ShortSymbol>SHORT_TRL_COUPLED</ShortSymbol>
+<Symbol>TRL_COUPLED</Symbol>
+<Item XName="ModelsParamSet" Type="ModelsParamSet">
+<Item XName="ModelSet_0" Type="ModelListEntry">
+<Indentifier />
+<ModelName>MCP</ModelName>
+<SymbolName>TRL_COUPLED</SymbolName>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="L" Type="PartParam">
+<DataEntry>0.0074595</DataEntry>
+<Description>L</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item>
+<Item XName="S" Type="PartParam">
+<DataEntry>0.0008858</DataEntry>
+<Description>S</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item>
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry>0.001087</DataEntry>
+<Description>W</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item></Item></Item></Item>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="L" Type="PartParam">
+<DataEntry>0.0074595</DataEntry>
+<Description>L</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item>
+<Item XName="S" Type="PartParam">
+<DataEntry>0.0008858</DataEntry>
+<Description>S</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item>
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry>0.001087</DataEntry>
+<Description>W</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item></Item></Item>
+<Item XName="MS12" Type="Part">
+<Category>Microstrip</Category>
+<Description>Microstrip End</Description>
+<Footprint />
+<MathLang><T>Bool</T><D>0</D></MathLang>
+<Model>MEN</Model>
+<ModelID />
+<Netlist>Port_1,14?Connect46</Netlist>
+<ParentPartName>MEN_TRL_END</ParentPartName>
+<SectionNum><T>Int</T><D>0</D></SectionNum>
+<ShortSymbol />
+<Symbol>TRL_END</Symbol>
+<Item XName="ModelsParamSet" Type="ModelsParamSet">
+<Item XName="ModelSet_0" Type="ModelListEntry">
+<Indentifier />
+<ModelName>MEN</ModelName>
+<SymbolName>TRL_END</SymbolName>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item></Item>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item>
+<Item XName="MS13" Type="Part">
+<Category>Microstrip</Category>
+<Description>Microstrip End</Description>
+<Footprint />
+<MathLang><T>Bool</T><D>0</D></MathLang>
+<Model>MEN</Model>
+<ModelID />
+<Netlist>Port_1,12?Connect47</Netlist>
+<ParentPartName>MEN_TRL_END</ParentPartName>
+<SectionNum><T>Int</T><D>0</D></SectionNum>
+<ShortSymbol />
+<Symbol>TRL_END</Symbol>
+<Item XName="ModelsParamSet" Type="ModelsParamSet">
+<Item XName="ModelSet_0" Type="ModelListEntry">
+<Indentifier />
+<ModelName>MEN</ModelName>
+<SymbolName>TRL_END</SymbolName>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item></Item>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item>
+<Item XName="MS14" Type="Part">
+<Category>Microstrip</Category>
+<Description>Microstrip Step</Description>
+<Footprint />
+<MathLang><T>Bool</T><D>0</D></MathLang>
+<Model>MST</Model>
+<ModelID />
+<Netlist>Port_1,13?Connect11|Port_2,15?Connect12</Netlist>
+<ParentPartName>MST_TRL_STEP</ParentPartName>
+<SectionNum><T>Int</T><D>0</D></SectionNum>
+<ShortSymbol />
+<Symbol>TRL_STEP</Symbol>
+<Item XName="ModelsParamSet" Type="ModelsParamSet">
+<Item XName="ModelSet_0" Type="ModelListEntry">
+<Indentifier />
+<ModelName>MST</ModelName>
+<SymbolName>TRL_STEP</SymbolName>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="NAR" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>NAR</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item>
+<Item XName="OPTION" Type="PartParam">
+<DataEntry>0</DataEntry>
+<Default><T>Bool</T><D>1</D></Default>
+<Description>OPTION</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>16</D></Validate></Item>
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item></Item>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="NAR" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>NAR</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item>
+<Item XName="OPTION" Type="PartParam">
+<DataEntry>0</DataEntry>
+<Default><T>Bool</T><D>1</D></Default>
+<Description>OPTION</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>16</D></Validate></Item>
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item>
+<Item XName="MS15" Type="Part">
+<Category>Microstrip</Category>
+<Description>Coupled Microstrip Lines</Description>
+<Footprint />
+<MathLang><T>Bool</T><D>0</D></MathLang>
+<Model>MCP</Model>
+<ModelID />
+<Netlist>Port_1,15?Connect48|Port_2,16?Connect50|Port_3,17?Connect52|Port_4,18?Connect54</Netlist>
+<ParentPartName>MCP_TRL_COUPLED</ParentPartName>
+<SectionNum><T>Int</T><D>0</D></SectionNum>
+<ShortSymbol>SHORT_TRL_COUPLED</ShortSymbol>
+<Symbol>TRL_COUPLED</Symbol>
+<Item XName="ModelsParamSet" Type="ModelsParamSet">
+<Item XName="ModelSet_0" Type="ModelListEntry">
+<Indentifier />
+<ModelName>MCP</ModelName>
+<SymbolName>TRL_COUPLED</SymbolName>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="L" Type="PartParam">
+<DataEntry>0.0076011</DataEntry>
+<Description>L</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item>
+<Item XName="S" Type="PartParam">
+<DataEntry>0.0001278</DataEntry>
+<Description>S</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item>
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry>0.0009086</DataEntry>
+<Description>W</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item></Item></Item></Item>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="L" Type="PartParam">
+<DataEntry>0.0076011</DataEntry>
+<Description>L</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item>
+<Item XName="S" Type="PartParam">
+<DataEntry>0.0001278</DataEntry>
+<Description>S</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item>
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry>0.0009086</DataEntry>
+<Description>W</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item></Item></Item>
+<Item XName="MS16" Type="Part">
+<Category>Microstrip</Category>
+<Description>Microstrip End</Description>
+<Footprint />
+<MathLang><T>Bool</T><D>0</D></MathLang>
+<Model>MEN</Model>
+<ModelID />
+<Netlist>Port_1,18?Connect56</Netlist>
+<ParentPartName>MEN_TRL_END</ParentPartName>
+<SectionNum><T>Int</T><D>0</D></SectionNum>
+<ShortSymbol />
+<Symbol>TRL_END</Symbol>
+<Item XName="ModelsParamSet" Type="ModelsParamSet">
+<Item XName="ModelSet_0" Type="ModelListEntry">
+<Indentifier />
+<ModelName>MEN</ModelName>
+<SymbolName>TRL_END</SymbolName>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item></Item>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item>
+<Item XName="MS17" Type="Part">
+<Category>Microstrip</Category>
+<Description>Microstrip End</Description>
+<Footprint />
+<MathLang><T>Bool</T><D>0</D></MathLang>
+<Model>MEN</Model>
+<ModelID />
+<Netlist>Port_1,16?Connect57</Netlist>
+<ParentPartName>MEN_TRL_END</ParentPartName>
+<SectionNum><T>Int</T><D>0</D></SectionNum>
+<ShortSymbol />
+<Symbol>TRL_END</Symbol>
+<Item XName="ModelsParamSet" Type="ModelsParamSet">
+<Item XName="ModelSet_0" Type="ModelListEntry">
+<Indentifier />
+<ModelName>MEN</ModelName>
+<SymbolName>TRL_END</SymbolName>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item></Item>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item>
+<Item XName="MS18" Type="Part">
+<Category>Microstrip</Category>
+<Description>Microstrip Step</Description>
+<Footprint />
+<MathLang><T>Bool</T><D>0</D></MathLang>
+<Model>MST</Model>
+<ModelID />
+<Netlist>Port_1,17?Connect14|Port_2,19?Connect15</Netlist>
+<ParentPartName>MST_TRL_STEP</ParentPartName>
+<SectionNum><T>Int</T><D>0</D></SectionNum>
+<ShortSymbol />
+<Symbol>TRL_STEP</Symbol>
+<Item XName="ModelsParamSet" Type="ModelsParamSet">
+<Item XName="ModelSet_0" Type="ModelListEntry">
+<Indentifier />
+<ModelName>MST</ModelName>
+<SymbolName>TRL_STEP</SymbolName>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="NAR" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>NAR</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item>
+<Item XName="OPTION" Type="PartParam">
+<DataEntry>0</DataEntry>
+<Default><T>Bool</T><D>1</D></Default>
+<Description>OPTION</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>16</D></Validate></Item>
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item></Item>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="NAR" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>NAR</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item>
+<Item XName="OPTION" Type="PartParam">
+<DataEntry>0</DataEntry>
+<Default><T>Bool</T><D>1</D></Default>
+<Description>OPTION</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>16</D></Validate></Item>
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item>
+<Item XName="MS19" Type="Part">
+<Category>Microstrip</Category>
+<Description>Microstrip Line</Description>
+<Footprint />
+<MathLang><T>Bool</T><D>0</D></MathLang>
+<Model>MLI</Model>
+<ModelID />
+<Netlist>Port_1,19?Connect15|Port_2,2?Connect17</Netlist>
+<ParentPartName>MLI_MLI_SLI</ParentPartName>
+<SectionNum><T>Int</T><D>0</D></SectionNum>
+<ShortSymbol>SHORT_TLE</ShortSymbol>
+<Symbol>TLE</Symbol>
+<Item XName="ModelsParamSet" Type="ModelsParamSet">
+<Item XName="ModelSet_0" Type="ModelListEntry">
+<Indentifier />
+<ModelName>MLI</ModelName>
+<SymbolName>TLE</SymbolName>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="L" Type="PartParam">
+<DataEntry>0.005</DataEntry>
+<Description>L</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item>
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry>0.001112</DataEntry>
+<Description>W</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item></Item></Item></Item>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="L" Type="PartParam">
+<DataEntry>0.005</DataEntry>
+<Description>L</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item>
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry>0.001112</DataEntry>
+<Description>W</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item></Item></Item>
+<Item XName="MS2" Type="Part">
+<Category>Microstrip</Category>
+<Description>Microstrip Step</Description>
+<Footprint />
+<MathLang><T>Bool</T><D>0</D></MathLang>
+<Model>MST</Model>
+<ModelID />
+<Netlist>Port_1,20?Connect2|Port_2,3?Connect3</Netlist>
+<ParentPartName>MST_TRL_STEP</ParentPartName>
+<SectionNum><T>Int</T><D>0</D></SectionNum>
+<ShortSymbol />
+<Symbol>TRL_STEP</Symbol>
+<Item XName="ModelsParamSet" Type="ModelsParamSet">
+<Item XName="ModelSet_0" Type="ModelListEntry">
+<Indentifier />
+<ModelName>MST</ModelName>
+<SymbolName>TRL_STEP</SymbolName>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="NAR" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>NAR</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item>
+<Item XName="OPTION" Type="PartParam">
+<DataEntry>0</DataEntry>
+<Default><T>Bool</T><D>1</D></Default>
+<Description>OPTION</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>16</D></Validate></Item>
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item></Item>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="NAR" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>NAR</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item>
+<Item XName="OPTION" Type="PartParam">
+<DataEntry>0</DataEntry>
+<Default><T>Bool</T><D>1</D></Default>
+<Description>OPTION</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>16</D></Validate></Item>
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item>
+<Item XName="MS3" Type="Part">
+<Category>Microstrip</Category>
+<Description>Coupled Microstrip Lines</Description>
+<Footprint />
+<MathLang><T>Bool</T><D>0</D></MathLang>
+<Model>MCP</Model>
+<ModelID />
+<Netlist>Port_1,3?Connect18|Port_2,4?Connect20|Port_3,5?Connect22|Port_4,6?Connect24</Netlist>
+<ParentPartName>MCP_TRL_COUPLED</ParentPartName>
+<SectionNum><T>Int</T><D>0</D></SectionNum>
+<ShortSymbol>SHORT_TRL_COUPLED</ShortSymbol>
+<Symbol>TRL_COUPLED</Symbol>
+<Item XName="ModelsParamSet" Type="ModelsParamSet">
+<Item XName="ModelSet_0" Type="ModelListEntry">
+<Indentifier />
+<ModelName>MCP</ModelName>
+<SymbolName>TRL_COUPLED</SymbolName>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="L" Type="PartParam">
+<DataEntry>0.0076011</DataEntry>
+<Description>L</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item>
+<Item XName="S" Type="PartParam">
+<DataEntry>0.0001278</DataEntry>
+<Description>S</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item>
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry>0.0009086</DataEntry>
+<Description>W</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item></Item></Item></Item>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="L" Type="PartParam">
+<DataEntry>0.0076011</DataEntry>
+<Description>L</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item>
+<Item XName="S" Type="PartParam">
+<DataEntry>0.0001278</DataEntry>
+<Description>S</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item>
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry>0.0009086</DataEntry>
+<Description>W</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item></Item></Item>
+<Item XName="MS4" Type="Part">
+<Category>Microstrip</Category>
+<Description>Microstrip End</Description>
+<Footprint />
+<MathLang><T>Bool</T><D>0</D></MathLang>
+<Model>MEN</Model>
+<ModelID />
+<Netlist>Port_1,6?Connect26</Netlist>
+<ParentPartName>MEN_TRL_END</ParentPartName>
+<SectionNum><T>Int</T><D>0</D></SectionNum>
+<ShortSymbol />
+<Symbol>TRL_END</Symbol>
+<Item XName="ModelsParamSet" Type="ModelsParamSet">
+<Item XName="ModelSet_0" Type="ModelListEntry">
+<Indentifier />
+<ModelName>MEN</ModelName>
+<SymbolName>TRL_END</SymbolName>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item></Item>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item>
+<Item XName="MS5" Type="Part">
+<Category>Microstrip</Category>
+<Description>Microstrip End</Description>
+<Footprint />
+<MathLang><T>Bool</T><D>0</D></MathLang>
+<Model>MEN</Model>
+<ModelID />
+<Netlist>Port_1,4?Connect27</Netlist>
+<ParentPartName>MEN_TRL_END</ParentPartName>
+<SectionNum><T>Int</T><D>0</D></SectionNum>
+<ShortSymbol />
+<Symbol>TRL_END</Symbol>
+<Item XName="ModelsParamSet" Type="ModelsParamSet">
+<Item XName="ModelSet_0" Type="ModelListEntry">
+<Indentifier />
+<ModelName>MEN</ModelName>
+<SymbolName>TRL_END</SymbolName>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item></Item>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item>
+<Item XName="MS6" Type="Part">
+<Category>Microstrip</Category>
+<Description>Microstrip Step</Description>
+<Footprint />
+<MathLang><T>Bool</T><D>0</D></MathLang>
+<Model>MST</Model>
+<ModelID />
+<Netlist>Port_1,5?Connect5|Port_2,7?Connect6</Netlist>
+<ParentPartName>MST_TRL_STEP</ParentPartName>
+<SectionNum><T>Int</T><D>0</D></SectionNum>
+<ShortSymbol />
+<Symbol>TRL_STEP</Symbol>
+<Item XName="ModelsParamSet" Type="ModelsParamSet">
+<Item XName="ModelSet_0" Type="ModelListEntry">
+<Indentifier />
+<ModelName>MST</ModelName>
+<SymbolName>TRL_STEP</SymbolName>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="NAR" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>NAR</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item>
+<Item XName="OPTION" Type="PartParam">
+<DataEntry>0</DataEntry>
+<Default><T>Bool</T><D>1</D></Default>
+<Description>OPTION</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>16</D></Validate></Item>
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item></Item>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="NAR" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>NAR</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item>
+<Item XName="OPTION" Type="PartParam">
+<DataEntry>0</DataEntry>
+<Default><T>Bool</T><D>1</D></Default>
+<Description>OPTION</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>16</D></Validate></Item>
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item>
+<Item XName="MS7" Type="Part">
+<Category>Microstrip</Category>
+<Description>Coupled Microstrip Lines</Description>
+<Footprint />
+<MathLang><T>Bool</T><D>0</D></MathLang>
+<Model>MCP</Model>
+<ModelID />
+<Netlist>Port_1,7?Connect28|Port_2,8?Connect30|Port_3,9?Connect32|Port_4,10?Connect34</Netlist>
+<ParentPartName>MCP_TRL_COUPLED</ParentPartName>
+<SectionNum><T>Int</T><D>0</D></SectionNum>
+<ShortSymbol>SHORT_TRL_COUPLED</ShortSymbol>
+<Symbol>TRL_COUPLED</Symbol>
+<Item XName="ModelsParamSet" Type="ModelsParamSet">
+<Item XName="ModelSet_0" Type="ModelListEntry">
+<Indentifier />
+<ModelName>MCP</ModelName>
+<SymbolName>TRL_COUPLED</SymbolName>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="L" Type="PartParam">
+<DataEntry>0.0074595</DataEntry>
+<Description>L</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item>
+<Item XName="S" Type="PartParam">
+<DataEntry>0.0008858</DataEntry>
+<Description>S</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item>
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry>0.001087</DataEntry>
+<Description>W</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item></Item></Item></Item>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="L" Type="PartParam">
+<DataEntry>0.0074595</DataEntry>
+<Description>L</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item>
+<Item XName="S" Type="PartParam">
+<DataEntry>0.0008858</DataEntry>
+<Description>S</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item>
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry>0.001087</DataEntry>
+<Description>W</Description>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>2</D></Validate></Item></Item></Item>
+<Item XName="MS8" Type="Part">
+<Category>Microstrip</Category>
+<Description>Microstrip End</Description>
+<Footprint />
+<MathLang><T>Bool</T><D>0</D></MathLang>
+<Model>MEN</Model>
+<ModelID />
+<Netlist>Port_1,10?Connect36</Netlist>
+<ParentPartName>MEN_TRL_END</ParentPartName>
+<SectionNum><T>Int</T><D>0</D></SectionNum>
+<ShortSymbol />
+<Symbol>TRL_END</Symbol>
+<Item XName="ModelsParamSet" Type="ModelsParamSet">
+<Item XName="ModelSet_0" Type="ModelListEntry">
+<Indentifier />
+<ModelName>MEN</ModelName>
+<SymbolName>TRL_END</SymbolName>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item></Item>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item>
+<Item XName="MS9" Type="Part">
+<Category>Microstrip</Category>
+<Description>Microstrip End</Description>
+<Footprint />
+<MathLang><T>Bool</T><D>0</D></MathLang>
+<Model>MEN</Model>
+<ModelID />
+<Netlist>Port_1,8?Connect37</Netlist>
+<ParentPartName>MEN_TRL_END</ParentPartName>
+<SectionNum><T>Int</T><D>0</D></SectionNum>
+<ShortSymbol />
+<Symbol>TRL_END</Symbol>
+<Item XName="ModelsParamSet" Type="ModelsParamSet">
+<Item XName="ModelSet_0" Type="ModelListEntry">
+<Indentifier />
+<ModelName>MEN</ModelName>
+<SymbolName>TRL_END</SymbolName>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item></Item>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="SUBST" Type="PartParam">
+<DataEntry>Subst1</DataEntry>
+<Description>Substrate Name</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>4</D></Validate></Item>
+<Item XName="W" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>W</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Unit><T>Int</T><D>6004</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item>
+<Item XName="Page" Type="PageMgr">
+<Item XName="Display0" Type="PartListDisp">
+<DVport><T>Array_Dbl64</T><D>1;4;;;G24;G24</D></DVport>
+<PVPort><T>Array_Dbl64</T><D>1;4;aA2C;CH2C;mG234;100000We734</D></PVPort></Item></Item>
+<Item XName="Port_1" Type="Part">
+<Category>Basic</Category>
+<Description>Port</Description>
+<Footprint />
+<MathLang><T>Bool</T><D>0</D></MathLang>
+<Model>*INP</Model>
+<ModelID />
+<Netlist>Port_1,1?Connect0</Netlist>
+<ParentPartName>INP_INPUT</ParentPartName>
+<Rotate><T>Int</T><D>180</D></Rotate>
+<SectionNum><T>Int</T><D>0</D></SectionNum>
+<ShortSymbol />
+<Symbol>INPUT</Symbol>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="PORT" Type="PartParam">
+<Data><T>Int</T><D>1</D></Data>
+<Description>Port Number</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>3</D></Validate></Item>
+<Item XName="ZO" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>Impedance</Description>
+<Unit><T>Int</T><D>2001</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item>
+<Item XName="Port_2" Type="Part">
+<Category>Basic</Category>
+<Description>Port</Description>
+<Footprint />
+<MathLang><T>Bool</T><D>0</D></MathLang>
+<Model>*OUT</Model>
+<ModelID />
+<Netlist>Port_1,2?Connect16</Netlist>
+<ParentPartName>OUT_OUTPUT</ParentPartName>
+<SectionNum><T>Int</T><D>0</D></SectionNum>
+<ShortSymbol />
+<Symbol>OUTPUT</Symbol>
+<Item XName="ParamSet" Type="ParamSet">
+<Item XName="PORT" Type="PartParam">
+<Data><T>Int</T><D>2</D></Data>
+<Description>Port Number</Description>
+<Show><T>Bool</T><D>0</D></Show>
+<Validate><T>Int</T><D>3</D></Validate></Item>
+<Item XName="ZO" Type="PartParam">
+<DataEntry />
+<Default><T>Bool</T><D>1</D></Default>
+<Description>Impedance</Description>
+<Unit><T>Int</T><D>2001</D></Unit>
+<Validate><T>Int</T><D>5</D></Validate></Item></Item></Item></Item>
+<Item XName="Schematic" Type="CSchematic">
+<SchVer><T>Int</T><D>1</D></SchVer>
+<Selected><T>Bool</T><D>0</D></Selected>
+<ShowPage><T>Int</T><D>1</D></ShowPage>
+<Shown><T>Int</T><D>15354</D></Shown>
+<Item XName="Font" Type="Font">
+<Size><T>Double</T><D>62.5</D></Size></Item>
+<Item XName="Height" Type="Param">
+<Data><T>Double</T><D>0.3073908</D></Data>
+<Unit><T>Int</T><D>6003</D></Unit></Item>
+<Item XName="Page" Type="PageMgr">
+<Item XName="Connect0" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;GV24;LLLLLLLxW24;GV24;LLLLLLLra24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect1" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;GV24;LLLLLLLxW24;LLLLLLLxW24;LLLLLLLxW24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect10" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;Y334;Mh24;V534;Mh24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect11" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLo634;gggggggHm24;R734;gggggggHm24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect12" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLl834;gggggggHm24;P934;gggggggHm24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect13" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;P934;gggggggHm24;ggggggA1B34;gggggggHm24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect14" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;WKC34;LLLLLLLuo24;ggggggA{C34;LLLLLLLuo24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect15" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;WHE34;LLLLLLLuo24;LLLLLLLcE34;LLLLLLLuo24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect16" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;m5H34;LLLLLLLuo24;m5H34;LLLLLLLrq24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect17" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;gggggggHG34;LLLLLLLuo24;m5H34;LLLLLLLuo24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect18" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;Yp24;gggggggEY24;gggggggBq24;gggggggEY24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect19" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;gggggggBq24;LLLLLLLxW24;gggggggBq24;gggggggEY24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect2" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLle24;LLLLLLLxW24;ggggggg2g24;LLLLLLLxW24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect20" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;Yp24;LLLLLLLra24;gggggggBq24;LLLLLLLra24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect21" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;gggggggBq24;LLLLLLLra24;gggggggBq24;ggggggg8c24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect22" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLos24;LLLLLLLra24;Rt24;LLLLLLLra24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect23" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLos24;LLLLLLLra24;LLLLLLLos24;ggggggg8c24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect24" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLos24;gggggggEY24;Rt24;gggggggEY24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect25" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLos24;LLLLLLLxW24;LLLLLLLos24;gggggggEY24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect26" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLos24;GV24;LLLLLLLos24;LLLLLLLxW24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect27" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;gggggggBq24;ggggggg8c24;gggggggBq24;Rd24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect28" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLc{24;Rd24;G}24;Rd24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect29" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;G}24;ggggggg8c24;G}24;Rd24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect3" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;Gl24;LLLLLLLxW24;LLLLLLLxm24;LLLLLLLxW24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect30" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLc{24;ggggggg2g24;G}24;ggggggg2g24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect31" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;G}24;ggggggg2g24;G}24;Mh24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect32" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLx034;ggggggg2g24;ggggggAG134;ggggggg2g24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect33" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLx034;ggggggg2g24;LLLLLLLx034;Mh24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect34" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLx034;Rd24;ggggggAG134;Rd24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect35" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLx034;ggggggg8c24;LLLLLLLx034;Rd24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect36" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLx034;LLLLLLLra24;LLLLLLLx034;ggggggg8c24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect37" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;G}24;Mh24;G}24;LLLLLLLfi24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect38" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;ggggggAA534;LLLLLLLfi24;V534;LLLLLLLfi24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect39" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;V534;Mh24;V534;LLLLLLLfi24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect4" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLxm24;LLLLLLLxW24;gggggggBq24;LLLLLLLxW24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect40" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;ggggggAA534;Gl24;V534;Gl24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect41" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;V534;Gl24;V534;gggggggHm24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect42" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLo634;Gl24;ggggggA7734;Gl24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect43" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLo634;Gl24;LLLLLLLo634;gggggggHm24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect44" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLo634;LLLLLLLfi24;ggggggA7734;LLLLLLLfi24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect45" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLo634;Mh24;LLLLLLLo634;LLLLLLLfi24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect46" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLo634;ggggggg2g24;LLLLLLLo634;Mh24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect47" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;V534;gggggggHm24;V534;LLLLLLLxm24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect48" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLiA34;LLLLLLLxm24;ggggggA1B34;LLLLLLLxm24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect49" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;ggggggA1B34;gggggggHm24;ggggggA1B34;LLLLLLLxm24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect5" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLos24;ggggggg8c24;ggggggg5u24;ggggggg8c24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect50" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLiA34;gggggggEo24;ggggggA1B34;gggggggEo24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect51" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;ggggggA1B34;gggggggEo24;ggggggA1B34;LLLLLLLuo24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect52" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;WKC34;gggggggEo24;LLLLLLLfC34;gggggggEo24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect53" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;WKC34;gggggggEo24;WKC34;LLLLLLLuo24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect54" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;WKC34;LLLLLLLxm24;LLLLLLLfC34;LLLLLLLxm24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect55" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;WKC34;gggggggHm24;WKC34;LLLLLLLxm24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect56" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;WKC34;Gl24;WKC34;gggggggHm24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect57" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;ggggggA1B34;LLLLLLLuo24;ggggggA1B34;Yp24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect6" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLiw24;ggggggg8c24;ggggggg}x24;ggggggg8c24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect7" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;ggggggg}x24;ggggggg8c24;G}24;ggggggg8c24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect8" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLx034;Mh24;b134;Mh24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Connect9" Type="SchConnector">
+<BorderColor><T>Int</T><D>0</D></BorderColor>
+<BorderStyle><T>Int</T><D>0</D></BorderStyle>
+<BorderWeight><T>Int</T><D>1</D></BorderWeight>
+<Coords><T>Array_Dbl64</T><D>1;4;LLLLLLLu234;Mh24;Y334;Mh24</D></Coords>
+<Filled><T>Bool</T><D>0</D></Filled>
+<IsABus><T>Bool</T><D>0</D></IsABus>
+<NetLabel />
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Selected><T>Bool</T><D>0</D></Selected>
+<eLeft><T>Int</T><D>1</D></eLeft>
+<eRight><T>Int</T><D>1</D></eRight></Item>
+<Item XName="Display0" Type="SchematicDisp">
+<DVport><T>Array_Dbl64</T><D>1;4;;;k424;mj14</D></DVport>
+<PVPort><T>Array_Dbl64</T><D>1;4;vyq3FhnPh24;OjvubdNaU24;aX5Uu97Hz24;K9Z3j0STg24</D></PVPort>
+<Show><T>Bool</T><D>0</D></Show></Item>
+<Item XName="Display1" Type="SchematicDisp">
+<DVport><T>Array_Dbl64</T><D>1;4;;;a024;8W14</D></DVport>
+<PVPort><T>Array_Dbl64</T><D>1;4;2N4uGdlKy24;mzL6XE2VG24;yv0yZoinG34;ubI2Fsm7h24</D></PVPort></Item>
+<Item XName="Font" Type="Font">
+<Size><T>Double</T><D>62.5</D></Size></Item>
+<Item XName="LabelSet" Type="LabelSet">
+<Item XName="Font" Type="Font">
+<Color><T>Int</T><D>21760</D></Color>
+<Name>Arial</Name>
+<Size><T>Double</T><D>41.66666666666667</D></Size></Item></Item>
+<Item XName="PageBox" Type="PageBox">
+<Alpha><T>Int</T><D>32</D></Alpha>
+<Color><T>Int</T><D>128</D></Color>
+<Height><T>Double</T><D>12102</D></Height>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Visible><T>Bool</T><D>1</D></Visible>
+<Width><T>Double</T><D>20000</D></Width></Item>
+<Item XName="Part0" Type="SchPart">
+<CenterX><T>Double</T><D>0</D></CenterX>
+<CenterY><T>Double</T><D>83</D></CenterY>
+<Designator>Port_1</Designator>
+<PosX><T>Double</T><D>2000</D></PosX>
+<PosY><T>Double</T><D>2583.66666666667</D></PosY>
+<Rotate><T>Double</T><D>90</D></Rotate>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Symbol>INPUT</Symbol>
+<Item XName="DrawParams" Type="DrawGroup">
+<Description>Port_1&#x000A;ZO=50 ohm</Description>
+<PosX><T>Double</T><D>78</D></PosX>
+<PosY><T>Double</T><D>206</D></PosY>
+<Rotate><T>Double</T><D>-90</D></Rotate>
+<Visible><T>Bool</T><D>1</D></Visible>
+<ZOrder><T>Int</T><D>1</D></ZOrder>
+<Item XName="__pPort_1" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>0</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Text>Port_1</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item>
+<Item XName="_pZO" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>11141120</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>77.9075</D></PosY>
+<Text>ZO=50 ohm</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item></Item></Item>
+<Item XName="Part1" Type="SchPart">
+<CenterX><T>Double</T><D>0</D></CenterX>
+<CenterY><T>Double</T><D>125</D></CenterY>
+<Designator>MS1</Designator>
+<PosX><T>Double</T><D>2166.66666666667</D></PosX>
+<PosY><T>Double</T><D>2041.66666666667</D></PosY>
+<Rotate><T>Double</T><D>0</D></Rotate>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Symbol>TLE</Symbol>
+<Item XName="DrawParams" Type="DrawGroup">
+<Description>MS1&#x000A;L=0.005&#x000A;W=0.001112</Description>
+<PosX><T>Double</T><D>443</D></PosX>
+<PosY><T>Double</T><D>-300</D></PosY>
+<Rotate><T>Double</T><D>0</D></Rotate>
+<Visible><T>Bool</T><D>1</D></Visible>
+<ZOrder><T>Int</T><D>1</D></ZOrder>
+<Item XName="__pMS1" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>0</D></FontColor>
+<Justification><T>Int</T><D>9</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>-155.815</D></PosY>
+<Text>MS1</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item>
+<Item XName="_pL" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>11141120</D></FontColor>
+<Justification><T>Int</T><D>9</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>-77.9075</D></PosY>
+<Text>L=0.005</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item>
+<Item XName="_pW" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>11141120</D></FontColor>
+<Justification><T>Int</T><D>9</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Text>W=0.001112</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item></Item></Item>
+<Item XName="Part10" Type="SchPart">
+<CenterX><T>Double</T><D>0</D></CenterX>
+<CenterY><T>Double</T><D>125</D></CenterY>
+<Designator>MS10</Designator>
+<PosX><T>Double</T><D>9000</D></PosX>
+<PosY><T>Double</T><D>3375</D></PosY>
+<Rotate><T>Double</T><D>0</D></Rotate>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Symbol>TRL_STEP</Symbol>
+<Item XName="DrawParams" Type="DrawGroup">
+<Description>MS10</Description>
+<PosX><T>Double</T><D>333</D></PosX>
+<PosY><T>Double</T><D>290</D></PosY>
+<Rotate><T>Double</T><D>0</D></Rotate>
+<Visible><T>Bool</T><D>1</D></Visible>
+<ZOrder><T>Int</T><D>1</D></ZOrder>
+<Item XName="__pMS10" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>0</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Text>MS10</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item></Item></Item>
+<Item XName="Part11" Type="SchPart">
+<CenterX><T>Double</T><D>0</D></CenterX>
+<CenterY><T>Double</T><D>500</D></CenterY>
+<Designator>MS11</Designator>
+<PosX><T>Double</T><D>10833.3333333333</D></PosX>
+<PosY><T>Double</T><D>3166.66666666667</D></PosY>
+<Rotate><T>Double</T><D>0</D></Rotate>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Symbol>TRL_COUPLED</Symbol>
+<Item XName="DrawParams" Type="DrawGroup">
+<Description>MS11&#x000A;L=0.0074595&#x000A;S=0.0008858&#x000A;W=0.001087</Description>
+<PosX><T>Double</T><D>500</D></PosX>
+<PosY><T>Double</T><D>998</D></PosY>
+<Rotate><T>Double</T><D>0</D></Rotate>
+<Visible><T>Bool</T><D>1</D></Visible>
+<ZOrder><T>Int</T><D>1</D></ZOrder>
+<Item XName="__pMS11" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>0</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Text>MS11</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item>
+<Item XName="_pL" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>11141120</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>77.9075</D></PosY>
+<Text>L=0.0074595</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item>
+<Item XName="_pS" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>11141120</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>155.815</D></PosY>
+<Text>S=0.0008858</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item>
+<Item XName="_pW" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>11141120</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>233.7225</D></PosY>
+<Text>W=0.001087</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item></Item></Item>
+<Item XName="Part12" Type="SchPart">
+<CenterX><T>Double</T><D>0</D></CenterX>
+<CenterY><T>Double</T><D>125</D></CenterY>
+<Designator>MS12</Designator>
+<PosX><T>Double</T><D>11666.6666666667</D></PosX>
+<PosY><T>Double</T><D>3208.33333333333</D></PosY>
+<Rotate><T>Double</T><D>270</D></Rotate>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Symbol>TRL_END</Symbol>
+<Item XName="DrawParams" Type="DrawGroup">
+<Description>MS12</Description>
+<PosX><T>Double</T><D>205</D></PosX>
+<PosY><T>Double</T><D>290</D></PosY>
+<Rotate><T>Double</T><D>-270</D></Rotate>
+<Visible><T>Bool</T><D>1</D></Visible>
+<ZOrder><T>Int</T><D>1</D></ZOrder>
+<Item XName="__pMS12" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>0</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Text>MS12</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item></Item></Item>
+<Item XName="Part13" Type="SchPart">
+<CenterX><T>Double</T><D>0</D></CenterX>
+<CenterY><T>Double</T><D>125</D></CenterY>
+<Designator>MS13</Designator>
+<PosX><T>Double</T><D>11000</D></PosX>
+<PosY><T>Double</T><D>4208.33333333333</D></PosY>
+<Rotate><T>Double</T><D>90</D></Rotate>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Symbol>TRL_END</Symbol>
+<Item XName="DrawParams" Type="DrawGroup">
+<Description>MS13</Description>
+<PosX><T>Double</T><D>205</D></PosX>
+<PosY><T>Double</T><D>290</D></PosY>
+<Rotate><T>Double</T><D>-90</D></Rotate>
+<Visible><T>Bool</T><D>1</D></Visible>
+<ZOrder><T>Int</T><D>1</D></ZOrder>
+<Item XName="__pMS13" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>0</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Text>MS13</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item></Item></Item>
+<Item XName="Part14" Type="SchPart">
+<CenterX><T>Double</T><D>0</D></CenterX>
+<CenterY><T>Double</T><D>125</D></CenterY>
+<Designator>MS14</Designator>
+<PosX><T>Double</T><D>12000</D></PosX>
+<PosY><T>Double</T><D>4041.66666666667</D></PosY>
+<Rotate><T>Double</T><D>0</D></Rotate>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Symbol>TRL_STEP</Symbol>
+<Item XName="DrawParams" Type="DrawGroup">
+<Description>MS14</Description>
+<PosX><T>Double</T><D>333</D></PosX>
+<PosY><T>Double</T><D>290</D></PosY>
+<Rotate><T>Double</T><D>0</D></Rotate>
+<Visible><T>Bool</T><D>1</D></Visible>
+<ZOrder><T>Int</T><D>1</D></ZOrder>
+<Item XName="__pMS14" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>0</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Text>MS14</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item></Item></Item>
+<Item XName="Part15" Type="SchPart">
+<CenterX><T>Double</T><D>0</D></CenterX>
+<CenterY><T>Double</T><D>500</D></CenterY>
+<Designator>MS15</Designator>
+<PosX><T>Double</T><D>13666.6666666667</D></PosX>
+<PosY><T>Double</T><D>3833.33333333333</D></PosY>
+<Rotate><T>Double</T><D>0</D></Rotate>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Symbol>TRL_COUPLED</Symbol>
+<Item XName="DrawParams" Type="DrawGroup">
+<Description>MS15&#x000A;L=0.0076011&#x000A;S=0.0001278&#x000A;W=0.0009086</Description>
+<PosX><T>Double</T><D>500</D></PosX>
+<PosY><T>Double</T><D>998</D></PosY>
+<Rotate><T>Double</T><D>0</D></Rotate>
+<Visible><T>Bool</T><D>1</D></Visible>
+<ZOrder><T>Int</T><D>1</D></ZOrder>
+<Item XName="__pMS15" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>0</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Text>MS15</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item>
+<Item XName="_pL" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>11141120</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>77.9075</D></PosY>
+<Text>L=0.0076011</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item>
+<Item XName="_pS" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>11141120</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>155.815</D></PosY>
+<Text>S=0.0001278</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item>
+<Item XName="_pW" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>11141120</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>233.7225</D></PosY>
+<Text>W=0.0009086</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item></Item></Item>
+<Item XName="Part16" Type="SchPart">
+<CenterX><T>Double</T><D>0</D></CenterX>
+<CenterY><T>Double</T><D>125</D></CenterY>
+<Designator>MS16</Designator>
+<PosX><T>Double</T><D>14500</D></PosX>
+<PosY><T>Double</T><D>3875</D></PosY>
+<Rotate><T>Double</T><D>270</D></Rotate>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Symbol>TRL_END</Symbol>
+<Item XName="DrawParams" Type="DrawGroup">
+<Description>MS16</Description>
+<PosX><T>Double</T><D>205</D></PosX>
+<PosY><T>Double</T><D>290</D></PosY>
+<Rotate><T>Double</T><D>-270</D></Rotate>
+<Visible><T>Bool</T><D>1</D></Visible>
+<ZOrder><T>Int</T><D>1</D></ZOrder>
+<Item XName="__pMS16" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>0</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Text>MS16</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item></Item></Item>
+<Item XName="Part17" Type="SchPart">
+<CenterX><T>Double</T><D>0</D></CenterX>
+<CenterY><T>Double</T><D>125</D></CenterY>
+<Designator>MS17</Designator>
+<PosX><T>Double</T><D>13833.3333333333</D></PosX>
+<PosY><T>Double</T><D>4875</D></PosY>
+<Rotate><T>Double</T><D>90</D></Rotate>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Symbol>TRL_END</Symbol>
+<Item XName="DrawParams" Type="DrawGroup">
+<Description>MS17</Description>
+<PosX><T>Double</T><D>205</D></PosX>
+<PosY><T>Double</T><D>290</D></PosY>
+<Rotate><T>Double</T><D>-90</D></Rotate>
+<Visible><T>Bool</T><D>1</D></Visible>
+<ZOrder><T>Int</T><D>1</D></ZOrder>
+<Item XName="__pMS17" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>0</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Text>MS17</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item></Item></Item>
+<Item XName="Part18" Type="SchPart">
+<CenterX><T>Double</T><D>0</D></CenterX>
+<CenterY><T>Double</T><D>125</D></CenterY>
+<Designator>MS18</Designator>
+<PosX><T>Double</T><D>14833.3333333333</D></PosX>
+<PosY><T>Double</T><D>4708.33333333333</D></PosY>
+<Rotate><T>Double</T><D>0</D></Rotate>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Symbol>TRL_STEP</Symbol>
+<Item XName="DrawParams" Type="DrawGroup">
+<Description>MS18</Description>
+<PosX><T>Double</T><D>333</D></PosX>
+<PosY><T>Double</T><D>290</D></PosY>
+<Rotate><T>Double</T><D>0</D></Rotate>
+<Visible><T>Bool</T><D>1</D></Visible>
+<ZOrder><T>Int</T><D>1</D></ZOrder>
+<Item XName="__pMS18" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>0</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Text>MS18</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item></Item></Item>
+<Item XName="Part19" Type="SchPart">
+<CenterX><T>Double</T><D>0</D></CenterX>
+<CenterY><T>Double</T><D>125</D></CenterY>
+<Designator>MS19</Designator>
+<PosX><T>Double</T><D>15666.6666666667</D></PosX>
+<PosY><T>Double</T><D>4708.33333333333</D></PosY>
+<Rotate><T>Double</T><D>0</D></Rotate>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Symbol>TLE</Symbol>
+<Item XName="DrawParams" Type="DrawGroup">
+<Description>MS19&#x000A;L=0.005&#x000A;W=0.001112</Description>
+<PosX><T>Double</T><D>443</D></PosX>
+<PosY><T>Double</T><D>-300</D></PosY>
+<Rotate><T>Double</T><D>0</D></Rotate>
+<Visible><T>Bool</T><D>1</D></Visible>
+<ZOrder><T>Int</T><D>1</D></ZOrder>
+<Item XName="__pMS19" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>0</D></FontColor>
+<Justification><T>Int</T><D>9</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>-155.815</D></PosY>
+<Text>MS19</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item>
+<Item XName="_pL" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>11141120</D></FontColor>
+<Justification><T>Int</T><D>9</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>-77.9075</D></PosY>
+<Text>L=0.005</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item>
+<Item XName="_pW" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>11141120</D></FontColor>
+<Justification><T>Int</T><D>9</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Text>W=0.001112</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item></Item></Item>
+<Item XName="Part2" Type="SchPart">
+<CenterX><T>Double</T><D>0</D></CenterX>
+<CenterY><T>Double</T><D>125</D></CenterY>
+<Designator>MS2</Designator>
+<PosX><T>Double</T><D>3333.33333333333</D></PosX>
+<PosY><T>Double</T><D>2041.66666666667</D></PosY>
+<Rotate><T>Double</T><D>0</D></Rotate>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Symbol>TRL_STEP</Symbol>
+<Item XName="DrawParams" Type="DrawGroup">
+<Description>MS2</Description>
+<PosX><T>Double</T><D>333</D></PosX>
+<PosY><T>Double</T><D>290</D></PosY>
+<Rotate><T>Double</T><D>0</D></Rotate>
+<Visible><T>Bool</T><D>1</D></Visible>
+<ZOrder><T>Int</T><D>1</D></ZOrder>
+<Item XName="__pMS2" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>0</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Text>MS2</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item></Item></Item>
+<Item XName="Part20" Type="SchPart">
+<CenterX><T>Double</T><D>0</D></CenterX>
+<CenterY><T>Double</T><D>83</D></CenterY>
+<Designator>Port_2</Designator>
+<PosX><T>Double</T><D>17500</D></PosX>
+<PosY><T>Double</T><D>5250.33333333333</D></PosY>
+<Rotate><T>Double</T><D>90</D></Rotate>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Symbol>OUTPUT</Symbol>
+<Item XName="DrawParams" Type="DrawGroup">
+<Description>Port_2&#x000A;ZO=50 ohm</Description>
+<PosX><T>Double</T><D>78</D></PosX>
+<PosY><T>Double</T><D>206</D></PosY>
+<Rotate><T>Double</T><D>-90</D></Rotate>
+<Visible><T>Bool</T><D>1</D></Visible>
+<ZOrder><T>Int</T><D>1</D></ZOrder>
+<Item XName="__pPort_2" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>0</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Text>Port_2</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item>
+<Item XName="_pZO" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>11141120</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>77.9075</D></PosY>
+<Text>ZO=50 ohm</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item></Item></Item>
+<Item XName="Part3" Type="SchPart">
+<CenterX><T>Double</T><D>0</D></CenterX>
+<CenterY><T>Double</T><D>500</D></CenterY>
+<Designator>MS3</Designator>
+<PosX><T>Double</T><D>5000</D></PosX>
+<PosY><T>Double</T><D>1833.33333333333</D></PosY>
+<Rotate><T>Double</T><D>0</D></Rotate>
+<Selected><T>Bool</T><D>1</D></Selected>
+<Symbol>TRL_COUPLED</Symbol>
+<Item XName="DrawParams" Type="DrawGroup">
+<Description>MS3&#x000A;W=0.0009086 m&#x000A;S=0.0001278 m&#x000A;L=0.0076011 m</Description>
+<PosX><T>Double</T><D>500</D></PosX>
+<PosY><T>Double</T><D>998.4998779296875</D></PosY>
+<Rotate><T>Double</T><D>-0</D></Rotate>
+<Visible><T>Bool</T><D>1</D></Visible>
+<ZOrder><T>Int</T><D>1</D></ZOrder>
+<Item XName="__pMS3" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>0</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Text>MS3</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item>
+<Item XName="_pL" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>11141120</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>233.7225000000001</D></PosY>
+<Text>L=0.0076011 m</Text></Item>
+<Item XName="_pS" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>11141120</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>155.815</D></PosY>
+<Text>S=0.0001278 m</Text></Item>
+<Item XName="_pW" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>11141120</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>77.90750000000001</D></PosY>
+<Text>W=0.0009086 m</Text></Item></Item></Item>
+<Item XName="Part4" Type="SchPart">
+<CenterX><T>Double</T><D>0</D></CenterX>
+<CenterY><T>Double</T><D>125</D></CenterY>
+<Designator>MS4</Designator>
+<PosX><T>Double</T><D>5833.33333333333</D></PosX>
+<PosY><T>Double</T><D>1875</D></PosY>
+<Rotate><T>Double</T><D>270</D></Rotate>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Symbol>TRL_END</Symbol>
+<Item XName="DrawParams" Type="DrawGroup">
+<Description>MS4</Description>
+<PosX><T>Double</T><D>205</D></PosX>
+<PosY><T>Double</T><D>290</D></PosY>
+<Rotate><T>Double</T><D>-270</D></Rotate>
+<Visible><T>Bool</T><D>1</D></Visible>
+<ZOrder><T>Int</T><D>1</D></ZOrder>
+<Item XName="__pMS4" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>0</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Text>MS4</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item></Item></Item>
+<Item XName="Part5" Type="SchPart">
+<CenterX><T>Double</T><D>0</D></CenterX>
+<CenterY><T>Double</T><D>125</D></CenterY>
+<Designator>MS5</Designator>
+<PosX><T>Double</T><D>5166.66666666667</D></PosX>
+<PosY><T>Double</T><D>2875</D></PosY>
+<Rotate><T>Double</T><D>90</D></Rotate>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Symbol>TRL_END</Symbol>
+<Item XName="DrawParams" Type="DrawGroup">
+<Description>MS5</Description>
+<PosX><T>Double</T><D>205</D></PosX>
+<PosY><T>Double</T><D>290</D></PosY>
+<Rotate><T>Double</T><D>-90</D></Rotate>
+<Visible><T>Bool</T><D>1</D></Visible>
+<ZOrder><T>Int</T><D>1</D></ZOrder>
+<Item XName="__pMS5" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>0</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Text>MS5</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item></Item></Item>
+<Item XName="Part6" Type="SchPart">
+<CenterX><T>Double</T><D>0</D></CenterX>
+<CenterY><T>Double</T><D>125</D></CenterY>
+<Designator>MS6</Designator>
+<PosX><T>Double</T><D>6166.66666666667</D></PosX>
+<PosY><T>Double</T><D>2708.33333333333</D></PosY>
+<Rotate><T>Double</T><D>0</D></Rotate>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Symbol>TRL_STEP</Symbol>
+<Item XName="DrawParams" Type="DrawGroup">
+<Description>MS6</Description>
+<PosX><T>Double</T><D>333</D></PosX>
+<PosY><T>Double</T><D>290</D></PosY>
+<Rotate><T>Double</T><D>0</D></Rotate>
+<Visible><T>Bool</T><D>1</D></Visible>
+<ZOrder><T>Int</T><D>1</D></ZOrder>
+<Item XName="__pMS6" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>0</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Text>MS6</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item></Item></Item>
+<Item XName="Part7" Type="SchPart">
+<CenterX><T>Double</T><D>0</D></CenterX>
+<CenterY><T>Double</T><D>500</D></CenterY>
+<Designator>MS7</Designator>
+<PosX><T>Double</T><D>7833.33333333333</D></PosX>
+<PosY><T>Double</T><D>2500</D></PosY>
+<Rotate><T>Double</T><D>0</D></Rotate>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Symbol>TRL_COUPLED</Symbol>
+<Item XName="DrawParams" Type="DrawGroup">
+<Description>MS7&#x000A;L=0.0074595&#x000A;S=0.0008858&#x000A;W=0.001087</Description>
+<PosX><T>Double</T><D>500</D></PosX>
+<PosY><T>Double</T><D>998</D></PosY>
+<Rotate><T>Double</T><D>0</D></Rotate>
+<Visible><T>Bool</T><D>1</D></Visible>
+<ZOrder><T>Int</T><D>1</D></ZOrder>
+<Item XName="__pMS7" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>0</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Text>MS7</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item>
+<Item XName="_pL" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>11141120</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>77.9075</D></PosY>
+<Text>L=0.0074595</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item>
+<Item XName="_pS" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>11141120</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>155.815</D></PosY>
+<Text>S=0.0008858</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item>
+<Item XName="_pW" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>11141120</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>233.7225</D></PosY>
+<Text>W=0.001087</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item></Item></Item>
+<Item XName="Part8" Type="SchPart">
+<CenterX><T>Double</T><D>0</D></CenterX>
+<CenterY><T>Double</T><D>125</D></CenterY>
+<Designator>MS8</Designator>
+<PosX><T>Double</T><D>8666.66666666667</D></PosX>
+<PosY><T>Double</T><D>2541.66666666667</D></PosY>
+<Rotate><T>Double</T><D>270</D></Rotate>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Symbol>TRL_END</Symbol>
+<Item XName="DrawParams" Type="DrawGroup">
+<Description>MS8</Description>
+<PosX><T>Double</T><D>205</D></PosX>
+<PosY><T>Double</T><D>290</D></PosY>
+<Rotate><T>Double</T><D>-270</D></Rotate>
+<Visible><T>Bool</T><D>1</D></Visible>
+<ZOrder><T>Int</T><D>1</D></ZOrder>
+<Item XName="__pMS8" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>0</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Text>MS8</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item></Item></Item>
+<Item XName="Part9" Type="SchPart">
+<CenterX><T>Double</T><D>0</D></CenterX>
+<CenterY><T>Double</T><D>125</D></CenterY>
+<Designator>MS9</Designator>
+<PosX><T>Double</T><D>8000</D></PosX>
+<PosY><T>Double</T><D>3541.66666666667</D></PosY>
+<Rotate><T>Double</T><D>90</D></Rotate>
+<Selected><T>Bool</T><D>0</D></Selected>
+<Symbol>TRL_END</Symbol>
+<Item XName="DrawParams" Type="DrawGroup">
+<Description>MS9</Description>
+<PosX><T>Double</T><D>205</D></PosX>
+<PosY><T>Double</T><D>290</D></PosY>
+<Rotate><T>Double</T><D>-90</D></Rotate>
+<Visible><T>Bool</T><D>1</D></Visible>
+<ZOrder><T>Int</T><D>1</D></ZOrder>
+<Item XName="__pMS9" Type="SchParameter">
+<BorderStyle><T>Int</T><D>5</D></BorderStyle>
+<Filled><T>Bool</T><D>0</D></Filled>
+<FontColor><T>Int</T><D>0</D></FontColor>
+<Justification><T>Int</T><D>1</D></Justification>
+<PosX><T>Double</T><D>0</D></PosX>
+<PosY><T>Double</T><D>0</D></PosY>
+<Text>MS9</Text>
+<Visible><T>Bool</T><D>1</D></Visible></Item></Item></Item></Item>
+<Item XName="PartLength" Type="Param">
+<DataEntry>1</DataEntry>
+<Unit><T>Int</T><D>6003</D></Unit></Item>
+<Item XName="SnapGrid" Type="Param">
+<Data><T>Double</T><D>166.666667</D></Data>
+<Unit><T>Int</T><D>0</D></Unit></Item>
+<Item XName="Width" Type="Param">
+<Data><T>Double</T><D>0.508</D></Data>
+<Unit><T>Int</T><D>6003</D></Unit></Item></Item></Item></Item></Item>
+<Item XName="Equation" UserName="Equation" Type="Equation">
+<Selected><T>Bool</T><D>0</D></Selected>
+<Text />
+<UnitUse><T>Int</T><D>2</D></UnitUse>
+<Item XName="BPMgr" Type="BPMgr">
+<BPLines><T>Empty</T></BPLines>
+<BPStates><T>Empty</T></BPStates></Item>
+<Item XName="EqnBlock" Type="EqnBlock">
+<Lang><T>Int</T><D>1</D></Lang></Item>
+<Item XName="Font" Type="Font">
+<Name>Courier New</Name>
+<Size><T>Double</T><D>125</D></Size></Item>
+<Item XName="FunctionBlock" Type="FunctionBlock" />
+<Item XName="Page" Type="PageMgr">
+<Item XName="Display0" Type="EquationDisp">
+<DVport><T>Array_Dbl64</T><D>1;4;;;W524;mb14</D></DVport>
+<PVPort><T>Array_Dbl64</T><D>1;4;;;OsA5{M21y24;Uxm0ajuLR24</D></PVPort>
+<Show><T>Bool</T><D>1</D></Show>
+<ShowCmd><T>Int</T><D>1</D></ShowCmd>
+<Split><T>Double</T><D>0.3</D></Split>
+<Split2><T>Double</T><D>0.3</D></Split2>
+<Window><T>Array_I64</T><D>1;4;4B;P3;8M;o6</D></Window>
+<ZOrder><T>Int</T><D>1</D></ZOrder></Item></Item>
+<Item XName="VarBlock" Type="VarBlock" /></Item>
+<Item XName="GlobalEqns" Attrib="14" Type="Equation">
+<Selected><T>Bool</T><D>0</D></Selected>
+<Text>FREQ=1e6;&#x000D;&#x000A;TIME=0.0;&#x000D;&#x000A;TEMPERATURE=16.85;&#x000D;&#x000A;</Text>
+<Item XName="BPMgr" Type="BPMgr">
+<BPLines><T>Empty</T></BPLines>
+<BPStates><T>Empty</T></BPStates></Item>
+<Item XName="EqnBlock" Type="EqnBlock">
+<Lang><T>Int</T><D>0</D></Lang></Item>
+<Item XName="Font" Type="Font">
+<Name>Courier New</Name>
+<Size><T>Double</T><D>125</D></Size></Item>
+<Item XName="FunctionBlock" Type="FunctionBlock" />
+<Item XName="VarBlock" Type="VarBlock" /></Item>
+<Item XName="Notes" UserName="Notes" Type="Notes">
+<Selected><T>Bool</T><D>0</D></Selected>
+<Text>coupled_line_filter, from a schematic of Qucs-S. Written by rfsolve. All values are in m, ohm, H, F and Hz.</Text>
+<Item XName="Page" Type="PageMgr">
+<Item XName="Display0" Type="NotesDisp">
+<DVport><T>Array_Dbl64</T><D>1;4;;;G24;G24</D></DVport>
+<PVPort><T>Array_Dbl64</T><D>1;4;P1C;P1C;CH24;CH24</D></PVPort>
+<Show><T>Int</T><D>0</D></Show>
+<ShowCmd><T>Int</T><D>1</D></ShowCmd>
+<Window><T>Array_I64</T><D>1;4;;s;P;e2</D></Window>
+<ZOrder><T>Int</T><D>0</D></ZOrder></Item></Item></Item>
+<Item XName="Page" Type="PageMgr" />
+<Item XName="Subst1" UserName="Subst1" Type="Substrate">
+<Selected><T>Bool</T><D>0</D></Selected>
+<Text>Subst1 (Substrate)&#x000A;</Text>
+<Item XName="Er" UserName="Er" Help="6354" Type="Param">
+<DataEntry>3.66</DataEntry>
+<Type Attrib="14">Substrate</Type>
+<Unit><T>Int</T><D>0</D></Unit></Item>
+<Item XName="Font" Type="Font">
+<Name>Courier New</Name>
+<Size><T>Double</T><D>125</D></Size></Item>
+<Item XName="Height" UserName="Height" Help="6358" Type="Param">
+<DataEntry>0.000508</DataEntry>
+<Type Attrib="14">Substrate</Type>
+<Unit><T>Int</T><D>6004</D></Unit></Item>
+<Item XName="Page" Type="PageMgr" />
+<Item XName="Rho" UserName="Rho" Help="6355" Type="Param">
+<DataEntry>1</DataEntry>
+<Type Attrib="14">Substrate</Type></Item>
+<Item XName="Sr" UserName="Sr" Help="6359" Type="Param">
+<DataEntry>1.5e-07</DataEntry>
+<Type Attrib="14">Substrate</Type>
+<Unit><T>Int</T><D>6004</D></Unit></Item>
+<Item XName="Tand" UserName="TanD" Help="6356" Type="Param">
+<DataEntry>0.0037</DataEntry>
+<Type Attrib="14">Substrate</Type>
+<Unit><T>Int</T><D>0</D></Unit></Item>
+<Item XName="Thick" UserName="Thick" Help="6357" Type="Param">
+<DataEntry>3.5e-05</DataEntry>
+<Type Attrib="14">Substrate</Type>
+<Unit><T>Int</T><D>6004</D></Unit></Item>
+<Item XName="Ur" UserName="Substrate relative permeability" Help="2112" Type="Param">
+<DataEntry>1</DataEntry></Item></Item>
+<Item XName="TuneList" Type="TuneList" />
+<Item XName="Variables" Type="SerItem" />
+<Item XName="WorkspaceVariables" Attrib="14" Type="Equation">
+<AutoCalc><T>Bool</T><D>0</D></AutoCalc>
+<Selected><T>Bool</T><D>0</D></Selected>
+<UnitUse><T>Int</T><D>2</D></UnitUse>
+<Item XName="BPMgr" Type="BPMgr">
+<BPLines><T>Empty</T></BPLines>
+<BPStates><T>Empty</T></BPStates></Item>
+<Item XName="EqnBlock" Type="EqnBlock">
+<Lang><T>Int</T><D>1</D></Lang></Item>
+<Item XName="Font" Type="Font">
+<Name>Courier New</Name>
+<Size><T>Double</T><D>125</D></Size></Item>
+<Item XName="FunctionBlock" Type="FunctionBlock" />
+<Item XName="VarBlock" Type="VarBlock" /></Item></Item> 

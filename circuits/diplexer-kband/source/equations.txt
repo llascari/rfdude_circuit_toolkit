@@ -1,0 +1,99 @@
+
+%clear;
+%% 20241030 LL
+%% setup for RO3035 material
+%common simulation setup parameters that can be put into the momentum dialogs.
+fstart=18e9
+fstop=33e9
+fstart_w=15e9
+fstop_w=35e9
+%
+df=0.0015
+
+
+cover_h=tune(0.0015)  % cover hieght
+
+centering_offset=tune(0)
+centering_offset_width=0.05e-3
+
+%these set the target skirt level and tolerance for post processing the swept data
+dk_skirt_level_dB=-20
+dk_skirt_level_tol_dB=1.5
+dk=tune(3.6)  % this dielectric constant variable is overriden for sweeps.
+dk_tol=0.05  %tolerance
+dk_nom=3.6 % nominal dk
+dk_end=dk_nom+dk_tol
+dk_start=dk-dk_tol
+
+
+% height factor
+h_fact=tune(0)
+%now we sweep the h_fact
+height_skirt_level_dB=-20
+height_skirt_level_tol_dB=1.5
+h_start=-1;
+h_step=1;
+h_end=1;
+h_nom=h_start+h_step;
+h_tol=(0.5/39.37)*1e-3  % 
+
+h_nom_val=0.254e-3;  %nominal height
+h=h_nom_val+(h_fact*h_tol)
+
+
+ltaper=tune(0.00025)  % lenght of the taper at input and output
+lio=tune(0.0005)
+lio2=tune(0.001)
+lio3=tune(0.0002);
+l_straight_highband=tune(0.001);
+l_straight_lowband=tune(0.00075);
+%for parameter sweep and post processing
+
+etch_skirt_level_dB=-20;
+etch_skirt_level_tol_dB=1.5;
+cu_etch_start=-1;
+cu_etch_nom=0;
+cu_etch_end=1;
+cu_etch=0.025e-3;  % 25 micron
+cu_etch_fact=tune(0);  % -1 underetch by one increment, +1 = oveetch
+%
+w50_base=tune(0.55e-3);  % 50 ohm impedance
+wres_base=tune(0.00025); %resonator width
+lres_base=tune(0.0019); %length
+s_end_base=tune(0.000125); % spacing at end resonators
+s_mid_base=tune(0.00025); % spacing for inner couplings
+%
+w50=w50_base-(cu_etch_fact*cu_etch);
+wres=wres_base-(cu_etch_fact*cu_etch);
+lres=lres_base-(cu_etch_fact*cu_etch);
+s_end=s_end_base+(cu_etch_fact*cu_etch);
+s_mid=s_mid_base+(cu_etch_fact*cu_etch);
+
+wtap=wres;
+l_end_bot=tune(0.0003);
+l_end_top=lres-(wtap+l_end_bot);
+
+wres_base2=tune(0.00025); %resonator width
+lres_base2=tune(0.0015); %length
+s_end_base2=tune(0.000125); % spacing at end resonators
+s_mid_base2=tune(0.00025); % spacing for inner couplings
+
+wres2=wres_base2-(cu_etch_fact*cu_etch);
+lres2=lres_base2-(cu_etch_fact*cu_etch);
+s_end2=s_end_base2+(cu_etch_fact*cu_etch);
+s_mid2=s_mid_base2+(cu_etch_fact*cu_etch);
+
+wtap2=wres2;
+l_end_bot2=tune(0.0002);
+l_end_top2=lres2-(wtap2+l_end_bot2);
+
+%original filter equations from synthesis in display units
+%WLead=0.765938
+%Llead=0.345197
+%WC=0.286756
+%SC=tune(0.141579)
+%LR=tune(1.8578)
+%WC1=0.29713
+%SC1=tune(0.380443)
+%LRB=tune(1.84973)
+

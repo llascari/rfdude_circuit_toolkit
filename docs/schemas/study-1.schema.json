@@ -1,0 +1,140 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Settings of rfsolve: study, version 1",
+ "description": "See docs/releases.md.",
+ "type": "object",
+ "properties": {
+  "format": {
+   "const": "rfsolve study 1"
+  },
+  "made_by": {
+   "type": "string"
+  },
+  "needs": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "what a reader must know to use this file; it refuses the file if it does not"
+  },
+  "study": {
+   "type": "object",
+   "properties": {
+    "solver": {
+     "type": "string"
+    },
+    "quality": {
+     "type": "string"
+    },
+    "band": {
+     "type": "string",
+     "description": "START:STOP, GHz"
+    },
+    "points": {
+     "type": "integer",
+     "minimum": 2
+    },
+    "box": {
+     "type": "boolean"
+    },
+    "corners": {
+     "type": "boolean"
+    },
+    "mesh_check": {
+     "type": "boolean"
+    },
+    "levels": {
+     "type": "array",
+     "items": {
+      "type": "number",
+      "exclusiveMinimum": 0
+     },
+     "description": "dB below the best"
+    },
+    "paths": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "random": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "distribution": {
+     "enum": [
+      "normal",
+      "uniform"
+     ]
+    },
+    "seed": {
+     "type": "integer"
+    },
+    "close_gaps": {
+     "type": "number",
+     "description": "mm"
+    },
+    "allow_gaps": {
+     "type": "boolean"
+    }
+   },
+   "additionalProperties": false
+  },
+  "tolerance": {
+   "type": "object",
+   "additionalProperties": {
+    "type": [
+     "object",
+     "string",
+     "number"
+    ],
+    "properties": {
+     "plus_minus": {
+      "type": [
+       "string",
+       "number"
+      ]
+     },
+     "on": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "limits": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "from": {
+      "type": "number",
+      "description": "GHz"
+     },
+     "to": {
+      "type": "number",
+      "description": "GHz"
+     },
+     "above": {
+      "type": "number",
+      "description": "dB"
+     },
+     "below": {
+      "type": "number",
+      "description": "dB"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "path",
+     "from",
+     "to"
+    ]
+   }
+  }
+ },
+ "additionalProperties": false
+}

@@ -1,0 +1,5 @@
+title    = "Attenuator, 10 dB, three resistors, RO4350B"
+board    = "attenuator_10db.kicad_pcb"
+band     = "0.5:6"                 # GHz
+source   = "circuits/make_parts.py"
+licence  = "GPL-3.0"

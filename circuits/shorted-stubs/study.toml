@@ -1,0 +1,13 @@
+# rfsolve study circuits/shorted-stubs : what the holes do. Typical limits, no real board maker's.
+[study]
+levels = [3, 20]
+
+[tolerance.shift]                    # all holes together
+plus_minus = "0.075 mm"
+
+[tolerance.drill]                    # their diameter
+plus_minus = "0.05 mm"
+
+[tolerance.scatter]                  # each hole on its own: random boards, so switched off for a first look
+plus_minus = "0.05 mm"
+on = false

@@ -1,0 +1,12 @@
+# rfsolve study circuits/filter-29ghz : what the tolerances of the board maker do. The limits of the 2013 talk.
+[study]
+levels = [3, 20]                     # follow the edges this many dB below the best nominal value
+
+[tolerance.height]
+plus_minus = "0.018 mm"
+
+[tolerance.er]
+plus_minus = 0.02
+
+[tolerance.etch]                     # width of the lines: each edge moves half of it
+plus_minus = "0.025 mm"

@@ -1,0 +1,258 @@
+# How do I …?
+
+Short answers, each with a command and a link to the details. Windows, step by step: [user guide](guide.md). Words: [glossary](../GLOSSARY.md). What another program does well is not built in here: then the answer is its command.
+
+**Get a design in:** [KiCad](#a-kicad-board) · [Gerber](#gerber-files) · [FreeCAD](#a-freecad-model-also-with-other-sizes) · [DXF, SVG, PDF](#a-drawing-dxf-svg-or-pdf) · [STEP, GDSII](#step-or-gdsii) · [Altium, Eagle and others](#a-board-of-altium-eagle-or-another-program) · [Sonnet, Genesys, Qucs-S, circuitRF, LTspice](#a-design-of-another-rf-program)
+
+**Solve and understand:** [first look](#solve-a-board-for-the-first-time) · [which solver](#choose-a-solver) · [is it right?](#know-whether-a-result-is-right) · [solver or circuit model](#know-whether-a-circuit-simulator-is-enough) · [parts R, L, C](#solve-a-board-with-r-l-and-c) · [tolerances, yield](#see-what-tolerances-do) · [other sizes](#try-other-sizes) · [without translation](#know-which-designs-can-be-varied-in-their-own-format) · [compare with a measurement](#compare-with-a-measurement)
+
+**Get something out:** [other RF programs](#take-a-design-to-another-rf-program) · [a Python script for EMerge](#experiment-with-emerge-in-python) · [Gerber, STEP, PDF, a picture](#make-gerber-step-pdf-or-a-picture-of-a-board) · [GDSII](other-formats.md#gdsii) · [a schematic from a layout](#make-a-schematic-from-a-layout)
+
+**Trouble:** [short questions and answers](#short-questions-and-answers)
+
+## Get a design in
+
+### A KiCad board
+
+```bash
+rfsolve new my_filter --er 3.66 --height 0.508 --tand 0.0037      # or start with your own board
+rfsolve check my_filter.kicad_pcb                                 # what the solvers will get, with a picture
+```
+
+Signal on F.Cu, ground on the next copper layer, one port footprint at each end. [Rules for a board](../rfsolve/README.md#rules-for-a-board).
+
+### Gerber files
+
+A whole set, with its drills as vias:
+
+```bash
+lp rfsolve/extra/gerber_to_dxf.py gerbers.zip filter.dxf          # finds top copper, ground and drills, and tells where the ground is open
+```
+
+One file, here from a circuit in this repository:
+
+```bash
+lp rfsolve/extra/gerber_to_dxf.py circuits/lowpass-gerber/source/P_NETWORK_7_LAYER1.gbr filter.dxf    # says the size, the area and the lower left corner
+rfsolve from-dxf filter.dxf --er 4.45 --height 1.55 --tand 0.0188 --port 0.2,1.25 --port 67.519,1.25
+rfsolve run filter.kicad_pcb --band 0.5:6.5 --solvers mom25d
+```
+
+This file is from another program, AWR, and the result can be compared with the [measured filter](../circuits/lowpass-gerber/README.md). You type what a Gerber file does not know: the material, and a point near each port. `lp` and the tool: [Gerber](other-formats.md#gerber).
+
+### A FreeCAD model, also with other sizes
+
+![Three sizes of one FreeCAD model, and their S21](images/howto-freecad.png)
+
+```bash
+freecadcmd rfsolve/extra/freecad_example.py --pass stub.FCStd     # a model to practise with
+rfsolve sweep stub.FCStd --band 1:6 --vary ls=6,8,10mm            # solve it with other sizes, and make a report
+rfsolve sweep stub.FCStd --window                                 # the same in a window
+```
+
+**Make such a model from a board:** `rfsolve convert my_filter.kicad_pcb --to freecad` gives every line a width and a length with a name ([which is which](other-formats.md#from-here-into-freecad)).
+
+FreeCAD changes the sizes without its window. Each design is saved as a FreeCAD model and as a KiCad board, which any solver here takes. [The window, step by step](guide.md#other-sizes-of-a-freecad-model). How to draw such a model, and which names to avoid: [FreeCAD](other-formats.md#freecad).
+
+### A drawing: DXF, SVG or PDF
+
+```bash
+rfsolve from-dxf drawing.dxf --er 3.66 --height 0.508 --tand 0.0037 --port 5,0 --port 25,0
+inkscape drawing.svg --export-type=dxf --export-filename=drawing.dxf      # SVG and PDF first
+```
+
+Check one known length: a drawing is often not 1 to 1. In the window you [click the ports](guide.md#3-answer-what-a-dxf-does-not-say). Details: [DXF](../rfsolve/README.md#start-from-a-dxf-drawing), [SVG and PDF](other-formats.md#svg-and-pdf).
+
+### STEP or GDSII
+
+![The metal of a GDSII file with its two ports, and S21](images/howto-gds.png)
+
+A GDSII file of somebody else, from the list of its layers to the result:
+
+```bash
+G=circuits/lowpass-gds/source/pcb_lowpass.gds
+lp rfsolve/extra/gds_and_dxf.py $G                         # 1. its layers: 10/0 is the metal, and the small shapes on 201 and 202 are ports, with their middle
+lp rfsolve/extra/gds_and_dxf.py $G 10/0 filter.dxf         # 2. one metal; it prints the next command
+rfsolve from-dxf filter.dxf --er 3.38 --height 0.51 --tand 0.0022 --copper 0.017 --port 7.5,19.75 --port 57,19.75
+rfsolve run filter.kicad_pcb --band 0.1:6 --solvers mom25d
+```
+
+- **You must know:** which layer is the metal, and the material. Here they came from [a small layer file](../circuits/lowpass-gds/README.md) beside the GDSII file.
+- **Vias** come along if you name their layer too: `1/0+2/0`. **Texts** `P1`, `P2` in the file become ports without typing.
+
+`lp`, limits, and the way back to GDSII: [GDSII](other-formats.md#gdsii). A similar tool reads [STEP](other-formats.md#step).
+
+### A board of Altium, Eagle or another program
+
+```bash
+kicad-cli pcb import board.PcbDoc -o board.kicad_pcb --report-format text
+```
+
+KiCad 10 does it. Then add the ports in KiCad and look at the stackup. [What it reads](other-formats.md#other-board-programs-through-kicad-10). If it fails, ask for Gerber files.
+
+### A design of another RF program
+
+```bash
+rfsolve convert my_design.sonx --to kicad                         # Sonnet; also .wsg, .clay, Qucs-S .sch, LTspice .asc
+rfsolve formats                                                   # everything that is read and written here
+```
+
+[What goes where](translate.md#use), and more for [Sonnet](sonnet-example.md), [Genesys](../rfsolve/README.md#start-from-a-genesys-workspace), [Qucs-S](../rfsolve/README.md#start-from-a-qucs-s-schematic) and [circuitRF](../rfsolve/README.md#start-from-a-circuitrf-schematic-and-layout).
+
+## Solve and understand
+
+### Solve a board for the first time
+
+```bash
+rfsolve run circuits/open-stub --solvers mom25d                   # half a minute
+```
+
+![The plot that rfsolve run makes: the solver and the circuit model](images/howto-compare.png)
+
+Open `report.pdf` in the results folder first ([what is in it](../rfsolve/README.md#start-your-own-board-in-four-steps)). Look at the copper before you believe a curve. [Finished ones to look at](example-reports.md). More numbers are in [`summary.txt`](../GLOSSARY.md#comparing-results).
+
+### Choose a solver
+
+**For planar circuits** (lines, stubs, filters, patches on one layer) start with a planar solver, which meshes only the copper:
+
+| When | Take |
+| --- | --- |
+| While you draw | mom25d: often under a minute |
+| Before you order a board | a second planar one: Hertzon or circuitRF; Fieldforge for a circuit in a metal box |
+| You have a licence | [Sonnet](../README.md#if-you-have-sonnet), a commercial planar solver, for a circuit in a metal box or with a box far away. `rfsolve` writes its project and reads it back. We show no results of it: [why](commercial-programs.md) |
+| A second opinion by another method, or something that is not planar | a 3D solver: openEMS, EMerge, or Hertzon's 3D solver, which refines its mesh where the field needs it |
+
+**3D is seldom the first choice for a planar circuit.** It meshes the board and the air too, so it needs minutes to hours and many gigabytes, and is often still less exact: the edges of a filter with stubs or narrow gaps can come out a few percent off in frequency. Do not call a planar result wrong because of that alone.
+
+[How they compare](solver-notes.md#how-they-compare), [what each cannot do](solver-notes.md#traps), [how to install one](install.md#3-the-solvers).
+
+### Know whether a result is right
+
+1. The copper in the picture is what you drew.
+2. The column `power` in `summary.txt` is not above 1.02.
+3. `--quality fine` changes little.
+4. A solver of another kind agrees, or a measurement does. Solvers of the same kind can be wrong together: none of those tried here calculates [copper as thick as it is](solver-notes.md#traps).
+
+### Know whether a circuit simulator is enough
+
+```bash
+rfsolve elements my_filter.kicad_pcb
+```
+
+![A coupled-line filter with each element in its colour](images/elements_filter_29ghz.png)
+
+Lines, steps, tees and coupled lines have circuit models. What has none gets a number in the picture and is work for a field solver. [More](../rfsolve/README.md#can-a-circuit-simulator-do-it)
+
+### Solve a board with R, L and C
+
+Draw the parts in KiCad with their values. mom25d, EMerge and openEMS take them, the others are skipped; `--no-parts` solves the copper alone. [Rules](../rfsolve/README.md#rules-for-a-board), [example](../circuits/lc-lowpass/README.md).
+
+### See what tolerances do
+
+```bash
+rfsolve study --window
+```
+
+![Curves of a filter at the limits of the board maker](images/window-study-2-curves.png)
+
+[In the window](guide.md#tolerances-and-yield), [as a command](../rfsolve/README.md#what-tolerances-do).
+
+### Try other sizes
+
+| Your design is | Way |
+| --- | --- |
+| a Qucs-S schematic with named sizes | [`rfsolve sweep`](guide.md#other-sizes-of-a-schematic) |
+| a Hertzon project with variables | [`rfsolve vary`](../rfsolve/README.md#with-hertzon) |
+| a FreeCAD model with named sizes | [`rfsolve sweep`](#a-freecad-model-also-with-other-sizes) |
+| a Sonnet project with variables | [`rfsolve sweep`](../rfsolve/README.md#a-sonnet-project-in-its-own-format), on the project itself |
+| a KiCad board | change it by hand; height and εr go with [`rfsolve study`](../rfsolve/README.md#what-tolerances-do) |
+
+### Know which designs can be varied in their own format
+
+"Own format" means that the file itself gets other values, and nothing is translated.
+
+| Design | Tolerances: `rfsolve study` | Named sizes |
+| --- | --- | --- |
+| KiCad board, circuit folder | on the prepared board, for every solver | by hand |
+| Sonnet project `.sonx` | **own format**: copies of the project, solved by your Sonnet | **own format**: `rfsolve sweep` |
+| Hertzon project `.hzn` | its variables with `rfsolve vary`, one value at a time; no tolerance report | **own format**: `rfsolve vary` |
+| Qucs-S schematic, FreeCAD model | on the board that is drawn from it | **own format**: `rfsolve sweep` changes the names; a board is drawn for each case |
+| circuitRF layout | on a board drawn from it, by itself | no |
+| Genesys, DXF, GDSII | make a board first: `rfsolve convert … --to kicad` | schematics through Qucs-S |
+
+### Compare with a measurement
+
+```bash
+rfsolve compare my_filter.kicad_pcb --reference measured.s2p      # after rfsolve run
+```
+
+[Which planes, and what a fair comparison is](../rfsolve/README.md#compare-with-a-measurement).
+
+## Get something out
+
+### Take a design to another RF program
+
+```bash
+rfsolve convert my_filter.kicad_pcb --to sonnet,circuitrf,dxf --band 1:10
+```
+
+![The window for translating, with its results](images/window-translate-2-done.png)
+
+Each file is read again and compared. [Formats](translate.md#use), [the window](guide.md#translate-designs).
+
+### Experiment with EMerge in Python
+
+```bash
+rfsolve convert my_filter.kicad_pcb --band 0.5:6 --to emerge      # a circuit folder has its band already
+pip install emerge                                                # in an environment of its own; Python 3.10 to 3.13
+python converted/my_filter/emerge/my_filter_emerge.py --show      # look at the model
+python converted/my_filter/emerge/my_filter_emerge.py             # solve it: a table, and a Touchstone file
+```
+
+One Python file with comments that draws, meshes and solves your board with [EMerge](https://github.com/FennisRobert/EMerge), a free 3D field solver. It does not need `rfsolve`. The board stands at the top as plain numbers: layers, corners of the copper, ports, vias, mesh, metal. Change them, or add what `rfsolve` does not do.
+It needs EMerge 3. Boards with R, L or C are refused, roughness and a metal box are left out. The board ends a little further out or in than in `rfsolve run --solvers emerge`, so small differences between the two are normal: at most \|dS\| 0.008 on [`shorted-stubs`](../circuits/shorted-stubs/README.md) and 0.002 on [`patch-gerber`](../circuits/patch-gerber/README.md) (EMerge 3.1.0, 2026-12-31).
+
+### Make Gerber, STEP, PDF or a picture of a board
+
+KiCad does these without its window:
+
+```bash
+kicad-cli pcb drc board.kicad_pcb -o drc.txt                                 # check it first
+kicad-cli pcb export gerbers board.kicad_pcb -o gerber/
+kicad-cli pcb export drill board.kicad_pcb -o gerber/
+kicad-cli pcb export step board.kicad_pcb -o board.step --include-tracks --include-pads --include-zones
+kicad-cli pcb export pdf board.kicad_pcb -o board.pdf --layers F.Cu,Edge.Cuts --mode-single
+kicad-cli pcb render board.kicad_pcb -o board.png --rotate "-35,0,20"
+```
+
+![A board drawn by kicad-cli pcb render](images/howto-board.png)
+
+The STEP file is also a way into FreeCAD, for a housing. Its shapes have fixed sizes; [a model with named sizes](other-formats.md#from-here-into-freecad) comes from `rfsolve convert --to freecad`.
+
+### Make a schematic from a layout
+
+```bash
+rfsolve convert my_filter.kicad_pcb --to qucs,circuitrf-sch,ltspice --band 1:10
+```
+
+A proposal, to be compared with a field solver. [What it can hold](../rfsolve/README.md#a-schematic-from-a-layout).
+
+## Short questions and answers
+
+| Question | Answer |
+| --- | --- |
+| Why was a solver "skipped"? | The board has something that it cannot solve, and the line says what: parts or vias. The others go on. |
+| Two solvers disagree. Which one is right? | Often neither quite. Read [the traps](solver-notes.md#traps) first, then use a finer mesh and a third solver. |
+| The result is too good, like a bare line. | Look at the copper in the picture, and whether [parts touch](../rfsolve/README.md#rules-for-a-board). Until 2026-12-30 mom25d also [lost stubs with a round end](solver-notes.md#traps): solve such a board again. |
+| `from-dxf` cannot find my port. | The message names the nearest edge. Ports are in mm, whatever the unit of the drawing. |
+| Is the width at a port wrong? | It probably sits on a connector pad. [Cut the pad off](other-formats.md#gerber). |
+| Where are my vias? | A DXF has none, and so has everything that came through DXF. Add them in KiCad. |
+| FreeCAD says "Failed to parse expression". | A size has the name of a unit, such as `l` or `h`. [Take another name](other-formats.md#freecad). |
+| FreeCAD "cannot read" a file that is there. | As a snap it sees only your home folder, without hidden folders. |
+| Can I solve a connector, a waveguide or a housing? | [Not with `rfsolve`](other-formats.md#step): it is for planar boards. |
+| Do I need Sonnet or Genesys? | No. If you have them, `rfsolve` [writes and reads their files](translate.md#use). |
+| It takes too long. | `--quality fast`, a narrower `--band`, mom25d alone, or [other computers](../rfsolve/README.md#start-your-own-board-in-four-steps) with `--fleet`. |
+| "Application Stopped. Device memory is nearly full" | A solver reached [its memory limit](../rfsolve/README.md#start-your-own-board-in-four-steps) and was stopped. The rest of the computer is not in danger. Take mom25d, a narrower `--band` or `--quality fast`; `--memory` changes the limit. |
+| Must I solve old boards again after an update? | [CHANGELOG](../CHANGELOG.md) says which. |
+| Something is not installed, or a window does not open. | [Install](install.md#if-something-does-not-work), [guide](guide.md#if-something-does-not-work). |
+
+The pictures `howto-*.png` are made by [`make_howto_pictures.py`](images/make_howto_pictures.py).

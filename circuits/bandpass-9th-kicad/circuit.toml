@@ -1,0 +1,13 @@
+title    = "LC band-pass filter of ninth order, 240 to 1100 MHz, a KiCad board of others"
+board    = "bandpass_filter.kicad_pcb"
+band     = "0.1:1.5"               # GHz
+
+source   = "https://github.com/savagesmc/bandpass_filter, commit 24a7e95"
+licence  = "GPL-3.0, savagesmc: source/LICENSE"
+
+[truth]
+origin   = ["source/bandpass_filter.kicad_pcb", "source/bandpass_filter.kicad_sch"]
+ports    = "J3,J1"                 # in the origin file: the connectors
+saved_by = "KiCad 7, by its author"
+curve    = "source/uhf_filter_9th.spice"  # the author's SPICE deck: its L and C
+nets     = ["Net-_C1-Pad1_", "Net-_C9-Pad1_"]    # the filter without R1 and R2

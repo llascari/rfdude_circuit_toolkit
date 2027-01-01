@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SonnetProject Version="21" Type="GEO" xmlns="https://www.sonnetsoftware.com/schema/project" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://www.sonnetsoftware.com/schema/project https://www.sonnetsoftware.com/schema/project/sonnet_project_file-1.0.xsd">
+    <GlobalTemperature Tnom="25.000"/>
+    <Header>
+        <Created Program="rfsolve" Version="1">
+            <Date>12/28/2026 19:25:02</Date>
+        </Created>
+        <Modified Program="soncmd" Version="19.54.2026">
+            <License>removed</License>
+            <Date>12/28/2026 19:25:02</Date>
+            <Change Importance="MEDIUM">
+                <Date>12/28/2026 19:25:02</Date>
+            </Change>
+            <Change Importance="HIGH">
+                <Date>12/28/2026 19:25:02</Date>
+            </Change>
+        </Modified>
+    </Header>
+    <Units>
+        <Angle>DEG</Angle>
+        <Capacitance>PF</Capacitance>
+        <Conductance>/OH</Conductance>
+        <Conductivity>SM</Conductivity>
+        <Frequency>GHZ</Frequency>
+        <Inductance>NH</Inductance>
+        <Length>UM</Length>
+        <Roughness>UM</Roughness>
+        <Resistance>OH</Resistance>
+        <Resistivity>OHCM</Resistivity>
+        <SheetRes>OHSQ</SheetRes>
+    </Units>
+    <Control>
+        <SweepType>VARSWP</SweepType>
+        <DeEmbed On="TRUE"/>
+        <Precision>DOUBLE</Precision>
+        <SpeedControl>MAX_ACCURACY</SpeedControl>
+        <ABSCacheLevel>STOP_RESTART</ABSCacheLevel>
+        <QAccuracy On="TRUE"/>
+    </Control>
+    <Geometry YDirection="Negative">
+        <Dielectric MacroID="Air" Name="Air" LossType="CONDUCTIVITY" Anisotropic="FALSE">
+            <FrequencyModel ModelType="None" RefFreq="0.0" ValidRef="FALSE"/>
+            <Conductivity Value="0.0"/>
+            <Eps Value="1.0"/>
+            <Tan Value="0.0"/>
+            <MuRel Value="1.0"/>
+            <MagLossTan Value="0.0"/>
+        </Dielectric>
+        <Dielectric MacroID="diel0" Name="Board0" LossType="CONDUCTIVITY" Anisotropic="FALSE">
+            <FrequencyModel ModelType="None" RefFreq="0.0" ValidRef="FALSE"/>
+            <Conductivity Value="0.0"/>
+            <Eps Value="3.6"/>
+            <Tan Value="0.0015"/>
+            <MuRel Value="1.0"/>
+            <MagLossTan Value="0.0"/>
+        </Dielectric>
+        <Conductor MacroID="PerfectConductor" Name="Perfect Conductor" Conductivity="INF" LossType="CONDUCTIVITY"/>
+        <Conductor MacroID="copper" Name="Copper" Conductivity="5.8e7" LossType="CONDUCTIVITY"/>
+        <Box>
+            <BoxCover MacroID="top_cover" Type="TOP" MaterialName="Copper" MaterialType="MATERIAL" Roughness="0.0" Thickness="18.0"/>
+            <BoxCover MacroID="bot_cover" Type="BOTTOM" MaterialName="Copper" MaterialType="MATERIAL" Roughness="1.9" Thickness="18.0"/>
+            <Size X="22000" Y="4000" Z="1754"/>
+            <NumCells X="880" Y="160"/>
+            <LocalOrigin X="0" Y="4000"/>
+            <Symmetry On="FALSE"/>
+            <RefPlane Type="FIXED" Side="TOP" RefLength="250"/>
+            <RefPlane Type="FIXED" Side="BOTTOM" RefLength="250"/>
+        </Box>
+        <Level MacroID="lev0" MaterialName="Air" Number="0">
+            <DielectricMaterialModel Thickness="1500.0"/>
+            <Objects>
+                <PlanarTechLayer MacroID="tl" Name="Copper" MaterialName="Copper">
+                    <ColorPattern Color="#c07030" Pattern="ltgrey"/>
+                    <PlanarMaterialModel CurrentRatio="0.5" ModelType="THIN_METAL" Thickness="18.0"/>
+                    <RoughnessModel BottomRoughness="1.9" RoughnessOn="TRUE" TopRoughness="0.0"/>
+                    <PlanarMeshing EnableMesh="TRUE" FillType="RECTANGULAR"/>
+                    <SubsectionMeshing XMin="1" XMax="100" YMin="1" YMax="100" EdgeMeshed="TRUE" DiagonalEdges="FALSE" AnisotropicType="X_AND_Y"/>
+                    <GLGMeshing GLG="FALSE"/>
+                    <Objects>
+                        <PlanarPolygon MacroID="polygon1" Id="1">
+                            <Points>(5300,3250) (5450,3000) (4100,3000) (4100,2750) (7900,2750)</Points>
+                            <Points>(7900,3000) (5700,3000) (5850,3250) (5850,4000) (5300,4000)</Points>
+                            <Objects>
+                                <Port MacroID="port3" Number="3" Vertex="8">
+                                    <Type Type="BOX"/>
+                                    <Impedance Resistance="50" Reactance="0" Inductance="0" Capacitance="0"/>
+                                    <Center>(5575,4000)</Center>
+                                </Port>
+                            </Objects>
+                        </PlanarPolygon>
+                        <PlanarPolygon MacroID="polygon2" Id="2">
+                            <Points>(16450,3250) (16600,3000) (14900,3000) (14900,2750) (17900,2750)</Points>
+                            <Points>(17900,3000) (16850,3000) (17000,3250) (17000,4000) (16450,4000)</Points>
+                            <Objects>
+                                <Port MacroID="port2" Number="2" Vertex="8">
+                                    <Type Type="BOX"/>
+                                    <Impedance Resistance="50" Reactance="0" Inductance="0" Capacitance="0"/>
+                                    <Center>(16725,4000)</Center>
+                                </Port>
+                            </Objects>
+                        </PlanarPolygon>
+                        <PlanarPolygon MacroID="polygon3" Id="3">
+                            <Points>(9800,2500) (6000,2500) (6000,2250) (9800,2250)</Points>
+                        </PlanarPolygon>
+                        <PlanarPolygon MacroID="polygon4" Id="4">
+                            <Points>(13400,2500) (13400,2250) (16400,2250) (16400,2500)</Points>
+                        </PlanarPolygon>
+                        <PlanarPolygon MacroID="polygon5" Id="5">
+                            <Points>(11900,2000) (11900,1750) (12950,1750) (12800,1500) (12800,1300)</Points>
+                            <Points>(10500,1300) (10500,1500) (10350,1750) (11700,1750) (11700,2000)</Points>
+                            <Points>(7900,2000) (7900,1750) (10100,1750) (9950,1500) (9950,1300)</Points>
+                            <Points>(10500,750) (11250,750) (11250,0) (11800,0) (11800,750)</Points>
+                            <Points>(12800,750) (13350,1300) (13350,1500) (13200,1750) (14900,1750)</Points>
+                            <Points>(14900,2000)</Points>
+                            <Objects>
+                                <Port MacroID="port1" Number="1" Vertex="17">
+                                    <Type Type="BOX"/>
+                                    <Impedance Resistance="50" Reactance="0" Inductance="0" Capacitance="0"/>
+                                    <Center>(11525,0)</Center>
+                                </Port>
+                            </Objects>
+                        </PlanarPolygon>
+                    </Objects>
+                </PlanarTechLayer>
+            </Objects>
+        </Level>
+        <Level MacroID="lev1" MaterialName="Board0" Number="1">
+            <DielectricMaterialModel Thickness="254.0"/>
+        </Level>
+    </Geometry>
+    <Sweeps SweepVariables="FALSE">
+        <Set MacroID="s" On="TRUE">
+            <Frequencies>
+                <Sweep MacroID="fs" Type="SWEEP" On="TRUE" Adaptive="TRUE" Start="18" Stop="33" Step="0.075"/>
+            </Frequencies>
+        </Set>
+    </Sweeps>
+    <OutputFiles Folder=".">
+        <Files>
+            <File MacroID="o" Type="TOUCH" Name="ours.s3p" UseInterpolatedData="TRUE" IncludeComments="FALSE" Precision="15" Parameter="S" Format="RI">
+                <Terminations Type="STD" Single="TRUE">
+                    <Port Rp="50" Xp="0" Lp="0" Cp="0"/>
+                </Terminations>
+            </File>
+        </Files>
+    </OutputFiles>
+</SonnetProject>

@@ -1,0 +1,16 @@
+title    = "Stepped low-pass filter on 1.55 mm FR-4, from a Gerber file; measured by its authors"
+board    = "lowpass_gerber.kicad_pcb"
+band     = "0.5:6.5"               # GHz
+source   = "https://github.com/thomas-vitale/microstrip-lpf-2.4ghz, commit 6ef7ca5"
+licence  = "MIT, Copyright (c) 2026 Thomas Vitale: source/LICENSE"
+
+[truth]
+origin   = "source/P_NETWORK_7_LAYER1.gbr"
+saved_by = "AWR, by its designers"
+
+[[truth.point]]
+path = "S21"
+level = -3
+ghz = 2.817
+within = 1.5                       # percent
+kind = "measured"

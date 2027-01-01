@@ -1,0 +1,5 @@
+title    = "Branch-line coupler at 2.4 GHz, four ports, RO4350B"
+board    = "branch_line.kicad_pcb"
+band     = "1.4:3.4"                 # GHz
+source   = "circuits/make_parts.py"
+licence  = "GPL-3.0"

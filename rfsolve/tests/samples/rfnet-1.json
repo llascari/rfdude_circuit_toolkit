@@ -1,0 +1,124 @@
+{
+ "rfnet": 1,
+ "name": "sample",
+ "band": [
+  1000000000.0,
+  3000000000.0
+ ],
+ "names": {
+  "w": 0.0011,
+  "len": "2*w + 3e-3"
+ },
+ "board": {
+  "dielectrics": [
+   {
+    "height": 0.000508,
+    "er": 3.66,
+    "tand": 0.0037
+   }
+  ],
+  "copper": 3.5e-05,
+  "roughness": 1e-06
+ },
+ "parts": [
+  {
+   "name": "P1",
+   "kind": "port",
+   "number": 1,
+   "nets": [
+    "in"
+   ],
+   "values": {
+    "R": 50
+   }
+  },
+  {
+   "name": "C1",
+   "kind": "C",
+   "nets": [
+    "0",
+    "in"
+   ],
+   "values": {
+    "C": 1.5e-12
+   }
+  },
+  {
+   "name": "L1",
+   "kind": "L",
+   "nets": [
+    "mid",
+    "in"
+   ],
+   "values": {
+    "L": 2.2e-09
+   }
+  },
+  {
+   "name": "TL1",
+   "kind": "ideal-line",
+   "nets": [
+    "mid",
+    "stub"
+   ],
+   "values": {
+    "Z": 70,
+    "E": 40,
+    "F": 2000000000.0
+   }
+  },
+  {
+   "name": "TL2",
+   "kind": "ideal-line",
+   "nets": [
+    "mid",
+    "a"
+   ],
+   "values": {
+    "Z": 50,
+    "L": 0.01,
+    "K": 2.2
+   }
+  },
+  {
+   "name": "Q1",
+   "kind": "npn",
+   "nets": [
+    "a",
+    "b",
+    "0"
+   ],
+   "values": {
+    "Is": 2e-16,
+    "Rb": 5
+   }
+  },
+  {
+   "name": "TL3",
+   "kind": "microstrip",
+   "nets": [
+    "b",
+    "out"
+   ],
+   "values": {
+    "W": 0.0011,
+    "L": 0.0052
+   },
+   "formulas": {
+    "W": "w",
+    "L": "len"
+   }
+  },
+  {
+   "name": "P2",
+   "kind": "port",
+   "number": 2,
+   "nets": [
+    "out"
+   ],
+   "values": {
+    "R": 50
+   }
+  }
+ ]
+}

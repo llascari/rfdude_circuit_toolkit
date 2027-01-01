@@ -1,0 +1,59 @@
+(footprint "RF_Port"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "P**"
+		(at 0 -2 0)
+		(layer "F.SilkS")
+		(uuid "809d7eda-d884-4146-a484-64e518c59ed6")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "RF_Port"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "be724783-514d-4c2c-9e72-0efe1c9a68c1")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ec9f9749-4c22-4826-8c89-8fb23b405729")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "600de22c-a802-45c7-9baa-308f6ec5da45")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr board_only exclude_from_pos_files exclude_from_bom)
+	(duplicate_pad_numbers_are_jumpers no)
+	(pad "1" smd rect
+		(at 0 0)
+		(size 0.5 0.5)
+		(layers "F.Cu")
+		(thermal_bridge_angle 45)
+		(uuid "1f4387c7-ac4f-491a-bb26-2bc101893d37")
+	)
+	(embedded_fonts no)
+)

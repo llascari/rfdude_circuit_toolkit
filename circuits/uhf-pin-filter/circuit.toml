@@ -1,0 +1,7 @@
+title     = "UHF band-pass filter tuned by PIN diodes, 157 to 590 MHz, 0.762 mm, εr 3.66"
+board     = "uhf_pin_filter.kicad_pcb"
+band      = "0.1:1"                # GHz
+source    = "L. Lascari, https://www.rfdude.com, design note 'UHF PIN diode tuned filter' (2024-10-28), and its Genesys workspace"
+licence   = "GPL-3.0"
+roughness = 2.4                    # um RMS
+report_schematic = ["source/uhf_pin_filter/schematic/uhf_pin_filter.csch", "source/uhf_pin_filter_cosim/schematic/uhf_pin_filter_cosim.csch"]

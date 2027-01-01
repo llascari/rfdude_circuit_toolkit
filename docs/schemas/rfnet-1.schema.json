@@ -1,0 +1,1657 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Neutral netlist of rfsolve, .rfnet, version 1",
+ "description": "Values are in SI units: ohm, H, F, m, Hz, V, A; angles in degrees. See docs/rfnet.md and docs/releases.md.",
+ "type": "object",
+ "required": [
+  "rfnet",
+  "parts"
+ ],
+ "if": {
+  "properties": {
+   "parts": {
+    "contains": {
+     "properties": {
+      "kind": {
+       "enum": [
+        "via",
+        "microstrip",
+        "taper",
+        "coupled-lines",
+        "tee",
+        "cross",
+        "bend",
+        "step",
+        "open-end"
+       ]
+      }
+     },
+     "required": [
+      "kind"
+     ]
+    }
+   }
+  }
+ },
+ "then": {
+  "required": [
+   "board"
+  ]
+ },
+ "properties": {
+  "rfnet": {
+   "const": 1
+  },
+  "made_by": {
+   "type": "string"
+  },
+  "needs": {
+   "type": "array",
+   "items": false,
+   "description": "what a reader must know to use this file; it refuses the file if it does not"
+  },
+  "name": {
+   "type": "string"
+  },
+  "from": {
+   "type": "string"
+  },
+  "band": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 2,
+   "maxItems": 2,
+   "description": "start and stop, Hz"
+  },
+  "names": {
+   "type": "object",
+   "additionalProperties": {
+    "type": [
+     "string",
+     "number"
+    ]
+   }
+  },
+  "board": {
+   "type": "object",
+   "required": [
+    "dielectrics"
+   ],
+   "properties": {
+    "copper": {
+     "type": "number"
+    },
+    "roughness": {
+     "type": "number"
+    },
+    "dielectrics": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": [
+       "height",
+       "er"
+      ],
+      "properties": {
+       "height": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       },
+       "er": {
+        "type": "number",
+        "minimum": 1
+       },
+       "tand": {
+        "type": "number",
+        "minimum": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  "parts": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": [
+     "name",
+     "kind",
+     "nets"
+    ],
+    "properties": {
+     "name": {
+      "type": "string",
+      "pattern": "^\\w[\\w .+-]*$"
+     },
+     "kind": {
+      "enum": [
+       "port",
+       "R",
+       "L",
+       "C",
+       "via",
+       "microstrip",
+       "taper",
+       "coupled-lines",
+       "tee",
+       "cross",
+       "bend",
+       "step",
+       "open-end",
+       "ideal-line",
+       "ideal-coupled-lines",
+       "diode",
+       "npn",
+       "pnp",
+       "jfet-n",
+       "mosfet-n",
+       "dc-voltage",
+       "dc-current",
+       "ammeter",
+       "transformer",
+       "placeholder"
+      ]
+     },
+     "nets": {
+      "type": "array",
+      "items": {
+       "type": [
+        "string",
+        "integer"
+       ]
+      }
+     },
+     "values": {
+      "type": "object"
+     },
+     "formulas": {
+      "type": "object",
+      "additionalProperties": {
+       "type": [
+        "string",
+        "number"
+       ]
+      }
+     },
+     "number": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "square": {
+      "type": "boolean"
+     },
+     "common_edge": {
+      "type": "boolean"
+     },
+     "model": {
+      "type": "string"
+     },
+     "says": {
+      "type": "object"
+     },
+     "pins": {
+      "type": "array"
+     }
+    },
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "port"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 1,
+         "maxItems": 1
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "R": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "R"
+         ]
+        }
+       },
+       "required": [
+        "nets",
+        "values",
+        "number"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "R"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "R": {
+           "type": "number"
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "R"
+         ]
+        }
+       },
+       "required": [
+        "nets",
+        "values"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "L"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "L": {
+           "type": "number"
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "L"
+         ]
+        }
+       },
+       "required": [
+        "nets",
+        "values"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "C"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "C": {
+           "type": "number"
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "C"
+         ]
+        }
+       },
+       "required": [
+        "nets",
+        "values"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "via"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 1,
+         "maxItems": 1
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "D": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "D"
+         ]
+        }
+       },
+       "required": [
+        "nets",
+        "values"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "microstrip"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "W": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          },
+          "L": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "W",
+          "L"
+         ]
+        }
+       },
+       "required": [
+        "nets",
+        "values"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "taper"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "W1": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          },
+          "W2": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          },
+          "LEN": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "W1",
+          "W2",
+          "LEN"
+         ]
+        }
+       },
+       "required": [
+        "nets",
+        "values"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "coupled-lines"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 4,
+         "maxItems": 4
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "W": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          },
+          "L": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          },
+          "S": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "W",
+          "L",
+          "S"
+         ]
+        }
+       },
+       "required": [
+        "nets",
+        "values"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "tee"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 3,
+         "maxItems": 3
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "W1": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          },
+          "W2": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          },
+          "WS": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "W1",
+          "W2",
+          "WS"
+         ]
+        }
+       },
+       "required": [
+        "nets",
+        "values"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "cross"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 4,
+         "maxItems": 4
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "W1": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          },
+          "W2": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "W1",
+          "W2"
+         ]
+        }
+       },
+       "required": [
+        "nets",
+        "values"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "bend"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "W": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "W"
+         ]
+        }
+       },
+       "required": [
+        "nets",
+        "values"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "step"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "W1": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          },
+          "W2": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          }
+         },
+         "additionalProperties": false
+        }
+       },
+       "required": [
+        "nets"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "open-end"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 1,
+         "maxItems": 1
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "W": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "W"
+         ]
+        }
+       },
+       "required": [
+        "nets",
+        "values"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "ideal-line"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "Z": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          },
+          "E": {
+           "type": "number",
+           "minimum": 0
+          },
+          "F": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          },
+          "L": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          },
+          "K": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "Z"
+         ],
+         "oneOf": [
+          {
+           "required": [
+            "E",
+            "F"
+           ],
+           "not": {
+            "anyOf": [
+             {
+              "required": [
+               "L"
+              ]
+             },
+             {
+              "required": [
+               "K"
+              ]
+             }
+            ]
+           }
+          },
+          {
+           "required": [
+            "L",
+            "K"
+           ],
+           "not": {
+            "anyOf": [
+             {
+              "required": [
+               "E"
+              ]
+             },
+             {
+              "required": [
+               "F"
+              ]
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       "required": [
+        "nets",
+        "values"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "ideal-coupled-lines"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 4,
+         "maxItems": 4
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "ZE": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          },
+          "ZO": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          },
+          "L": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          },
+          "KE": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          },
+          "KO": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "ZE",
+          "ZO",
+          "L",
+          "KE",
+          "KO"
+         ]
+        }
+       },
+       "required": [
+        "nets",
+        "values"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "diode"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "Is": {
+           "type": "number"
+          },
+          "N": {
+           "type": "number"
+          },
+          "Rs": {
+           "type": "number"
+          },
+          "Cjo": {
+           "type": "number"
+          },
+          "Vj": {
+           "type": "number"
+          },
+          "M": {
+           "type": "number"
+          },
+          "Fc": {
+           "type": "number"
+          },
+          "Tt": {
+           "type": "number"
+          },
+          "Bv": {
+           "type": "number"
+          },
+          "Ibv": {
+           "type": "number"
+          },
+          "Xti": {
+           "type": "number"
+          },
+          "Eg": {
+           "type": "number"
+          },
+          "Kf": {
+           "type": "number"
+          },
+          "Af": {
+           "type": "number"
+          },
+          "Area": {
+           "type": "number"
+          },
+          "Temp": {
+           "type": "number"
+          },
+          "Tnom": {
+           "type": "number"
+          }
+         },
+         "additionalProperties": false
+        }
+       },
+       "required": [
+        "nets"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "npn"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 3,
+         "maxItems": 3
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "Is": {
+           "type": "number"
+          },
+          "Bf": {
+           "type": "number"
+          },
+          "Nf": {
+           "type": "number"
+          },
+          "Vaf": {
+           "type": "number"
+          },
+          "Ikf": {
+           "type": "number"
+          },
+          "Ise": {
+           "type": "number"
+          },
+          "Ne": {
+           "type": "number"
+          },
+          "Br": {
+           "type": "number"
+          },
+          "Nr": {
+           "type": "number"
+          },
+          "Var": {
+           "type": "number"
+          },
+          "Ikr": {
+           "type": "number"
+          },
+          "Isc": {
+           "type": "number"
+          },
+          "Nc": {
+           "type": "number"
+          },
+          "Rb": {
+           "type": "number"
+          },
+          "Irb": {
+           "type": "number"
+          },
+          "Rbm": {
+           "type": "number"
+          },
+          "Re": {
+           "type": "number"
+          },
+          "Rc": {
+           "type": "number"
+          },
+          "Cje": {
+           "type": "number"
+          },
+          "Vje": {
+           "type": "number"
+          },
+          "Mje": {
+           "type": "number"
+          },
+          "Cjc": {
+           "type": "number"
+          },
+          "Vjc": {
+           "type": "number"
+          },
+          "Mjc": {
+           "type": "number"
+          },
+          "Xcjc": {
+           "type": "number"
+          },
+          "Cjs": {
+           "type": "number"
+          },
+          "Vjs": {
+           "type": "number"
+          },
+          "Mjs": {
+           "type": "number"
+          },
+          "Fc": {
+           "type": "number"
+          },
+          "Tf": {
+           "type": "number"
+          },
+          "Xtf": {
+           "type": "number"
+          },
+          "Vtf": {
+           "type": "number"
+          },
+          "Itf": {
+           "type": "number"
+          },
+          "Tr": {
+           "type": "number"
+          },
+          "Ptf": {
+           "type": "number"
+          },
+          "Xtb": {
+           "type": "number"
+          },
+          "Xti": {
+           "type": "number"
+          },
+          "Eg": {
+           "type": "number"
+          },
+          "Kf": {
+           "type": "number"
+          },
+          "Af": {
+           "type": "number"
+          },
+          "Area": {
+           "type": "number"
+          },
+          "Temp": {
+           "type": "number"
+          },
+          "Tnom": {
+           "type": "number"
+          }
+         },
+         "additionalProperties": false
+        }
+       },
+       "required": [
+        "nets"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "pnp"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 3,
+         "maxItems": 3
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "Is": {
+           "type": "number"
+          },
+          "Bf": {
+           "type": "number"
+          },
+          "Nf": {
+           "type": "number"
+          },
+          "Vaf": {
+           "type": "number"
+          },
+          "Ikf": {
+           "type": "number"
+          },
+          "Ise": {
+           "type": "number"
+          },
+          "Ne": {
+           "type": "number"
+          },
+          "Br": {
+           "type": "number"
+          },
+          "Nr": {
+           "type": "number"
+          },
+          "Var": {
+           "type": "number"
+          },
+          "Ikr": {
+           "type": "number"
+          },
+          "Isc": {
+           "type": "number"
+          },
+          "Nc": {
+           "type": "number"
+          },
+          "Rb": {
+           "type": "number"
+          },
+          "Irb": {
+           "type": "number"
+          },
+          "Rbm": {
+           "type": "number"
+          },
+          "Re": {
+           "type": "number"
+          },
+          "Rc": {
+           "type": "number"
+          },
+          "Cje": {
+           "type": "number"
+          },
+          "Vje": {
+           "type": "number"
+          },
+          "Mje": {
+           "type": "number"
+          },
+          "Cjc": {
+           "type": "number"
+          },
+          "Vjc": {
+           "type": "number"
+          },
+          "Mjc": {
+           "type": "number"
+          },
+          "Xcjc": {
+           "type": "number"
+          },
+          "Cjs": {
+           "type": "number"
+          },
+          "Vjs": {
+           "type": "number"
+          },
+          "Mjs": {
+           "type": "number"
+          },
+          "Fc": {
+           "type": "number"
+          },
+          "Tf": {
+           "type": "number"
+          },
+          "Xtf": {
+           "type": "number"
+          },
+          "Vtf": {
+           "type": "number"
+          },
+          "Itf": {
+           "type": "number"
+          },
+          "Tr": {
+           "type": "number"
+          },
+          "Ptf": {
+           "type": "number"
+          },
+          "Xtb": {
+           "type": "number"
+          },
+          "Xti": {
+           "type": "number"
+          },
+          "Eg": {
+           "type": "number"
+          },
+          "Kf": {
+           "type": "number"
+          },
+          "Af": {
+           "type": "number"
+          },
+          "Area": {
+           "type": "number"
+          },
+          "Temp": {
+           "type": "number"
+          },
+          "Tnom": {
+           "type": "number"
+          }
+         },
+         "additionalProperties": false
+        }
+       },
+       "required": [
+        "nets"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "jfet-n"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 3,
+         "maxItems": 3
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "Vto": {
+           "type": "number"
+          },
+          "Beta": {
+           "type": "number"
+          },
+          "Lambda": {
+           "type": "number"
+          },
+          "Is": {
+           "type": "number"
+          },
+          "Rd": {
+           "type": "number"
+          },
+          "Rs": {
+           "type": "number"
+          },
+          "Cgs": {
+           "type": "number"
+          },
+          "Cgd": {
+           "type": "number"
+          },
+          "Pb": {
+           "type": "number"
+          },
+          "M": {
+           "type": "number"
+          },
+          "Fc": {
+           "type": "number"
+          },
+          "Kf": {
+           "type": "number"
+          },
+          "Af": {
+           "type": "number"
+          },
+          "Area": {
+           "type": "number"
+          },
+          "Temp": {
+           "type": "number"
+          },
+          "Tnom": {
+           "type": "number"
+          }
+         },
+         "additionalProperties": false
+        }
+       },
+       "required": [
+        "nets"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "mosfet-n"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 4,
+         "maxItems": 4
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "Vto": {
+           "type": "number"
+          },
+          "Kp": {
+           "type": "number"
+          },
+          "Gamma": {
+           "type": "number"
+          },
+          "Phi": {
+           "type": "number"
+          },
+          "Lambda": {
+           "type": "number"
+          },
+          "W": {
+           "type": "number"
+          },
+          "L": {
+           "type": "number"
+          },
+          "Ld": {
+           "type": "number"
+          },
+          "Tox": {
+           "type": "number"
+          },
+          "Is": {
+           "type": "number"
+          },
+          "Js": {
+           "type": "number"
+          },
+          "Rd": {
+           "type": "number"
+          },
+          "Rs": {
+           "type": "number"
+          },
+          "Cgso": {
+           "type": "number"
+          },
+          "Cgdo": {
+           "type": "number"
+          },
+          "Cgbo": {
+           "type": "number"
+          },
+          "Cbd": {
+           "type": "number"
+          },
+          "Cbs": {
+           "type": "number"
+          },
+          "Cj": {
+           "type": "number"
+          },
+          "Cjsw": {
+           "type": "number"
+          },
+          "Ad": {
+           "type": "number"
+          },
+          "As": {
+           "type": "number"
+          },
+          "Pd": {
+           "type": "number"
+          },
+          "Ps": {
+           "type": "number"
+          },
+          "Pb": {
+           "type": "number"
+          },
+          "Mj": {
+           "type": "number"
+          },
+          "Mjsw": {
+           "type": "number"
+          },
+          "Fc": {
+           "type": "number"
+          },
+          "Kf": {
+           "type": "number"
+          },
+          "Af": {
+           "type": "number"
+          },
+          "Temp": {
+           "type": "number"
+          },
+          "Tnom": {
+           "type": "number"
+          }
+         },
+         "additionalProperties": false
+        }
+       },
+       "required": [
+        "nets"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "dc-voltage"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "V": {
+           "type": "number"
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "V"
+         ]
+        }
+       },
+       "required": [
+        "nets",
+        "values"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "dc-current"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "I": {
+           "type": "number"
+          }
+         },
+         "additionalProperties": false,
+         "required": [
+          "I"
+         ]
+        }
+       },
+       "required": [
+        "nets",
+        "values"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "ammeter"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "values": {
+         "type": "object",
+         "properties": {},
+         "additionalProperties": false
+        }
+       },
+       "required": [
+        "nets"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "transformer"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 4,
+         "maxItems": 4
+        },
+        "values": {
+         "type": "object",
+         "properties": {
+          "N": {
+           "type": "number"
+          }
+         },
+         "additionalProperties": false
+        }
+       },
+       "required": [
+        "nets"
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "placeholder"
+        }
+       }
+      },
+      "then": {
+       "properties": {
+        "nets": {
+         "minItems": 1
+        },
+        "values": {
+         "type": "object",
+         "properties": {},
+         "additionalProperties": false
+        }
+       },
+       "required": [
+        "nets"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "drawing": {
+   "type": "object",
+   "description": "optional: places with y downwards, a resistor is 1000 long",
+   "properties": {
+    "parts": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "required": [
+       "at",
+       "turn",
+       "pins"
+      ],
+      "properties": {
+       "at": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "turn": {
+        "enum": [
+         0,
+         90,
+         180,
+         270
+        ]
+       },
+       "pins": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        }
+       }
+      }
+     }
+    },
+    "grounds": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "at"
+      ],
+      "properties": {
+       "at": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        },
+        "minItems": 2,
+        "maxItems": 2
+       },
+       "turn": {
+        "enum": [
+         0,
+         90,
+         180,
+         270
+        ]
+       }
+      }
+     }
+    },
+    "wires": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "points"
+      ],
+      "properties": {
+       "points": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "number"
+         },
+         "minItems": 2,
+         "maxItems": 2
+        }
+       },
+       "net": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

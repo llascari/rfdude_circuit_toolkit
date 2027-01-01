@@ -1,0 +1,5 @@
+title    = "Patch antenna for 2.45 GHz, FR-4"
+board    = "patch_antenna.kicad_pcb"
+band     = "2:3"                  # GHz
+source   = "circuits/make_basic.py"
+licence  = "GPL-3.0"

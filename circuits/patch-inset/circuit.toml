@@ -1,0 +1,5 @@
+title    = "Patch antenna at 5.8 GHz with an inset feed, RO4350B"
+board    = "patch_inset.kicad_pcb"
+band     = "5:6.6"                 # GHz
+source   = "circuits/make_parts.py"
+licence  = "GPL-3.0"

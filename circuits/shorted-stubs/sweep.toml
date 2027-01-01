@@ -1,0 +1,10 @@
+# rfsolve sweep circuits/shorted-stubs : other sizes, by the names in the schematic
+[study]
+levels = [3, 20]
+
+[sweep.Ls]                           # length of both stubs, from the line to the via
+values = "8:8.4:0.1 mm"
+
+[sweep.Ws]                           # their width
+values = "0.8, 1, 1.4 mm"
+on = false

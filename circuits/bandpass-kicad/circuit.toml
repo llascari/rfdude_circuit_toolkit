@@ -1,0 +1,12 @@
+title    = "LC band-pass filter for 915 MHz, six parts, from KiCad files of others"
+board    = "rf915.kicad_pcb"
+band     = "0.3:2"                 # GHz
+ports    = "J1,J2"                 # the connectors
+source   = "https://github.com/plansf/915-MHz-RF-Bandpass-Filter, commit 6562019"
+licence  = "MIT, Copyright (c) 2026 plansf: source/LICENSE"
+
+[truth]
+origin   = ["source/rf915.kicad_pcb", "source/rf915.kicad_sch"]
+saved_by = "KiCad, from a script of its author"
+curve    = "source/ideal.s2p"      # the author's, for the schematic with ideal parts
+nets     = ["/RF_IN", "/RF_OUT"]

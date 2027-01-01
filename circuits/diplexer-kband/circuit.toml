@@ -1,0 +1,16 @@
+title    = "K-band diplexer, 22-25 and 28-31 GHz, RO3035"
+board    = "diplexer.kicad_pcb"
+schematic = "diplexer.csch"
+band     = "18:33"                  # GHz
+source   = "L. Lascari, https://www.rfdude.com/downloads (2024); layout and equations in source/"
+licence  = "GPL-3.0"
+roughness = 1.9                      # um RMS: electrodeposited foil, the standard one of RO3035 (rolled: 0.4)
+
+[box]                                # rfsolve run --box: the closed metal box of the original design
+walls     = [0.9, 4.75, 22.9, 8.75]  # mm on the KiCad board: x0, y0, x1, y1
+cover     = 1.5                      # mm of air above the board
+
+[truth]
+origin   = "source/diplexer.dxf"
+saved_by = "the maintainer, 2024"
+box      = true

@@ -1,0 +1,33 @@
+{
+  "FormatVersion": 1,
+  "Parameters": [
+    {
+      "Name": "C",
+      "DefaultExpression": "1e-12",
+      "Unit": "",
+      "Dimension": "None",
+      "ShowOnSchematic": true,
+      "Description": "capacitance, F"
+    },
+    {
+      "Name": "R",
+      "DefaultExpression": "0.1",
+      "Unit": "",
+      "Dimension": "None",
+      "ShowOnSchematic": false,
+      "Description": "series resistance, ohm"
+    },
+    {
+      "Name": "L",
+      "DefaultExpression": "0.4e-9",
+      "Unit": "",
+      "Dimension": "None",
+      "ShowOnSchematic": false,
+      "Description": "series inductance, H"
+    }
+  ],
+  "PrimarySchematic": "chip_cap.csch",
+  "PrimarySymbol": "chip_cap.csym",
+  "IsTestBench": false,
+  "NumPorts": 2
+}

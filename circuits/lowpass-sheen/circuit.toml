@@ -1,0 +1,37 @@
+title    = "Low-pass filter of Sheen et al., 1990, er 2.2"
+board    = "lowpass_sheen.kicad_pcb"
+band     = "2:20"                   # GHz; from 0.5 or 1 GHz to 20 mom25d fails, see README
+source   = "lowpass_sheen.dxf, drawn from listing 6 of https://www.intechopen.com/chapters/1181866 (2024), after D. M. Sheen et al., IEEE Trans. MTT 38, 1990"
+licence  = "GPL-3.0; sizes from a chapter under CC BY 3.0"
+
+[truth]
+origin   = "lowpass_sheen.dxf"
+saved_by = "drawn here from published sizes"
+
+[[truth.point]]
+path = "S21"
+level = -3
+ghz = 5.58
+within = 2                       # percent
+kind = "published"
+
+[[truth.point]]
+path = "S21"
+level = -20
+ghz = 6.48
+within = 2                       # percent
+kind = "published"
+
+[[truth.point]]
+path = "S21"
+level = -20
+ghz = 8.89
+within = 2                       # percent
+kind = "published"
+
+[[truth.point]]
+path = "S21"
+level = -3
+ghz = 10.29
+within = 2                       # percent
+kind = "published"

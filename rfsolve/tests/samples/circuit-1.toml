@@ -1,0 +1,15 @@
+format = "rfsolve circuit 1"
+made_by = "rfsolve 0.1.0"
+title     = "sample"
+board     = "sample.kicad_pcb"
+band      = "1:6"    # GHz
+measured  = "sample.s2p"
+ports     = "P1,P2"
+source    = "own design"
+licence   = "GPL-3.0"
+roughness = 1.5    # um
+
+[box]
+walls     = [0.0, -20.0, 30.0, 0.0]    # mm on the board
+cover     = 5
+reference = "sample_box.s2p"

@@ -1,0 +1,10535 @@
+{
+  "FormatVersion": 2,
+  "GridSize": 100,
+  "GridSnap": true,
+  "AuthorGridDivisor": 20,
+  "CellName": "uhf_pin_filter",
+  "TechRef": "../../tech/uhf_pin_filter.ctech",
+  "Components": [
+    {
+      "LabelOffsets": [
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ]
+      ],
+      "InstanceName": "BN1",
+      "Symbol": "MMiter",
+      "X": 25100,
+      "Y": 20200,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "1.5mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "Angle",
+          "Expression": "90 deg",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "M",
+          "Expression": "0.5",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ]
+      ],
+      "InstanceName": "BN2",
+      "Symbol": "MMiter",
+      "X": 26300,
+      "Y": 20500,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "1.5mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "Angle",
+          "Expression": "90 deg",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "M",
+          "Expression": "0.5",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "InstanceName": "C1",
+      "Symbol": "Generic",
+      "X": 20400,
+      "Y": 13200,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "cshunt_17",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "R",
+          "Expression": "cap_r",
+          "Unit": "",
+          "ShowOnSchematic": false
+        },
+        {
+          "Name": "L",
+          "Expression": "cap_l",
+          "Unit": "",
+          "ShowOnSchematic": false
+        }
+      ],
+      "CellRef": "../../chip_cap"
+    },
+    {
+      "InstanceName": "C10",
+      "Symbol": "Generic",
+      "X": 5700,
+      "Y": 12900,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "cshunt_11",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "R",
+          "Expression": "cap_r",
+          "Unit": "",
+          "ShowOnSchematic": false
+        },
+        {
+          "Name": "L",
+          "Expression": "cap_l",
+          "Unit": "",
+          "ShowOnSchematic": false
+        }
+      ],
+      "CellRef": "../../chip_cap"
+    },
+    {
+      "InstanceName": "C11",
+      "Symbol": "Generic",
+      "X": 4100,
+      "Y": 12900,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "cshunt_10",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "R",
+          "Expression": "cap_r",
+          "Unit": "",
+          "ShowOnSchematic": false
+        },
+        {
+          "Name": "L",
+          "Expression": "cap_l",
+          "Unit": "",
+          "ShowOnSchematic": false
+        }
+      ],
+      "CellRef": "../../chip_cap"
+    },
+    {
+      "InstanceName": "C12",
+      "Symbol": "Generic",
+      "X": 39300,
+      "Y": 10500,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "cshunt_26",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "R",
+          "Expression": "cap_r",
+          "Unit": "",
+          "ShowOnSchematic": false
+        },
+        {
+          "Name": "L",
+          "Expression": "cap_l",
+          "Unit": "",
+          "ShowOnSchematic": false
+        }
+      ],
+      "CellRef": "../../chip_cap"
+    },
+    {
+      "InstanceName": "C13",
+      "Symbol": "Generic",
+      "X": 37700,
+      "Y": 10500,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "cshunt_25",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "R",
+          "Expression": "cap_r",
+          "Unit": "",
+          "ShowOnSchematic": false
+        },
+        {
+          "Name": "L",
+          "Expression": "cap_l",
+          "Unit": "",
+          "ShowOnSchematic": false
+        }
+      ],
+      "CellRef": "../../chip_cap"
+    },
+    {
+      "InstanceName": "C14",
+      "Symbol": "Generic",
+      "X": 35400,
+      "Y": 9900,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "cshunt_24",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "R",
+          "Expression": "cap_r",
+          "Unit": "",
+          "ShowOnSchematic": false
+        },
+        {
+          "Name": "L",
+          "Expression": "cap_l",
+          "Unit": "",
+          "ShowOnSchematic": false
+        }
+      ],
+      "CellRef": "../../chip_cap"
+    },
+    {
+      "InstanceName": "C15",
+      "Symbol": "Generic",
+      "X": 30700,
+      "Y": 9900,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "cshunt_23",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "R",
+          "Expression": "cap_r",
+          "Unit": "",
+          "ShowOnSchematic": false
+        },
+        {
+          "Name": "L",
+          "Expression": "cap_l",
+          "Unit": "",
+          "ShowOnSchematic": false
+        }
+      ],
+      "CellRef": "../../chip_cap"
+    },
+    {
+      "InstanceName": "C16",
+      "Symbol": "Generic",
+      "X": 29100,
+      "Y": 9900,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "cshunt_22",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "R",
+          "Expression": "cap_r",
+          "Unit": "",
+          "ShowOnSchematic": false
+        },
+        {
+          "Name": "L",
+          "Expression": "cap_l",
+          "Unit": "",
+          "ShowOnSchematic": false
+        }
+      ],
+      "CellRef": "../../chip_cap"
+    },
+    {
+      "InstanceName": "C2",
+      "Symbol": "Generic",
+      "X": 41600,
+      "Y": 10500,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "cshunt_27",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "R",
+          "Expression": "cap_r",
+          "Unit": "",
+          "ShowOnSchematic": false
+        },
+        {
+          "Name": "L",
+          "Expression": "cap_l",
+          "Unit": "",
+          "ShowOnSchematic": false
+        }
+      ],
+      "CellRef": "../../chip_cap"
+    },
+    {
+      "InstanceName": "C3",
+      "Symbol": "Generic",
+      "X": 26900,
+      "Y": 10200,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "cshunt_21",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "R",
+          "Expression": "cap_r",
+          "Unit": "",
+          "ShowOnSchematic": false
+        },
+        {
+          "Name": "L",
+          "Expression": "cap_l",
+          "Unit": "",
+          "ShowOnSchematic": false
+        }
+      ],
+      "CellRef": "../../chip_cap"
+    },
+    {
+      "InstanceName": "C4",
+      "Symbol": "Generic",
+      "X": 25200,
+      "Y": 10200,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "cshunt_20",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "R",
+          "Expression": "cap_r",
+          "Unit": "",
+          "ShowOnSchematic": false
+        },
+        {
+          "Name": "L",
+          "Expression": "cap_l",
+          "Unit": "",
+          "ShowOnSchematic": false
+        }
+      ],
+      "CellRef": "../../chip_cap"
+    },
+    {
+      "InstanceName": "C5",
+      "Symbol": "Generic",
+      "X": 18100,
+      "Y": 13200,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "cshunt_16",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "R",
+          "Expression": "cap_r",
+          "Unit": "",
+          "ShowOnSchematic": false
+        },
+        {
+          "Name": "L",
+          "Expression": "cap_l",
+          "Unit": "",
+          "ShowOnSchematic": false
+        }
+      ],
+      "CellRef": "../../chip_cap"
+    },
+    {
+      "InstanceName": "C6",
+      "Symbol": "Generic",
+      "X": 16500,
+      "Y": 13200,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "cshunt_15",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "R",
+          "Expression": "cap_r",
+          "Unit": "",
+          "ShowOnSchematic": false
+        },
+        {
+          "Name": "L",
+          "Expression": "cap_l",
+          "Unit": "",
+          "ShowOnSchematic": false
+        }
+      ],
+      "CellRef": "../../chip_cap"
+    },
+    {
+      "InstanceName": "C7",
+      "Symbol": "Generic",
+      "X": 14300,
+      "Y": 12600,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "cshunt_14",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "R",
+          "Expression": "cap_r",
+          "Unit": "",
+          "ShowOnSchematic": false
+        },
+        {
+          "Name": "L",
+          "Expression": "cap_l",
+          "Unit": "",
+          "ShowOnSchematic": false
+        }
+      ],
+      "CellRef": "../../chip_cap"
+    },
+    {
+      "InstanceName": "C8",
+      "Symbol": "Generic",
+      "X": 9600,
+      "Y": 12600,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "cshunt_13",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "R",
+          "Expression": "cap_r",
+          "Unit": "",
+          "ShowOnSchematic": false
+        },
+        {
+          "Name": "L",
+          "Expression": "cap_l",
+          "Unit": "",
+          "ShowOnSchematic": false
+        }
+      ],
+      "CellRef": "../../chip_cap"
+    },
+    {
+      "InstanceName": "C9",
+      "Symbol": "Generic",
+      "X": 8000,
+      "Y": 12600,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "cshunt_12",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "R",
+          "Expression": "cap_r",
+          "Unit": "",
+          "ShowOnSchematic": false
+        },
+        {
+          "Name": "L",
+          "Expression": "cap_l",
+          "Unit": "",
+          "ShowOnSchematic": false
+        }
+      ],
+      "CellRef": "../../chip_cap"
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D1_Lp",
+      "Symbol": "Inductor",
+      "X": 20400,
+      "Y": 15200,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "L",
+          "Expression": "pin_ls",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D1_Rpack",
+      "Symbol": "Resistor",
+      "X": 20400,
+      "Y": 15600,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "pin_rpack",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D1_Rpin",
+      "Symbol": "Resistor",
+      "X": 20400,
+      "Y": 16000,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "r1r7",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D1_Cp",
+      "Symbol": "Capacitor",
+      "X": 20000,
+      "Y": 16000,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "pin_coff",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D10_Lp",
+      "Symbol": "Inductor",
+      "X": 39300,
+      "Y": 12500,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "L",
+          "Expression": "pin_ls",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D10_Rpack",
+      "Symbol": "Resistor",
+      "X": 39300,
+      "Y": 12900,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "pin_rpack",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D10_Rpin",
+      "Symbol": "Resistor",
+      "X": 39300,
+      "Y": 13300,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "r2r6",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D10_Cp",
+      "Symbol": "Capacitor",
+      "X": 38900,
+      "Y": 13300,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "pin_coff",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D11_Lp",
+      "Symbol": "Inductor",
+      "X": 37700,
+      "Y": 12500,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "L",
+          "Expression": "pin_ls",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D11_Rpack",
+      "Symbol": "Resistor",
+      "X": 37700,
+      "Y": 12900,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "pin_rpack",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D11_Rpin",
+      "Symbol": "Resistor",
+      "X": 37700,
+      "Y": 13300,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "r2r5",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D11_Cp",
+      "Symbol": "Capacitor",
+      "X": 37300,
+      "Y": 13300,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "pin_coff",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D12_Lp",
+      "Symbol": "Inductor",
+      "X": 35400,
+      "Y": 12500,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "L",
+          "Expression": "pin_ls",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D12_Rpack",
+      "Symbol": "Resistor",
+      "X": 35400,
+      "Y": 12900,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "pin_rpack",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D12_Rpin",
+      "Symbol": "Resistor",
+      "X": 35400,
+      "Y": 13300,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "r2r4",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D12_Cp",
+      "Symbol": "Capacitor",
+      "X": 35000,
+      "Y": 13300,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "pin_coff",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D13_Lp",
+      "Symbol": "Inductor",
+      "X": 31100,
+      "Y": 12700,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "L",
+          "Expression": "pin_ls",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D13_Rpack",
+      "Symbol": "Resistor",
+      "X": 31100,
+      "Y": 13100,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "pin_rpack",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D13_Rpin",
+      "Symbol": "Resistor",
+      "X": 31100,
+      "Y": 13500,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "r2r3",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D13_Cp",
+      "Symbol": "Capacitor",
+      "X": 30700,
+      "Y": 13500,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "pin_coff",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D14_Lp",
+      "Symbol": "Inductor",
+      "X": 28800,
+      "Y": 12700,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "L",
+          "Expression": "pin_ls",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D14_Rpack",
+      "Symbol": "Resistor",
+      "X": 28800,
+      "Y": 13100,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "pin_rpack",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D14_Rpin",
+      "Symbol": "Resistor",
+      "X": 28800,
+      "Y": 13500,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "r2r2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D14_Cp",
+      "Symbol": "Capacitor",
+      "X": 28400,
+      "Y": 13500,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "pin_coff",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D15_Lp",
+      "Symbol": "Inductor",
+      "X": 27200,
+      "Y": 12700,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "L",
+          "Expression": "pin_ls",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D15_Rpack",
+      "Symbol": "Resistor",
+      "X": 27200,
+      "Y": 13100,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "pin_rpack",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D15_Rpin",
+      "Symbol": "Resistor",
+      "X": 27200,
+      "Y": 13500,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "r2r1",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D15_Cp",
+      "Symbol": "Capacitor",
+      "X": 26800,
+      "Y": 13500,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "pin_coff",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D16_Lp",
+      "Symbol": "Inductor",
+      "X": 24900,
+      "Y": 12700,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "L",
+          "Expression": "pin_ls",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D16_Rpack",
+      "Symbol": "Resistor",
+      "X": 24900,
+      "Y": 13100,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "pin_rpack",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D16_Rpin",
+      "Symbol": "Resistor",
+      "X": 24900,
+      "Y": 13500,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "r2r0",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D16_Cp",
+      "Symbol": "Capacitor",
+      "X": 24500,
+      "Y": 13500,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "pin_coff",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D2_Lp",
+      "Symbol": "Inductor",
+      "X": 18200,
+      "Y": 15200,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "L",
+          "Expression": "pin_ls",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D2_Rpack",
+      "Symbol": "Resistor",
+      "X": 18200,
+      "Y": 15600,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "pin_rpack",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D2_Rpin",
+      "Symbol": "Resistor",
+      "X": 18200,
+      "Y": 16000,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "r1r6",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D2_Cp",
+      "Symbol": "Capacitor",
+      "X": 17800,
+      "Y": 16000,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "pin_coff",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D3_Lp",
+      "Symbol": "Inductor",
+      "X": 16500,
+      "Y": 15200,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "L",
+          "Expression": "pin_ls",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D3_Rpack",
+      "Symbol": "Resistor",
+      "X": 16500,
+      "Y": 15600,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "pin_rpack",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D3_Rpin",
+      "Symbol": "Resistor",
+      "X": 16500,
+      "Y": 16000,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "r1r5",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D3_Cp",
+      "Symbol": "Capacitor",
+      "X": 16100,
+      "Y": 16000,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "pin_coff",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D4_Lp",
+      "Symbol": "Inductor",
+      "X": 14300,
+      "Y": 15200,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "L",
+          "Expression": "pin_ls",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D4_Rpack",
+      "Symbol": "Resistor",
+      "X": 14300,
+      "Y": 15600,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "pin_rpack",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D4_Rpin",
+      "Symbol": "Resistor",
+      "X": 14300,
+      "Y": 16000,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "r1r4",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D4_Cp",
+      "Symbol": "Capacitor",
+      "X": 13900,
+      "Y": 16000,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "pin_coff",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D5_Lp",
+      "Symbol": "Inductor",
+      "X": 9900,
+      "Y": 15400,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "L",
+          "Expression": "pin_ls",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D5_Rpack",
+      "Symbol": "Resistor",
+      "X": 9900,
+      "Y": 15800,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "pin_rpack",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D5_Rpin",
+      "Symbol": "Resistor",
+      "X": 9900,
+      "Y": 16200,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "r1r3",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D5_Cp",
+      "Symbol": "Capacitor",
+      "X": 9500,
+      "Y": 16200,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "pin_coff",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D6_Lp",
+      "Symbol": "Inductor",
+      "X": 7700,
+      "Y": 15400,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "L",
+          "Expression": "pin_ls",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D6_Rpack",
+      "Symbol": "Resistor",
+      "X": 7700,
+      "Y": 15800,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "pin_rpack",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D6_Rpin",
+      "Symbol": "Resistor",
+      "X": 7700,
+      "Y": 16200,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "r1r2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D6_Cp",
+      "Symbol": "Capacitor",
+      "X": 7300,
+      "Y": 16200,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "pin_coff",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D7_Lp",
+      "Symbol": "Inductor",
+      "X": 6000,
+      "Y": 15400,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "L",
+          "Expression": "pin_ls",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D7_Rpack",
+      "Symbol": "Resistor",
+      "X": 6000,
+      "Y": 15800,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "pin_rpack",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D7_Rpin",
+      "Symbol": "Resistor",
+      "X": 6000,
+      "Y": 16200,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "r1r1",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D7_Cp",
+      "Symbol": "Capacitor",
+      "X": 5600,
+      "Y": 16200,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "pin_coff",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D8_Lp",
+      "Symbol": "Inductor",
+      "X": 3800,
+      "Y": 15400,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "L",
+          "Expression": "pin_ls",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D8_Rpack",
+      "Symbol": "Resistor",
+      "X": 3800,
+      "Y": 15800,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "pin_rpack",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D8_Rpin",
+      "Symbol": "Resistor",
+      "X": 3800,
+      "Y": 16200,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "r1r0",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D8_Cp",
+      "Symbol": "Capacitor",
+      "X": 3400,
+      "Y": 16200,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "pin_coff",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D9_Lp",
+      "Symbol": "Inductor",
+      "X": 41600,
+      "Y": 12500,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "L",
+          "Expression": "pin_ls",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D9_Rpack",
+      "Symbol": "Resistor",
+      "X": 41600,
+      "Y": 12900,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "pin_rpack",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D9_Rpin",
+      "Symbol": "Resistor",
+      "X": 41600,
+      "Y": 13300,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "r2r7",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "D9_Cp",
+      "Symbol": "Capacitor",
+      "X": 41200,
+      "Y": 13300,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "C",
+          "Expression": "pin_coff",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "InstanceName": "L1",
+      "Symbol": "Srl",
+      "X": 23100,
+      "Y": 23700,
+      "Rotation": "R90",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "ind_r",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "lser_in",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "InstanceName": "L3",
+      "Symbol": "Srl",
+      "X": 29600,
+      "Y": 23700,
+      "Rotation": "R90",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "ind_r",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "lser_out",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "P1",
+      "Symbol": "TermG",
+      "X": 20600,
+      "Y": 23900,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Num",
+          "Expression": "1",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "Z",
+          "Expression": "50",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "P2",
+      "Symbol": "TermG",
+      "X": 31800,
+      "Y": 23900,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Num",
+          "Expression": "2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "Z",
+          "Expression": "50",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ]
+      ],
+      "InstanceName": "TE1",
+      "Symbol": "MTee",
+      "X": 25900,
+      "Y": 23700,
+      "Rotation": "R90",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W1",
+          "Expression": "wres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "W2",
+          "Expression": "wres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "W3",
+          "Expression": "wconn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L1",
+          "Expression": "wconn/2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L2",
+          "Expression": "wconn/2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L3",
+          "Expression": "wres/2+1e-07",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ]
+      ],
+      "InstanceName": "TE2",
+      "Symbol": "MTee",
+      "X": 26300,
+      "Y": 23700,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W1",
+          "Expression": "wres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "W2",
+          "Expression": "wres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "W3",
+          "Expression": "wconn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L1",
+          "Expression": "wconn/2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L2",
+          "Expression": "wconn/2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L3",
+          "Expression": "wres/2+1e-07",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ]
+      ],
+      "InstanceName": "TE3",
+      "Symbol": "MTee",
+      "X": 11800,
+      "Y": 17600,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W1",
+          "Expression": "w_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "W2",
+          "Expression": "w_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "W3",
+          "Expression": "wres_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L1",
+          "Expression": "wres_conn/2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L2",
+          "Expression": "wres_conn/2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L3",
+          "Expression": "w_horiz_cathodes/2+1e-07",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ]
+      ],
+      "InstanceName": "TE4",
+      "Symbol": "MTee",
+      "X": 33000,
+      "Y": 14900,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W1",
+          "Expression": "w_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "W2",
+          "Expression": "w_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "W3",
+          "Expression": "wres_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L1",
+          "Expression": "wres_conn/2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L2",
+          "Expression": "wres_conn/2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L3",
+          "Expression": "w_horiz_cathodes/2+1e-07",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL1",
+      "Symbol": "Mlin",
+      "X": 30800,
+      "Y": 23700,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wconn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "1mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL10",
+      "Symbol": "Mlin",
+      "X": 13700,
+      "Y": 17700,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "lres_tee_spc",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL11",
+      "Symbol": "Mlin",
+      "X": 24000,
+      "Y": 20300,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wres_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "1mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL12",
+      "Symbol": "Mlin",
+      "X": 34800,
+      "Y": 15000,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "lres_tee_spc",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL13",
+      "Symbol": "Mlin",
+      "X": 20400,
+      "Y": 12000,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "ldef_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL14",
+      "Symbol": "Mlin",
+      "X": 41500,
+      "Y": 9300,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "ldef_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL15",
+      "Symbol": "Mlin",
+      "X": 20400,
+      "Y": 14400,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL16",
+      "Symbol": "Mlin",
+      "X": 19200,
+      "Y": 16500,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL17",
+      "Symbol": "Mlin",
+      "X": 17300,
+      "Y": 16500,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL18",
+      "Symbol": "Mlin",
+      "X": 15300,
+      "Y": 16500,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL19",
+      "Symbol": "Mlin",
+      "X": 10800,
+      "Y": 17600,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "lres_tee_spc",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL2",
+      "Symbol": "MCLine",
+      "X": 26100,
+      "Y": 25200,
+      "Rotation": "R90",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "S",
+          "Expression": "s_res",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "ltap",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL20",
+      "Symbol": "Mlin",
+      "X": 8700,
+      "Y": 16500,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL21",
+      "Symbol": "Mlin",
+      "X": 6800,
+      "Y": 16500,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL22",
+      "Symbol": "Mlin",
+      "X": 4700,
+      "Y": 16700,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL23",
+      "Symbol": "Mlin",
+      "X": 18100,
+      "Y": 12000,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "ldef_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL24",
+      "Symbol": "Mlin",
+      "X": 18100,
+      "Y": 14400,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL25",
+      "Symbol": "Mlin",
+      "X": 16500,
+      "Y": 12000,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "ldef_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL26",
+      "Symbol": "Mlin",
+      "X": 16500,
+      "Y": 14400,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL27",
+      "Symbol": "Mlin",
+      "X": 14200,
+      "Y": 11400,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "ldef_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL28",
+      "Symbol": "Mlin",
+      "X": 14300,
+      "Y": 13800,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL29",
+      "Symbol": "Mlin",
+      "X": 9600,
+      "Y": 11400,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "ldef_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL3",
+      "Symbol": "MCLine",
+      "X": 26100,
+      "Y": 22700,
+      "Rotation": "R90",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "S",
+          "Expression": "s_res",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "ltop",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL30",
+      "Symbol": "Mlin",
+      "X": 9600,
+      "Y": 13800,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL31",
+      "Symbol": "Mlin",
+      "X": 7900,
+      "Y": 11400,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "ldef_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL32",
+      "Symbol": "Mlin",
+      "X": 8000,
+      "Y": 13800,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL33",
+      "Symbol": "Mlin",
+      "X": 5700,
+      "Y": 11700,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "ldef_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL34",
+      "Symbol": "Mlin",
+      "X": 5700,
+      "Y": 14100,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL35",
+      "Symbol": "Mlin",
+      "X": 4100,
+      "Y": 11700,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "ldef_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL36",
+      "Symbol": "Mlin",
+      "X": 4100,
+      "Y": 14100,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL37",
+      "Symbol": "Mlin",
+      "X": 41600,
+      "Y": 11700,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL38",
+      "Symbol": "Mlin",
+      "X": 40400,
+      "Y": 13800,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL39",
+      "Symbol": "Mlin",
+      "X": 38400,
+      "Y": 13800,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL4",
+      "Symbol": "Mlin",
+      "X": 26000,
+      "Y": 26400,
+      "Rotation": "R90",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wconn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "0.5mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL40",
+      "Symbol": "Mlin",
+      "X": 36500,
+      "Y": 13800,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL41",
+      "Symbol": "Mlin",
+      "X": 32000,
+      "Y": 14900,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "lres_tee_spc",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL42",
+      "Symbol": "Mlin",
+      "X": 29900,
+      "Y": 13800,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL43",
+      "Symbol": "Mlin",
+      "X": 27900,
+      "Y": 13800,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL44",
+      "Symbol": "Mlin",
+      "X": 25800,
+      "Y": 14000,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_horiz_cathodes",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL45",
+      "Symbol": "Mlin",
+      "X": 39300,
+      "Y": 9300,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "ldef_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL46",
+      "Symbol": "Mlin",
+      "X": 39300,
+      "Y": 11700,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL47",
+      "Symbol": "Mlin",
+      "X": 37700,
+      "Y": 9300,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "ldef_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL48",
+      "Symbol": "Mlin",
+      "X": 37700,
+      "Y": 11700,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL49",
+      "Symbol": "Mlin",
+      "X": 35400,
+      "Y": 8700,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "ldef_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL5",
+      "Symbol": "Mlin",
+      "X": 26600,
+      "Y": 26400,
+      "Rotation": "R90",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wconn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "0.5mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL50",
+      "Symbol": "Mlin",
+      "X": 35400,
+      "Y": 11100,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL51",
+      "Symbol": "Mlin",
+      "X": 30700,
+      "Y": 8700,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "ldef_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL52",
+      "Symbol": "Mlin",
+      "X": 30700,
+      "Y": 11100,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL53",
+      "Symbol": "Mlin",
+      "X": 29100,
+      "Y": 8700,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "ldef_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL54",
+      "Symbol": "Mlin",
+      "X": 29100,
+      "Y": 11100,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL55",
+      "Symbol": "Mlin",
+      "X": 26900,
+      "Y": 9000,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "ldef_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL56",
+      "Symbol": "Mlin",
+      "X": 26900,
+      "Y": 11400,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL57",
+      "Symbol": "Mlin",
+      "X": 25200,
+      "Y": 9000,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "ldef_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL58",
+      "Symbol": "Mlin",
+      "X": 25200,
+      "Y": 11400,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_anode_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL59",
+      "Symbol": "Mlin",
+      "X": 26300,
+      "Y": 21500,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wres_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "0.1mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL6",
+      "Symbol": "Mlin",
+      "X": 25200,
+      "Y": 21500,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wres_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "0.1mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL60",
+      "Symbol": "Mlin",
+      "X": 27300,
+      "Y": 20500,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wres_conn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "1mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL7",
+      "Symbol": "Mlin",
+      "X": 21900,
+      "Y": 23700,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wconn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "1mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL8",
+      "Symbol": "Mlin",
+      "X": 24900,
+      "Y": 23700,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wconn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "1mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL9",
+      "Symbol": "Mlin",
+      "X": 28400,
+      "Y": 23700,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wconn",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "1mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "VH1",
+      "Symbol": "ViaGnd",
+      "X": 26900,
+      "Y": 8000,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Drill",
+          "Expression": "0.3mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "VH10",
+      "Symbol": "ViaGnd",
+      "X": 5700,
+      "Y": 10700,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Drill",
+          "Expression": "0.3mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "VH11",
+      "Symbol": "ViaGnd",
+      "X": 4100,
+      "Y": 10700,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Drill",
+          "Expression": "0.3mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "VH12",
+      "Symbol": "ViaGnd",
+      "X": 25200,
+      "Y": 8000,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Drill",
+          "Expression": "0.3mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "VH13",
+      "Symbol": "ViaGnd",
+      "X": 41600,
+      "Y": 8300,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Drill",
+          "Expression": "0.3mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "VH14",
+      "Symbol": "ViaGnd",
+      "X": 39300,
+      "Y": 8300,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Drill",
+          "Expression": "0.3mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "VH15",
+      "Symbol": "ViaGnd",
+      "X": 37700,
+      "Y": 8300,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Drill",
+          "Expression": "0.3mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "VH16",
+      "Symbol": "ViaGnd",
+      "X": 35400,
+      "Y": 7700,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Drill",
+          "Expression": "0.3mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "VH17",
+      "Symbol": "ViaGnd",
+      "X": 30700,
+      "Y": 7700,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Drill",
+          "Expression": "0.3mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "VH18",
+      "Symbol": "ViaGnd",
+      "X": 29100,
+      "Y": 7700,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Drill",
+          "Expression": "0.3mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "VH2",
+      "Symbol": "ViaGnd",
+      "X": 26000,
+      "Y": 27400,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Drill",
+          "Expression": "0.3mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "VH3",
+      "Symbol": "ViaGnd",
+      "X": 26600,
+      "Y": 27400,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Drill",
+          "Expression": "0.3mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "VH4",
+      "Symbol": "ViaGnd",
+      "X": 20400,
+      "Y": 11000,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Drill",
+          "Expression": "0.3mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "VH5",
+      "Symbol": "ViaGnd",
+      "X": 18100,
+      "Y": 11000,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Drill",
+          "Expression": "0.3mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "VH6",
+      "Symbol": "ViaGnd",
+      "X": 16500,
+      "Y": 11000,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Drill",
+          "Expression": "0.3mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "VH7",
+      "Symbol": "ViaGnd",
+      "X": 14200,
+      "Y": 10400,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Drill",
+          "Expression": "0.3mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "VH8",
+      "Symbol": "ViaGnd",
+      "X": 9600,
+      "Y": 10400,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Drill",
+          "Expression": "0.3mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "VH9",
+      "Symbol": "ViaGnd",
+      "X": 7900,
+      "Y": 10400,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Drill",
+          "Expression": "0.3mm",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "InstanceName": "MEAS1",
+      "Symbol": "Meas",
+      "X": 3400,
+      "Y": 28200,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "S11_dB",
+          "Expression": "dB(SP1.S(1,1))",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "S21_dB",
+          "Expression": "dB(SP1.S(2,1))",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "InstanceName": "BANK",
+      "Symbol": "Var",
+      "X": -7800,
+      "Y": 7900,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "tr1",
+          "Expression": "150 ; bank of resonator 1, 0 to 255. Change this one",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "tr2",
+          "Expression": "tr1 ; bank of resonator 2, follows tr1",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "InstanceName": "PARTS",
+      "Symbol": "Var",
+      "X": -7800,
+      "Y": 9100,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "pin_ron",
+          "Expression": "0.9 ; ohm, on",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "pin_roff",
+          "Expression": "10000 ; ohm, off",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "pin_rpack",
+          "Expression": "0.05 ; ohm, package",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "pin_ls",
+          "Expression": "0.45e-9 ; H, package",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "pin_coff",
+          "Expression": "0.25e-12 ; F, off",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "cap_r",
+          "Expression": "0.1 ; ohm, series R of every capacitor",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "cap_l",
+          "Expression": "0.4e-9 ; H, series L of every capacitor",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "ind_r",
+          "Expression": "1.5 ; ohm, series R of the inductors",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "InstanceName": "SIZES",
+      "Symbol": "Var",
+      "X": -7800,
+      "Y": 11200,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "lser_in",
+          "Expression": "2.2e-08",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "lser_out",
+          "Expression": "lser_in",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "wres",
+          "Expression": "0.002",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "wconn",
+          "Expression": "w50",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "w50",
+          "Expression": "1.6e-3",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "w_horiz_cathodes",
+          "Expression": "0.75e-3",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "wres_conn",
+          "Expression": "1.5e-3",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "lres_tee_spc",
+          "Expression": "(l_horiz_cathodes-wres_conn)/2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "l_horiz_cathodes",
+          "Expression": "1.65e-3",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "w_anode_conn",
+          "Expression": ".75e-3",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "ldef_conn",
+          "Expression": "1e-3",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "l_anode_conn",
+          "Expression": "1.5e-3",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "ltap",
+          "Expression": "0.025",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "s_res",
+          "Expression": "0.001",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "ltop",
+          "Expression": "lres_tot-ltap",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "lres_tot",
+          "Expression": "0.05",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "InstanceName": "DECODE1",
+      "Symbol": "Var",
+      "X": -3800,
+      "Y": 7900,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "n1",
+          "Expression": "round(tr1)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r1bit7",
+          "Expression": "floor(n1/128) - 2*floor(n1/256)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r1bit6",
+          "Expression": "floor(n1/64) - 2*floor(n1/128)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r1bit5",
+          "Expression": "floor(n1/32) - 2*floor(n1/64)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r1bit4",
+          "Expression": "floor(n1/16) - 2*floor(n1/32)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r1bit3",
+          "Expression": "floor(n1/8) - 2*floor(n1/16)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r1bit2",
+          "Expression": "floor(n1/4) - 2*floor(n1/8)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r1bit1",
+          "Expression": "floor(n1/2) - 2*floor(n1/4)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r1bit0",
+          "Expression": "floor(n1/1) - 2*floor(n1/2)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r1r7",
+          "Expression": "if(r1bit7==1, pin_ron, pin_roff)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r1r6",
+          "Expression": "if(r1bit6==1, pin_ron, pin_roff)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r1r5",
+          "Expression": "if(r1bit5==1, pin_ron, pin_roff)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r1r4",
+          "Expression": "if(r1bit4==1, pin_ron, pin_roff)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r1r3",
+          "Expression": "if(r1bit3==1, pin_ron, pin_roff)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r1r2",
+          "Expression": "if(r1bit2==1, pin_ron, pin_roff)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r1r1",
+          "Expression": "if(r1bit1==1, pin_ron, pin_roff)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r1r0",
+          "Expression": "if(r1bit0==1, pin_ron, pin_roff)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "InstanceName": "CAPS1",
+      "Symbol": "Var",
+      "X": -3800,
+      "Y": 11350,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "cshunt_17",
+          "Expression": "30e-12",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "cshunt_16",
+          "Expression": "15e-12",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "cshunt_15",
+          "Expression": "8.2e-12",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "cshunt_14",
+          "Expression": "3.9e-12",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "cshunt_13",
+          "Expression": "2.2e-12",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "cshunt_12",
+          "Expression": "1.0e-12",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "cshunt_11",
+          "Expression": "0.5e-12",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "cshunt_10",
+          "Expression": "0.2e-12",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "InstanceName": "DECODE2",
+      "Symbol": "Var",
+      "X": 200,
+      "Y": 7900,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "n2",
+          "Expression": "round(tr2)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r2bit7",
+          "Expression": "floor(n2/128) - 2*floor(n2/256)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r2bit6",
+          "Expression": "floor(n2/64) - 2*floor(n2/128)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r2bit5",
+          "Expression": "floor(n2/32) - 2*floor(n2/64)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r2bit4",
+          "Expression": "floor(n2/16) - 2*floor(n2/32)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r2bit3",
+          "Expression": "floor(n2/8) - 2*floor(n2/16)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r2bit2",
+          "Expression": "floor(n2/4) - 2*floor(n2/8)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r2bit1",
+          "Expression": "floor(n2/2) - 2*floor(n2/4)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r2bit0",
+          "Expression": "floor(n2/1) - 2*floor(n2/2)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r2r7",
+          "Expression": "if(r2bit7==1, pin_ron, pin_roff)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r2r6",
+          "Expression": "if(r2bit6==1, pin_ron, pin_roff)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r2r5",
+          "Expression": "if(r2bit5==1, pin_ron, pin_roff)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r2r4",
+          "Expression": "if(r2bit4==1, pin_ron, pin_roff)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r2r3",
+          "Expression": "if(r2bit3==1, pin_ron, pin_roff)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r2r2",
+          "Expression": "if(r2bit2==1, pin_ron, pin_roff)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r2r1",
+          "Expression": "if(r2bit1==1, pin_ron, pin_roff)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "r2r0",
+          "Expression": "if(r2bit0==1, pin_ron, pin_roff)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "InstanceName": "CAPS2",
+      "Symbol": "Var",
+      "X": 200,
+      "Y": 11350,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "cshunt_27",
+          "Expression": "30e-12",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "cshunt_26",
+          "Expression": "15e-12",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "cshunt_25",
+          "Expression": "8.2e-12",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "cshunt_24",
+          "Expression": "3.9e-12",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "cshunt_23",
+          "Expression": "2.2e-12",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "cshunt_22",
+          "Expression": "1.0e-12",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "cshunt_21",
+          "Expression": "0.5e-12",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "cshunt_20",
+          "Expression": "0.2e-12",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    }
+  ],
+  "Wires": [
+    {
+      "Points": [
+        [
+          39300,
+          13500
+        ],
+        [
+          39800,
+          13500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          39800,
+          13500
+        ],
+        [
+          39800,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26300,
+          25800
+        ],
+        [
+          26600,
+          25800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26700,
+          23700
+        ],
+        [
+          27800,
+          23700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          17800,
+          16500
+        ],
+        [
+          18600,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          18100,
+          16200
+        ],
+        [
+          18200,
+          16200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          18200,
+          16200
+        ],
+        [
+          18600,
+          16200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          18600,
+          16200
+        ],
+        [
+          18600,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          3700,
+          16400
+        ],
+        [
+          3800,
+          16400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          3800,
+          16400
+        ],
+        [
+          4000,
+          16400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          4000,
+          16400
+        ],
+        [
+          4000,
+          16700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7300,
+          16500
+        ],
+        [
+          7600,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          6000,
+          16500
+        ],
+        [
+          6200,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          6000,
+          16400
+        ],
+        [
+          6000,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          5200,
+          16700
+        ],
+        [
+          6000,
+          16700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          6000,
+          16500
+        ],
+        [
+          6000,
+          16700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          19800,
+          16500
+        ],
+        [
+          20400,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          20400,
+          16200
+        ],
+        [
+          20400,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          9900,
+          17600
+        ],
+        [
+          10200,
+          17600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          9900,
+          16400
+        ],
+        [
+          9900,
+          17600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7600,
+          16400
+        ],
+        [
+          7600,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7600,
+          16500
+        ],
+        [
+          8100,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          9300,
+          16400
+        ],
+        [
+          9500,
+          16400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          9500,
+          16400
+        ],
+        [
+          9900,
+          16400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          9300,
+          16400
+        ],
+        [
+          9300,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          15900,
+          16500
+        ],
+        [
+          16600,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          12200,
+          17700
+        ],
+        [
+          13000,
+          17700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          12200,
+          17600
+        ],
+        [
+          12200,
+          17700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          14200,
+          16200
+        ],
+        [
+          14200,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          14200,
+          16500
+        ],
+        [
+          14200,
+          17700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          14200,
+          16500
+        ],
+        [
+          14700,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          16500,
+          16200
+        ],
+        [
+          16600,
+          16200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          16600,
+          16200
+        ],
+        [
+          16600,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          3700,
+          14700
+        ],
+        [
+          4000,
+          14700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          3700,
+          14700
+        ],
+        [
+          3700,
+          15200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25200,
+          22000
+        ],
+        [
+          25900,
+          22000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          14200,
+          14400
+        ],
+        [
+          14200,
+          15000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25200,
+          20600
+        ],
+        [
+          25200,
+          20800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25100,
+          20600
+        ],
+        [
+          25200,
+          20600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          9600,
+          14400
+        ],
+        [
+          9900,
+          14400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          9900,
+          14400
+        ],
+        [
+          9900,
+          15200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7600,
+          14400
+        ],
+        [
+          7900,
+          14400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7600,
+          14400
+        ],
+        [
+          7600,
+          15200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          11800,
+          20200
+        ],
+        [
+          23400,
+          20200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          11800,
+          17900
+        ],
+        [
+          11800,
+          20200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          24900,
+          13700
+        ],
+        [
+          25200,
+          13700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25200,
+          13700
+        ],
+        [
+          25200,
+          14000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          28500,
+          13800
+        ],
+        [
+          28800,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          27200,
+          13800
+        ],
+        [
+          27300,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          27200,
+          13700
+        ],
+        [
+          27200,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26400,
+          14000
+        ],
+        [
+          27200,
+          14000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          27200,
+          13800
+        ],
+        [
+          27200,
+          14000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          23700,
+          23700
+        ],
+        [
+          24300,
+          23700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          41000,
+          13800
+        ],
+        [
+          41500,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          41500,
+          13500
+        ],
+        [
+          41500,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          31100,
+          14900
+        ],
+        [
+          31400,
+          14900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          31100,
+          13700
+        ],
+        [
+          31100,
+          14900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          28800,
+          13700
+        ],
+        [
+          28800,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          28800,
+          13800
+        ],
+        [
+          29300,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          30500,
+          13700
+        ],
+        [
+          30700,
+          13700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          30700,
+          13700
+        ],
+        [
+          31100,
+          13700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          30500,
+          13700
+        ],
+        [
+          30500,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          37100,
+          13800
+        ],
+        [
+          37800,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          33300,
+          15000
+        ],
+        [
+          34200,
+          15000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          33300,
+          14900
+        ],
+        [
+          33300,
+          15000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          35400,
+          13500
+        ],
+        [
+          35400,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          35400,
+          13800
+        ],
+        [
+          35400,
+          15000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          35400,
+          13800
+        ],
+        [
+          35900,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          37700,
+          13500
+        ],
+        [
+          37800,
+          13500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          37800,
+          13500
+        ],
+        [
+          37800,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26300,
+          24100
+        ],
+        [
+          26300,
+          24600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          24900,
+          12000
+        ],
+        [
+          25200,
+          12000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          24900,
+          12000
+        ],
+        [
+          24900,
+          12500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          35400,
+          11700
+        ],
+        [
+          35400,
+          12300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          30700,
+          11700
+        ],
+        [
+          31100,
+          11700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          31100,
+          11700
+        ],
+        [
+          31100,
+          12500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          28800,
+          11700
+        ],
+        [
+          29100,
+          11700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          28800,
+          11700
+        ],
+        [
+          28800,
+          12500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26900,
+          12000
+        ],
+        [
+          27200,
+          12000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          27200,
+          12000
+        ],
+        [
+          27200,
+          12500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          39000,
+          13800
+        ],
+        [
+          39800,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          24600,
+          20200
+        ],
+        [
+          24700,
+          20200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          27900,
+          20400
+        ],
+        [
+          27900,
+          20500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          27900,
+          20400
+        ],
+        [
+          33000,
+          20400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          33000,
+          15200
+        ],
+        [
+          33000,
+          20400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          32900,
+          15200
+        ],
+        [
+          33000,
+          15200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          21000,
+          23700
+        ],
+        [
+          21300,
+          23700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25900,
+          24100
+        ],
+        [
+          25900,
+          24600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          5700,
+          14700
+        ],
+        [
+          6000,
+          14700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          6000,
+          14700
+        ],
+        [
+          6000,
+          15200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          24700,
+          20200
+        ],
+        [
+          24900,
+          20200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25100,
+          20400
+        ],
+        [
+          25100,
+          20600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26300,
+          20700
+        ],
+        [
+          26300,
+          20800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26500,
+          20500
+        ],
+        [
+          26700,
+          20500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          20400,
+          13400
+        ],
+        [
+          20400,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          20400,
+          12600
+        ],
+        [
+          20400,
+          13000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          5700,
+          13100
+        ],
+        [
+          5700,
+          13500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          5700,
+          12300
+        ],
+        [
+          5700,
+          12700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          4000,
+          13100
+        ],
+        [
+          4100,
+          13100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          4000,
+          13100
+        ],
+        [
+          4000,
+          13500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          4000,
+          12700
+        ],
+        [
+          4100,
+          12700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          4000,
+          12300
+        ],
+        [
+          4000,
+          12700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          39300,
+          10700
+        ],
+        [
+          39300,
+          11100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          39300,
+          9900
+        ],
+        [
+          39300,
+          10300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          37700,
+          10700
+        ],
+        [
+          37700,
+          11100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          37700,
+          9900
+        ],
+        [
+          37700,
+          10300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          35400,
+          10100
+        ],
+        [
+          35400,
+          10500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          35400,
+          9300
+        ],
+        [
+          35400,
+          9700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          30700,
+          10100
+        ],
+        [
+          30700,
+          10500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          30700,
+          9300
+        ],
+        [
+          30700,
+          9700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          29100,
+          10100
+        ],
+        [
+          29100,
+          10500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          29100,
+          9300
+        ],
+        [
+          29100,
+          9700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          41500,
+          10700
+        ],
+        [
+          41600,
+          10700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          41500,
+          10700
+        ],
+        [
+          41500,
+          11100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          41500,
+          10300
+        ],
+        [
+          41600,
+          10300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          41500,
+          9900
+        ],
+        [
+          41500,
+          10300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26900,
+          10400
+        ],
+        [
+          26900,
+          10800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26900,
+          9600
+        ],
+        [
+          26900,
+          10000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25200,
+          10400
+        ],
+        [
+          25200,
+          10800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25200,
+          9600
+        ],
+        [
+          25200,
+          10000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          18100,
+          13400
+        ],
+        [
+          18100,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          18100,
+          12600
+        ],
+        [
+          18100,
+          13000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          16500,
+          13400
+        ],
+        [
+          16500,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          16500,
+          12600
+        ],
+        [
+          16500,
+          13000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          14200,
+          12800
+        ],
+        [
+          14300,
+          12800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          14200,
+          12800
+        ],
+        [
+          14200,
+          13200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          14200,
+          12400
+        ],
+        [
+          14300,
+          12400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          14200,
+          12000
+        ],
+        [
+          14200,
+          12400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          9600,
+          12800
+        ],
+        [
+          9600,
+          13200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          9600,
+          12000
+        ],
+        [
+          9600,
+          12400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7900,
+          12800
+        ],
+        [
+          8000,
+          12800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7900,
+          12800
+        ],
+        [
+          7900,
+          13200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7900,
+          12400
+        ],
+        [
+          8000,
+          12400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7900,
+          12000
+        ],
+        [
+          7900,
+          12400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          20000,
+          15800
+        ],
+        [
+          20400,
+          15800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          20000,
+          16200
+        ],
+        [
+          20400,
+          16200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          38900,
+          13100
+        ],
+        [
+          39300,
+          13100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          38900,
+          13500
+        ],
+        [
+          39300,
+          13500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          37300,
+          13100
+        ],
+        [
+          37700,
+          13100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          37300,
+          13500
+        ],
+        [
+          37700,
+          13500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          35000,
+          13100
+        ],
+        [
+          35400,
+          13100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          35000,
+          13500
+        ],
+        [
+          35400,
+          13500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          30700,
+          13300
+        ],
+        [
+          31100,
+          13300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          28400,
+          13300
+        ],
+        [
+          28800,
+          13300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          28400,
+          13700
+        ],
+        [
+          28800,
+          13700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26800,
+          13300
+        ],
+        [
+          27200,
+          13300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26800,
+          13700
+        ],
+        [
+          27200,
+          13700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          24500,
+          13300
+        ],
+        [
+          24900,
+          13300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          24500,
+          13700
+        ],
+        [
+          24900,
+          13700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          18100,
+          15000
+        ],
+        [
+          18200,
+          15000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          18100,
+          15800
+        ],
+        [
+          18200,
+          15800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          17800,
+          15800
+        ],
+        [
+          18100,
+          15800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          17800,
+          16200
+        ],
+        [
+          18100,
+          16200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          16100,
+          15800
+        ],
+        [
+          16500,
+          15800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          16100,
+          16200
+        ],
+        [
+          16500,
+          16200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          14200,
+          15000
+        ],
+        [
+          14300,
+          15000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          14200,
+          15800
+        ],
+        [
+          14300,
+          15800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          14200,
+          16200
+        ],
+        [
+          14300,
+          16200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          13900,
+          15800
+        ],
+        [
+          14200,
+          15800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          13900,
+          16200
+        ],
+        [
+          14200,
+          16200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          9500,
+          16000
+        ],
+        [
+          9900,
+          16000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7600,
+          15200
+        ],
+        [
+          7700,
+          15200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7600,
+          16000
+        ],
+        [
+          7700,
+          16000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7600,
+          16400
+        ],
+        [
+          7700,
+          16400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7300,
+          16000
+        ],
+        [
+          7600,
+          16000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7300,
+          16400
+        ],
+        [
+          7600,
+          16400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          5600,
+          16000
+        ],
+        [
+          6000,
+          16000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          5600,
+          16400
+        ],
+        [
+          6000,
+          16400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          3700,
+          15200
+        ],
+        [
+          3800,
+          15200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          3700,
+          16000
+        ],
+        [
+          3800,
+          16000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          3400,
+          16000
+        ],
+        [
+          3700,
+          16000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          3400,
+          16400
+        ],
+        [
+          3700,
+          16400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          41500,
+          12300
+        ],
+        [
+          41600,
+          12300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          41500,
+          13100
+        ],
+        [
+          41600,
+          13100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          41500,
+          13500
+        ],
+        [
+          41600,
+          13500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          41200,
+          13100
+        ],
+        [
+          41500,
+          13100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          41200,
+          13500
+        ],
+        [
+          41500,
+          13500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          23300,
+          23700
+        ],
+        [
+          23700,
+          23700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          22500,
+          23700
+        ],
+        [
+          22900,
+          23700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          29800,
+          23700
+        ],
+        [
+          30200,
+          23700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          29000,
+          23700
+        ],
+        [
+          29400,
+          23700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          20600,
+          23700
+        ],
+        [
+          21000,
+          23700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          31400,
+          23700
+        ],
+        [
+          31800,
+          23700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25900,
+          23300
+        ],
+        [
+          25900,
+          23500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25900,
+          23900
+        ],
+        [
+          25900,
+          24100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25500,
+          23700
+        ],
+        [
+          25700,
+          23700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26300,
+          23900
+        ],
+        [
+          26300,
+          24100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26300,
+          23300
+        ],
+        [
+          26300,
+          23500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26500,
+          23700
+        ],
+        [
+          26700,
+          23700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          11400,
+          17600
+        ],
+        [
+          11600,
+          17600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          12000,
+          17600
+        ],
+        [
+          12200,
+          17600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          11800,
+          17800
+        ],
+        [
+          11800,
+          17900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          32600,
+          14900
+        ],
+        [
+          32800,
+          14900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          33200,
+          14900
+        ],
+        [
+          33300,
+          14900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          32900,
+          15100
+        ],
+        [
+          33000,
+          15100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          32900,
+          15100
+        ],
+        [
+          32900,
+          15200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          31000,
+          23700
+        ],
+        [
+          31400,
+          23700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          30200,
+          23700
+        ],
+        [
+          30600,
+          23700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          13900,
+          17700
+        ],
+        [
+          14200,
+          17700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          13000,
+          17700
+        ],
+        [
+          13500,
+          17700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          23400,
+          20300
+        ],
+        [
+          23800,
+          20300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          23400,
+          20200
+        ],
+        [
+          23400,
+          20300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          24200,
+          20300
+        ],
+        [
+          24600,
+          20300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          24600,
+          20200
+        ],
+        [
+          24600,
+          20300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          35000,
+          15000
+        ],
+        [
+          35400,
+          15000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          34200,
+          15000
+        ],
+        [
+          34600,
+          15000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          20400,
+          12200
+        ],
+        [
+          20400,
+          12600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          20400,
+          11400
+        ],
+        [
+          20400,
+          11800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          41500,
+          9500
+        ],
+        [
+          41500,
+          9900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          41500,
+          8700
+        ],
+        [
+          41500,
+          9100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          20400,
+          14600
+        ],
+        [
+          20400,
+          15000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          20400,
+          13800
+        ],
+        [
+          20400,
+          14200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          19400,
+          16500
+        ],
+        [
+          19800,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          18600,
+          16500
+        ],
+        [
+          19000,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          17500,
+          16500
+        ],
+        [
+          17800,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          16600,
+          16500
+        ],
+        [
+          17100,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          15500,
+          16500
+        ],
+        [
+          15900,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          14700,
+          16500
+        ],
+        [
+          15100,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          11000,
+          17600
+        ],
+        [
+          11400,
+          17600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          10200,
+          17600
+        ],
+        [
+          10600,
+          17600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26200,
+          25000
+        ],
+        [
+          26300,
+          25000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26300,
+          24600
+        ],
+        [
+          26300,
+          25000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25900,
+          25000
+        ],
+        [
+          26000,
+          25000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25900,
+          24600
+        ],
+        [
+          25900,
+          25000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25900,
+          25400
+        ],
+        [
+          26000,
+          25400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25900,
+          25400
+        ],
+        [
+          25900,
+          25800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26200,
+          25400
+        ],
+        [
+          26300,
+          25400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26300,
+          25400
+        ],
+        [
+          26300,
+          25800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          8900,
+          16500
+        ],
+        [
+          9300,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          8100,
+          16500
+        ],
+        [
+          8500,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7000,
+          16500
+        ],
+        [
+          7300,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          6200,
+          16500
+        ],
+        [
+          6600,
+          16500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          4900,
+          16700
+        ],
+        [
+          5200,
+          16700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          4000,
+          16700
+        ],
+        [
+          4500,
+          16700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          18100,
+          12200
+        ],
+        [
+          18100,
+          12600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          18100,
+          11400
+        ],
+        [
+          18100,
+          11800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          18100,
+          14600
+        ],
+        [
+          18100,
+          15000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          18100,
+          13800
+        ],
+        [
+          18100,
+          14200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          16500,
+          12200
+        ],
+        [
+          16500,
+          12600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          16500,
+          11400
+        ],
+        [
+          16500,
+          11800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          16500,
+          14600
+        ],
+        [
+          16500,
+          15000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          16500,
+          13800
+        ],
+        [
+          16500,
+          14200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          14200,
+          11600
+        ],
+        [
+          14200,
+          12000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          14200,
+          10800
+        ],
+        [
+          14200,
+          11200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          14200,
+          14000
+        ],
+        [
+          14300,
+          14000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          14200,
+          14000
+        ],
+        [
+          14200,
+          14400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          14200,
+          13600
+        ],
+        [
+          14300,
+          13600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          14200,
+          13200
+        ],
+        [
+          14200,
+          13600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          9600,
+          11600
+        ],
+        [
+          9600,
+          12000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          9600,
+          10800
+        ],
+        [
+          9600,
+          11200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26200,
+          22500
+        ],
+        [
+          26300,
+          22500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26300,
+          22000
+        ],
+        [
+          26300,
+          22500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25900,
+          22500
+        ],
+        [
+          26000,
+          22500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25900,
+          22000
+        ],
+        [
+          25900,
+          22500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25900,
+          22900
+        ],
+        [
+          26000,
+          22900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25900,
+          22900
+        ],
+        [
+          25900,
+          23300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26200,
+          22900
+        ],
+        [
+          26300,
+          22900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26300,
+          22900
+        ],
+        [
+          26300,
+          23300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          9600,
+          14000
+        ],
+        [
+          9600,
+          14400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          9600,
+          13200
+        ],
+        [
+          9600,
+          13600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7900,
+          11600
+        ],
+        [
+          7900,
+          12000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7900,
+          10800
+        ],
+        [
+          7900,
+          11200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7900,
+          14000
+        ],
+        [
+          8000,
+          14000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7900,
+          14000
+        ],
+        [
+          7900,
+          14400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7900,
+          13600
+        ],
+        [
+          8000,
+          13600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7900,
+          13200
+        ],
+        [
+          7900,
+          13600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          5700,
+          11900
+        ],
+        [
+          5700,
+          12300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          5700,
+          11100
+        ],
+        [
+          5700,
+          11500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          5700,
+          14300
+        ],
+        [
+          5700,
+          14700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          5700,
+          13500
+        ],
+        [
+          5700,
+          13900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          4000,
+          11900
+        ],
+        [
+          4100,
+          11900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          4000,
+          11900
+        ],
+        [
+          4000,
+          12300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          4000,
+          11500
+        ],
+        [
+          4100,
+          11500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          4000,
+          11100
+        ],
+        [
+          4000,
+          11500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          4000,
+          14300
+        ],
+        [
+          4100,
+          14300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          4000,
+          14300
+        ],
+        [
+          4000,
+          14700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          4000,
+          13900
+        ],
+        [
+          4100,
+          13900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          4000,
+          13500
+        ],
+        [
+          4000,
+          13900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          41500,
+          11900
+        ],
+        [
+          41600,
+          11900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          41500,
+          11900
+        ],
+        [
+          41500,
+          12300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          41500,
+          11500
+        ],
+        [
+          41600,
+          11500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          41500,
+          11100
+        ],
+        [
+          41500,
+          11500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          40600,
+          13800
+        ],
+        [
+          41000,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          39800,
+          13800
+        ],
+        [
+          40200,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          38600,
+          13800
+        ],
+        [
+          39000,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          37800,
+          13800
+        ],
+        [
+          38200,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25900,
+          26200
+        ],
+        [
+          26000,
+          26200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25900,
+          25800
+        ],
+        [
+          25900,
+          26200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25900,
+          26600
+        ],
+        [
+          26000,
+          26600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25900,
+          26600
+        ],
+        [
+          25900,
+          27000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          36700,
+          13800
+        ],
+        [
+          37100,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          35900,
+          13800
+        ],
+        [
+          36300,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          32200,
+          14900
+        ],
+        [
+          32600,
+          14900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          31400,
+          14900
+        ],
+        [
+          31800,
+          14900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          30100,
+          13800
+        ],
+        [
+          30500,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          29300,
+          13800
+        ],
+        [
+          29700,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          28100,
+          13800
+        ],
+        [
+          28500,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          27300,
+          13800
+        ],
+        [
+          27700,
+          13800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26000,
+          14000
+        ],
+        [
+          26400,
+          14000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25200,
+          14000
+        ],
+        [
+          25600,
+          14000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          39300,
+          9500
+        ],
+        [
+          39300,
+          9900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          39300,
+          8700
+        ],
+        [
+          39300,
+          9100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          39300,
+          11900
+        ],
+        [
+          39300,
+          12300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          39300,
+          11100
+        ],
+        [
+          39300,
+          11500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          37700,
+          9500
+        ],
+        [
+          37700,
+          9900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          37700,
+          8700
+        ],
+        [
+          37700,
+          9100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          37700,
+          11900
+        ],
+        [
+          37700,
+          12300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          37700,
+          11100
+        ],
+        [
+          37700,
+          11500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          35400,
+          8900
+        ],
+        [
+          35400,
+          9300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          35400,
+          8100
+        ],
+        [
+          35400,
+          8500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26600,
+          25800
+        ],
+        [
+          26600,
+          26200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26600,
+          26600
+        ],
+        [
+          26600,
+          27000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          35400,
+          11300
+        ],
+        [
+          35400,
+          11700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          35400,
+          10500
+        ],
+        [
+          35400,
+          10900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          30700,
+          8900
+        ],
+        [
+          30700,
+          9300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          30700,
+          8100
+        ],
+        [
+          30700,
+          8500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          30700,
+          11300
+        ],
+        [
+          30700,
+          11700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          30700,
+          10500
+        ],
+        [
+          30700,
+          10900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          29100,
+          8900
+        ],
+        [
+          29100,
+          9300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          29100,
+          8100
+        ],
+        [
+          29100,
+          8500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          29100,
+          11300
+        ],
+        [
+          29100,
+          11700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          29100,
+          10500
+        ],
+        [
+          29100,
+          10900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26900,
+          9200
+        ],
+        [
+          26900,
+          9600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26900,
+          8400
+        ],
+        [
+          26900,
+          8800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26900,
+          11600
+        ],
+        [
+          26900,
+          12000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26900,
+          10800
+        ],
+        [
+          26900,
+          11200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25200,
+          9200
+        ],
+        [
+          25200,
+          9600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25200,
+          8400
+        ],
+        [
+          25200,
+          8800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25200,
+          11600
+        ],
+        [
+          25200,
+          12000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25200,
+          10800
+        ],
+        [
+          25200,
+          11200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26300,
+          21700
+        ],
+        [
+          26300,
+          22000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26300,
+          20800
+        ],
+        [
+          26300,
+          21300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25200,
+          21700
+        ],
+        [
+          25200,
+          22000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25200,
+          20800
+        ],
+        [
+          25200,
+          21300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26700,
+          20500
+        ],
+        [
+          27100,
+          20500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          27500,
+          20500
+        ],
+        [
+          27900,
+          20500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          22100,
+          23700
+        ],
+        [
+          22500,
+          23700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          21300,
+          23700
+        ],
+        [
+          21700,
+          23700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25100,
+          23700
+        ],
+        [
+          25500,
+          23700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          24300,
+          23700
+        ],
+        [
+          24700,
+          23700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          28600,
+          23700
+        ],
+        [
+          29000,
+          23700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          27800,
+          23700
+        ],
+        [
+          28200,
+          23700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26900,
+          8200
+        ],
+        [
+          26900,
+          8400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          5700,
+          10900
+        ],
+        [
+          5700,
+          11100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          4000,
+          10900
+        ],
+        [
+          4100,
+          10900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          4000,
+          10900
+        ],
+        [
+          4000,
+          11100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25200,
+          8200
+        ],
+        [
+          25200,
+          8400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          41500,
+          8500
+        ],
+        [
+          41600,
+          8500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          41500,
+          8500
+        ],
+        [
+          41500,
+          8700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          39300,
+          8500
+        ],
+        [
+          39300,
+          8700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          37700,
+          8500
+        ],
+        [
+          37700,
+          8700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          35400,
+          7900
+        ],
+        [
+          35400,
+          8100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          30700,
+          7900
+        ],
+        [
+          30700,
+          8100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          29100,
+          7900
+        ],
+        [
+          29100,
+          8100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25900,
+          27200
+        ],
+        [
+          26000,
+          27200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          25900,
+          27000
+        ],
+        [
+          25900,
+          27200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          26600,
+          27000
+        ],
+        [
+          26600,
+          27200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          20400,
+          11200
+        ],
+        [
+          20400,
+          11400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          18100,
+          11200
+        ],
+        [
+          18100,
+          11400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          16500,
+          11200
+        ],
+        [
+          16500,
+          11400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          14200,
+          10600
+        ],
+        [
+          14200,
+          10800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          9600,
+          10600
+        ],
+        [
+          9600,
+          10800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7900,
+          10600
+        ],
+        [
+          7900,
+          10800
+        ]
+      ]
+    }
+  ],
+  "NetLabels": [],
+  "Analyses": [
+    {
+      "Type": "sp",
+      "Name": "SP1",
+      "Enabled": true,
+      "Sweeps": [
+        {
+          "StartExpr": "0.1",
+          "StopExpr": "1",
+          "StartUnit": "GHz",
+          "StopUnit": "GHz",
+          "Mode": "PointCount",
+          "NumPoints": 401,
+          "Kind": "Linear"
+        }
+      ]
+    },
+    {
+      "Type": "sweep",
+      "Name": "BANKSWEEP",
+      "Enabled": true,
+      "PsaVarName": "tr1",
+      "PsaInnerName": "SP1",
+      "PsaMode": "PointCount",
+      "PsaStart": 4,
+      "PsaStop": 255,
+      "PsaStepOrCount": 8,
+      "PsaKind": "Log"
+    }
+  ]
+}

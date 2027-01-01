@@ -1,0 +1,41 @@
+{
+  "FormatVersion": 1,
+  "Parameters": [
+    {
+      "Name": "Rpin",
+      "DefaultExpression": "0.9",
+      "Unit": "",
+      "Dimension": "None",
+      "ShowOnSchematic": true,
+      "Description": "resistance on or off, ohm"
+    },
+    {
+      "Name": "Rpack",
+      "DefaultExpression": "0.05",
+      "Unit": "",
+      "Dimension": "None",
+      "ShowOnSchematic": false,
+      "Description": "package resistance, ohm"
+    },
+    {
+      "Name": "L",
+      "DefaultExpression": "0.45e-9",
+      "Unit": "",
+      "Dimension": "None",
+      "ShowOnSchematic": false,
+      "Description": "package inductance, H"
+    },
+    {
+      "Name": "C",
+      "DefaultExpression": "0.25e-12",
+      "Unit": "",
+      "Dimension": "None",
+      "ShowOnSchematic": false,
+      "Description": "capacitance across Rpin, F"
+    }
+  ],
+  "PrimarySchematic": "pin_diode.csch",
+  "PrimarySymbol": "pin_diode.csym",
+  "IsTestBench": false,
+  "NumPorts": 2
+}

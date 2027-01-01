@@ -1,0 +1,120 @@
+{
+  "FormatVersion": 2,
+  "CellName": "chip_cap",
+  "GridSize": 100,
+  "GridSnap": true,
+  "AuthorGridDivisor": 20,
+  "Components": [
+    {
+      "InstanceName": "X1",
+      "Symbol": "Srlc",
+      "X": 0,
+      "Y": 0,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "R",
+          "Expression": "R",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "L",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "C",
+          "Expression": "C",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "InstanceName": "Pin1",
+      "Symbol": "Pin",
+      "X": -300,
+      "Y": -400,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Num",
+          "Expression": "1",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "Name",
+          "Expression": "1",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "InstanceName": "Pin2",
+      "Symbol": "Pin",
+      "X": -300,
+      "Y": 400,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Num",
+          "Expression": "2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "Name",
+          "Expression": "2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    }
+  ],
+  "Wires": [
+    {
+      "Points": [
+        [
+          -200,
+          -400
+        ],
+        [
+          0,
+          -400
+        ],
+        [
+          0,
+          -200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          -200,
+          400
+        ],
+        [
+          0,
+          400
+        ],
+        [
+          0,
+          200
+        ]
+      ]
+    }
+  ],
+  "NetLabels": [],
+  "Analyses": []
+}

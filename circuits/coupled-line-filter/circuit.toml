@@ -1,0 +1,5 @@
+title    = "Edge-coupled band-pass filter at 5.8 GHz, RO4350B"
+board    = "coupled_line_filter.kicad_pcb"
+band     = "5:6.6"                 # GHz
+source   = "circuits/make_basic.py"
+licence  = "GPL-3.0"

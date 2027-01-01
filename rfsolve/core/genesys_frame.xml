@@ -1,0 +1,612 @@
+<Item Type="WorkspaceData">
+ <ClientWnd>
+  <T>Array_I64</T>
+  <D>1;4;;;5M;9A</D>
+ </ClientWnd>
+ <IsOpen>
+  <T>Bool</T>
+  <D>1</D>
+ </IsOpen>
+ <Time>2026:362:15:35:07</Time>
+ <ToolbarSize>
+  <T>Int</T>
+  <D>25</D>
+ </ToolbarSize>
+ <Ver>
+  <T>Double</T>
+  <D>2012.01</D>
+ </Ver>
+ <Version>1.30</Version>
+ <Item XName="Designs" UserName="Designs" Type="Folder">
+  <IsOpen>
+   <T>Bool</T>
+   <D>1</D>
+  </IsOpen>
+  <Selected>
+   <T>Bool</T>
+   <D>0</D>
+  </Selected>
+  <Item XName="Page" Type="PageMgr" />
+  <Item XName="rfsolve" UserName="rfsolve" Type="Folder">
+   <IsOpen>
+    <T>Bool</T>
+    <D>1</D>
+   </IsOpen>
+   <Selected>
+    <T>Bool</T>
+    <D>0</D>
+   </Selected>
+   <Item XName="Linear1" UserName="Linear1" Type="Linear Analysis">
+    <AutoRecalc>
+     <T>Bool</T>
+     <D>1</D>
+    </AutoRecalc>
+    <CalcNoise>
+     <T>Int</T>
+     <D>1</D>
+    </CalcNoise>
+    <NeedRun>
+     <T>Bool</T>
+     <D>1</D>
+    </NeedRun>
+    <Selected>
+     <T>Bool</T>
+     <D>0</D>
+    </Selected>
+    <Item XName="ConfigurationName" Type="Param">
+     <Data />
+     <TextParam>
+      <T>Bool</T>
+      <D>1</D>
+     </TextParam>
+    </Item>
+    <Item XName="CustomSinks" Type="SerItem" />
+    <Item XName="DCAnalysis" Type="Param">
+     <DataEntry />
+     <TextParam>
+      <T>Bool</T>
+      <D>1</D>
+     </TextParam>
+    </Item>
+    <Item XName="DataName" Type="Param">
+     <DataEntry>Linear1_Data</DataEntry>
+     <TextParam>
+      <T>Bool</T>
+      <D>1</D>
+     </TextParam>
+    </Item>
+    <Item XName="Delta" Type="Param">
+     <DataEntry>1000000</DataEntry>
+     <Unit>
+      <T>Int</T>
+      <D>1001</D>
+     </Unit>
+    </Item>
+    <Item XName="DesignName" Type="Param">
+     <DataEntry>DESIGN</DataEntry>
+     <TextParam>
+      <T>Bool</T>
+      <D>1</D>
+     </TextParam>
+    </Item>
+    <Item XName="Gmin" Type="Param">
+     <DataEntry>100e-12</DataEntry>
+     <Unit>
+      <T>Int</T>
+      <D>3001</D>
+     </Unit>
+    </Item>
+    <Item XName="HBAnalysis" Type="Param">
+     <Data />
+     <TextParam>
+      <T>Bool</T>
+      <D>1</D>
+     </TextParam>
+    </Item>
+    <Item XName="List" Type="Param">
+     <DataEntry />
+     <Unit>
+      <T>Int</T>
+      <D>1001</D>
+     </Unit>
+    </Item>
+    <Item XName="NumPoints" Type="Param">
+     <DataEntry>npts</DataEntry>
+     <Unit>
+      <T>Int</T>
+      <D>0</D>
+     </Unit>
+    </Item>
+    <Item XName="NumPointsOpt" Type="Param">
+     <Data>
+      <T>Int</T>
+      <D>0</D>
+     </Data>
+    </Item>
+    <Item XName="PrefReductionSize" Type="Param">
+     <DataEntry>18</DataEntry>
+    </Item>
+    <Item XName="Start" Type="Param">
+     <DataEntry>fstart</DataEntry>
+     <Unit>
+      <T>Int</T>
+      <D>1001</D>
+     </Unit>
+    </Item>
+    <Item XName="Stop" Type="Param">
+     <DataEntry>fstop</DataEntry>
+     <Unit>
+      <T>Int</T>
+      <D>1001</D>
+     </Unit>
+    </Item>
+    <Item XName="SweepType" Type="Param">
+     <Data>
+      <T>Int</T>
+      <D>0</D>
+     </Data>
+    </Item>
+    <Item XName="Temperature" UserName="RoomTemp" Help="8228" Type="Param">
+     <DataEntry>27.0</DataEntry>
+     <Unit>
+      <T>Int</T>
+      <D>44769</D>
+     </Unit>
+    </Item>
+   </Item>
+   <Item XName="Page" Type="PageMgr" />
+   <Item XName="DESIGN" UserName="DESIGN" Type="Design">
+    <Intent>
+     <T>Int</T>
+     <D>1</D>
+    </Intent>
+    <Selected>
+     <T>Bool</T>
+     <D>0</D>
+    </Selected>
+    <Item XName="Connectivity" Type="DesignTopology">
+</Item>
+    <Item XName="DesignExtensions" Type="DesignExtensions" />
+    <Item XName="Page" Type="PageMgr">
+     <Item XName="Display0" Type="DesignDisp">
+      <CurTab>Schematic</CurTab>
+      <DVport>
+       <T>Array_Dbl64</T>
+       <D>1;4;;;W524;en14</D>
+      </DVport>
+      <PVPort>
+       <T>Array_Dbl64</T>
+       <D>1;4;;;OsA5{M21y24;OdR9outzc24</D>
+      </PVPort>
+      <Show>
+       <T>Bool</T>
+       <D>1</D>
+      </Show>
+      <ShowCmd>
+       <T>Int</T>
+       <D>1</D>
+      </ShowCmd>
+      <Window>
+       <T>Array_I64</T>
+       <D>1;4;;;4B;55</D>
+      </Window>
+      <ZOrder>
+       <T>Int</T>
+       <D>2</D>
+      </ZOrder>
+      <Item XName="TabInfo" Type="SerItem">
+       <Item XName="PartList" Type="TabInfo">
+        <PageNo>
+         <T>Int</T>
+         <D>0</D>
+        </PageNo>
+       </Item>
+       <Item XName="Schematic" Type="TabInfo">
+        <PageNo>
+         <T>Int</T>
+         <D>0</D>
+        </PageNo>
+       </Item>
+      </Item>
+     </Item>
+    </Item>
+    <Item XName="PartList" Type="PartList">
+     <Selected>
+      <T>Bool</T>
+      <D>0</D>
+     </Selected>
+     <Item XName="Page" Type="PageMgr">
+      <Item XName="Display0" Type="PartListDisp">
+       <DVport>
+        <T>Array_Dbl64</T>
+        <D>1;4;;;G24;G24</D>
+       </DVport>
+       <PVPort>
+        <T>Array_Dbl64</T>
+        <D>1;4;aA2C;CH2C;mG234;100000We734</D>
+       </PVPort>
+      </Item>
+     </Item>
+    </Item>
+    <Item XName="Schematic" Type="CSchematic">
+     <SchVer>
+      <T>Int</T>
+      <D>1</D>
+     </SchVer>
+     <Selected>
+      <T>Bool</T>
+      <D>0</D>
+     </Selected>
+     <ShowPage>
+      <T>Int</T>
+      <D>1</D>
+     </ShowPage>
+     <Shown>
+      <T>Int</T>
+      <D>15354</D>
+     </Shown>
+     <Item XName="Font" Type="Font">
+      <Size>
+       <T>Double</T>
+       <D>62.5</D>
+      </Size>
+     </Item>
+     <Item XName="Height" Type="Param">
+      <Data>
+       <T>Double</T>
+       <D>0.3073908</D>
+      </Data>
+      <Unit>
+       <T>Int</T>
+       <D>6003</D>
+      </Unit>
+     </Item>
+     <Item XName="Page" Type="PageMgr">
+      <Item XName="Display0" Type="SchematicDisp">
+       <DVport>
+        <T>Array_Dbl64</T>
+        <D>1;4;;;k424;mj14</D>
+       </DVport>
+       <PVPort>
+        <T>Array_Dbl64</T>
+        <D>1;4;rLNODorp04;AtX3{Jd6g24;iJf{3TiTj24;gHVLs0}Jo24</D>
+       </PVPort>
+       <Show>
+        <T>Bool</T>
+        <D>0</D>
+       </Show>
+      </Item>
+      <Item XName="Display1" Type="SchematicDisp">
+       <DVport>
+        <T>Array_Dbl64</T>
+        <D>1;4;;;a024;8W14</D>
+       </DVport>
+       <PVPort>
+        <T>Array_Dbl64</T>
+        <D>1;4;2N4uGdlKy24;mzL6XE2VG24;yv0yZoinG34;ubI2Fsm7h24</D>
+       </PVPort>
+      </Item>
+      <Item XName="Font" Type="Font">
+       <Size>
+        <T>Double</T>
+        <D>62.5</D>
+       </Size>
+      </Item>
+      <Item XName="LabelSet" Type="LabelSet">
+       <Item XName="Font" Type="Font">
+        <Color>
+         <T>Int</T>
+         <D>21760</D>
+        </Color>
+        <Name>Arial</Name>
+        <Size>
+         <T>Double</T>
+         <D>41.66666666666667</D>
+        </Size>
+       </Item>
+      </Item>
+      <Item XName="PageBox" Type="PageBox">
+       <Alpha>
+        <T>Int</T>
+        <D>32</D>
+       </Alpha>
+       <Color>
+        <T>Int</T>
+        <D>128</D>
+       </Color>
+       <Height>
+        <T>Double</T>
+        <D>12102</D>
+       </Height>
+       <PosX>
+        <T>Double</T>
+        <D>0</D>
+       </PosX>
+       <PosY>
+        <T>Double</T>
+        <D>0</D>
+       </PosY>
+       <Visible>
+        <T>Bool</T>
+        <D>1</D>
+       </Visible>
+       <Width>
+        <T>Double</T>
+        <D>16641</D>
+       </Width>
+      </Item>
+     </Item>
+     <Item XName="PartLength" Type="Param">
+      <DataEntry>1</DataEntry>
+      <Unit>
+       <T>Int</T>
+       <D>6003</D>
+      </Unit>
+     </Item>
+     <Item XName="SnapGrid" Type="Param">
+      <Data>
+       <T>Double</T>
+       <D>166.666667</D>
+      </Data>
+      <Unit>
+       <T>Int</T>
+       <D>0</D>
+      </Unit>
+     </Item>
+     <Item XName="Width" Type="Param">
+      <Data>
+       <T>Double</T>
+       <D>0.4226814</D>
+      </Data>
+      <Unit>
+       <T>Int</T>
+       <D>6003</D>
+      </Unit>
+     </Item>
+    </Item>
+   </Item>
+  </Item>
+ </Item>
+ <Item XName="Equation" UserName="Equation" Type="Equation">
+  <Selected>
+   <T>Bool</T>
+   <D>0</D>
+  </Selected>
+  <Text />
+  <UnitUse>
+   <T>Int</T>
+   <D>2</D>
+  </UnitUse>
+  <Item XName="BPMgr" Type="BPMgr">
+   <BPLines>
+    <T>Empty</T>
+   </BPLines>
+   <BPStates>
+    <T>Empty</T>
+   </BPStates>
+  </Item>
+  <Item XName="EqnBlock" Type="EqnBlock">
+   <Lang>
+    <T>Int</T>
+    <D>1</D>
+   </Lang>
+  </Item>
+  <Item XName="Font" Type="Font">
+   <Name>Courier New</Name>
+   <Size>
+    <T>Double</T>
+    <D>125</D>
+   </Size>
+  </Item>
+  <Item XName="FunctionBlock" Type="FunctionBlock" />
+  <Item XName="Page" Type="PageMgr">
+   <Item XName="Display0" Type="EquationDisp">
+    <DVport>
+     <T>Array_Dbl64</T>
+     <D>1;4;;;W524;mb14</D>
+    </DVport>
+    <PVPort>
+     <T>Array_Dbl64</T>
+     <D>1;4;;;OsA5{M21y24;Uxm0ajuLR24</D>
+    </PVPort>
+    <Show>
+     <T>Bool</T>
+     <D>1</D>
+    </Show>
+    <ShowCmd>
+     <T>Int</T>
+     <D>1</D>
+    </ShowCmd>
+    <Split>
+     <T>Double</T>
+     <D>0.3</D>
+    </Split>
+    <Split2>
+     <T>Double</T>
+     <D>0.3</D>
+    </Split2>
+    <Window>
+     <T>Array_I64</T>
+     <D>1;4;4B;P3;8M;o6</D>
+    </Window>
+    <ZOrder>
+     <T>Int</T>
+     <D>3</D>
+    </ZOrder>
+   </Item>
+  </Item>
+  <Item XName="VarBlock" Type="VarBlock" />
+ </Item>
+ <Item XName="GlobalEqns" Attrib="14" Type="Equation">
+  <Selected>
+   <T>Bool</T>
+   <D>0</D>
+  </Selected>
+  <Text>FREQ=1e6;
+TIME=0.0;
+TEMPERATURE=16.85;
+</Text>
+  <Item XName="BPMgr" Type="BPMgr">
+   <BPLines>
+    <T>Empty</T>
+   </BPLines>
+   <BPStates>
+    <T>Empty</T>
+   </BPStates>
+  </Item>
+  <Item XName="EqnBlock" Type="EqnBlock">
+   <Lang>
+    <T>Int</T>
+    <D>0</D>
+   </Lang>
+  </Item>
+  <Item XName="Font" Type="Font">
+   <Name>Courier New</Name>
+   <Size>
+    <T>Double</T>
+    <D>125</D>
+   </Size>
+  </Item>
+  <Item XName="FunctionBlock" Type="FunctionBlock" />
+  <Item XName="VarBlock" Type="VarBlock" />
+ </Item>
+ <Item XName="Notes" UserName="Notes" Type="Notes">
+  <Selected>
+   <T>Bool</T>
+   <D>0</D>
+  </Selected>
+  <Text />
+  <Item XName="Page" Type="PageMgr">
+   <Item XName="Display0" Type="NotesDisp">
+    <DVport>
+     <T>Array_Dbl64</T>
+     <D>1;4;;;G24;G24</D>
+    </DVport>
+    <PVPort>
+     <T>Array_Dbl64</T>
+     <D>1;4;P1C;P1C;CH24;CH24</D>
+    </PVPort>
+    <Show>
+     <T>Int</T>
+     <D>0</D>
+    </Show>
+    <ShowCmd>
+     <T>Int</T>
+     <D>1</D>
+    </ShowCmd>
+    <Window>
+     <T>Array_I64</T>
+     <D>1;4;;s;P;e2</D>
+    </Window>
+    <ZOrder>
+     <T>Int</T>
+     <D>0</D>
+    </ZOrder>
+   </Item>
+  </Item>
+ </Item>
+ <Item XName="Page" Type="PageMgr" />
+ <Item XName="TuneList" Type="TuneList" />
+ <Item XName="Variables" Type="SerItem" />
+ <Item XName="WorkspaceVariables" Attrib="14" Type="Equation">
+  <AutoCalc>
+   <T>Bool</T>
+   <D>0</D>
+  </AutoCalc>
+  <Selected>
+   <T>Bool</T>
+   <D>0</D>
+  </Selected>
+  <UnitUse>
+   <T>Int</T>
+   <D>2</D>
+  </UnitUse>
+  <Item XName="BPMgr" Type="BPMgr">
+   <BPLines>
+    <T>Empty</T>
+   </BPLines>
+   <BPStates>
+    <T>Empty</T>
+   </BPStates>
+  </Item>
+  <Item XName="EqnBlock" Type="EqnBlock">
+   <Lang>
+    <T>Int</T>
+    <D>1</D>
+   </Lang>
+  </Item>
+  <Item XName="Font" Type="Font">
+   <Name>Courier New</Name>
+   <Size>
+    <T>Double</T>
+    <D>125</D>
+   </Size>
+  </Item>
+  <Item XName="FunctionBlock" Type="FunctionBlock" />
+  <Item XName="VarBlock" Type="VarBlock">
+</Item>
+ </Item>
+ <Item XName="SUBSTRATE" UserName="SUBSTRATE" Type="Substrate">
+  <Selected>
+   <T>Bool</T>
+   <D>0</D>
+  </Selected>
+  <Text>SUBSTRATE (Substrate)
+</Text>
+  <Item XName="Er" UserName="Er" Help="6354" Type="Param">
+   <DataEntry>9.9</DataEntry>
+   <Type Attrib="14">Substrate</Type>
+   <Unit>
+    <T>Int</T>
+    <D>0</D>
+   </Unit>
+  </Item>
+  <Item XName="Font" Type="Font">
+   <Name>Courier New</Name>
+   <Size>
+    <T>Double</T>
+    <D>125</D>
+   </Size>
+  </Item>
+  <Item XName="Height" UserName="Height" Help="6358" Type="Param">
+   <DataEntry>0.000127</DataEntry>
+   <Type Attrib="14">Substrate</Type>
+   <Unit>
+    <T>Int</T>
+    <D>6004</D>
+   </Unit>
+  </Item>
+  <Item XName="Page" Type="PageMgr" />
+  <Item XName="Rho" UserName="Rho" Help="6355" Type="Param">
+   <DataEntry>1</DataEntry>
+   <Type Attrib="14">Substrate</Type>
+  </Item>
+  <Item XName="Sr" UserName="Sr" Help="6359" Type="Param">
+   <DataEntry>0.0</DataEntry>
+   <Type Attrib="14">Substrate</Type>
+   <Unit>
+    <T>Int</T>
+    <D>6004</D>
+   </Unit>
+  </Item>
+  <Item XName="Tand" UserName="TanD" Help="6356" Type="Param">
+   <DataEntry>0.002</DataEntry>
+   <Type Attrib="14">Substrate</Type>
+   <Unit>
+    <T>Int</T>
+    <D>0</D>
+   </Unit>
+  </Item>
+  <Item XName="Thick" UserName="Thick" Help="6357" Type="Param">
+   <DataEntry>3e-06</DataEntry>
+   <Type Attrib="14">Substrate</Type>
+   <Unit>
+    <T>Int</T>
+    <D>6004</D>
+   </Unit>
+  </Item>
+  <Item XName="Ur" UserName="Substrate relative permeability" Help="2112" Type="Param">
+   <DataEntry>1</DataEntry>
+  </Item>
+ </Item>
+</Item>

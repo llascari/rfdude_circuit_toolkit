@@ -1,0 +1,172 @@
+* Microstrip parts for LTspice, from rfsolve. The sheet states the board, in SI units:
+*   .param board_er= board_h= board_t= board_tand= board_rough= board_f0=
+* A SPICE line has one speed and one loss at all frequencies. Here they are those at board_f0, the middle of the band: change it for another band.
+* No radiation, and no coupling between parts. Lengths in m.
+*
+* Hammerstad, Jensen, "Accurate models for microstrip computer-aided design", MTT-S 1980: impedance, permittivity, thickness, loss
+* Kirschning, Jansen, Electronics Letters 18, 1982, p. 272: dispersion of the permittivity
+* Kirschning, Jansen, Koster, Electronics Letters 17, 1981, p. 123: open end
+* Kirschning, Jansen, IEEE Trans. MTT-32, 1984, p. 83: coupled lines. Getsinger, IEEE Trans. MTT-21, 1973, p. 34: their dispersion
+* Kirschning, Jansen, Koster, MTT-S 1983, p. 495: bends
+* Goldfarb, Pucel, IEEE Microwave and Guided Wave Letters 1, 1991, p. 135: via
+
+.func ms_z1(u) {60*log((6+(2*pi-6)*exp(-((30.666/(u))**0.7528)))/(u)+sqrt(1+4/((u)*(u))))}
+.func ms_a(u) {1+log(((u)**4+((u)/52)**2)/((u)**4+0.432))/49+log(1+((u)/18.1)**3)/18.7}
+.func ms_b(er) {0.564*(((er)-0.9)/((er)+3))**0.053}
+.func ms_e(u,er) {((er)+1)/2+((er)-1)/2*(1+10/(u))**(-ms_a(u)*ms_b(er))}
+* strip of thickness t = T/h: how much wider it is in air, and on the dielectric
+.func ms_du(u,t) {(t)/pi*log(1+4*exp(1)/((t)*(cosh(sqrt(6.517*(u)))/sinh(sqrt(6.517*(u))))**2))}
+.func ms_u1(u,t) {(u)+ms_du(u,t)}
+.func ms_ur(u,t,er) {(u)+ms_du(u,t)*(1+1/cosh(sqrt((er)-1)))/2}
+.func ms_z0(u,t,er) {ms_z1(ms_ur(u,t,er))/sqrt(ms_e(ms_ur(u,t,er),er))}
+.func ms_e0(u,t,er) {ms_e(ms_ur(u,t,er),er)*(ms_z1(ms_u1(u,t))/ms_z1(ms_ur(u,t,er)))**2}
+* dispersion; g: frequency times height in GHz cm
+.func ms_p(u,er,g) {(0.27488+(0.6315+0.525/(1+0.157*(g))**20)*(u)-0.065683*exp(-8.7513*(u)))*0.33622*(1-exp(-0.03442*(er)))*((0.1844+0.0363*exp(-4.6*(u))*(1-exp(-(((g)/3.87)**4.97)))*(1+2.751*(1-exp(-(((er)/15.916)**8)))))*10*(g))**1.5763}
+* loss in Np/m: conductor, dielectric
+.func ms_ac(z,w,f,rough) {sqrt(pi*(f)*4e-7*pi*1.72e-8)/((z)*(w))*exp(-1.2*((z)/376.73)**0.7)*(1+2/pi*atan(1.4*((rough)*sqrt(pi*(f)*4e-7*pi/1.72e-8))**2))}
+.func ms_ad(e,er,f,tand) {pi*(f)/299792458*(er)/sqrt(e)*((e)-1)/((er)-1)*(tand)}
+* length of line that an open end adds, over h
+.func ms_x1(u,e) {0.434907*((e)**0.81+0.26)/((e)**0.81-0.189)*((u)**0.8544+0.236)/((u)**0.8544+0.87)}
+.func ms_x2(u,er) {1+(u)**0.371/(2.358*(er)+1)}
+.func ms_x3(u,er,e) {1+0.5274*atan(0.084*(u)**(1.9413/ms_x2(u,er)))/(e)**0.9236}
+.func ms_x4(u,er) {1+0.0377*atan(0.067*(u)**1.456)*(6-5*exp(0.036*(1-(er))))}
+.func ms_x5(u) {1-0.218*exp(-7.5*(u))}
+.func ms_open(u,er,e) {ms_x1(u,e)*ms_x3(u,er,e)*ms_x5(u)/ms_x4(u,er)}
+
+* a line of impedance Z, effective permittivity E, loss A in Np/m and length L
+.subckt rf_lossy 1 2 Z=50 E=1 A=0 L=1m
+O1 1 0 2 0 line
+.model line LTRA(len={L} R={2*A*Z} L={Z*sqrt(E)/299792458} C={sqrt(E)/299792458/Z})
+.ends
+
+.subckt rf_line 1 2 W=1m L=1m
+.param u={W/board_h} t={board_t/board_h} e0={ms_e0(u,t,board_er)}
+.param e={board_er-(board_er-e0)/(1+ms_p(u,board_er,board_f0*board_h*1e-7))}
+.param z={ms_z0(u,t,board_er)*sqrt(e0/e)*(e-1)/(e0-1)}
+X1 1 2 rf_lossy Z={z} E={e} A={ms_ac(z,W,board_f0,board_rough)+ms_ad(e,board_er,board_f0,board_tand)} L={L}
+.ends
+
+.subckt rf_open 1 W=1m
+X1 1 2 rf_line W={W} L={board_h*ms_open(W/board_h,board_er,ms_e(W/board_h,board_er))}
+.ends
+
+* The three junctions that follow are lumped. Their form is simple, and their constants are fitted by rfsolve to the field solver mom25d, on boards of
+* 0.127 to 1.6 mm: 4 steps (|dS| 0.01 to 0.05 from it), 9 tees (0.03 to 0.05) and 4 crosses (0.03 to 0.06).
+.func ms_delay(u,t,er) {sqrt(ms_e0(u,t,er))/299792458}
+.func ms_z(w) {ms_z0((w)/board_h,board_t/board_h,board_er)}
+.func ms_d(w) {ms_delay((w)/board_h,board_t/board_h,board_er)}
+* step: the wide line has an open end where the narrow one does not cover it, and the current must spread
+.subckt rf_step 1 2 W1=1m W2=1m
+.param a={min(W1,W2)} b={max(W1,W2)}
+.param L={0.485*4e-7*pi*board_h*(1-ms_z(b)*ms_d(b)/(ms_z(a)*ms_d(a)))**2} C={(1-a/b)*board_h*ms_open(b/board_h,board_er,ms_e(b/board_h,board_er))*ms_d(b)/ms_z(b)}
+L1 1 3 {1e-18+L*(W1<=W2)} Rser=0
+C1 3 0 {C}
+L2 3 2 {1e-18+L*(W1>W2)} Rser=0
+.ends
+
+.subckt rf_taper 1 2 W1=1m W2=1m L=1m
+X1 1 3 rf_line W={W1+(W2-W1)*0.0625} L={L/8}
+X2 3 4 rf_line W={W1+(W2-W1)*0.1875} L={L/8}
+X3 4 5 rf_line W={W1+(W2-W1)*0.3125} L={L/8}
+X4 5 6 rf_line W={W1+(W2-W1)*0.4375} L={L/8}
+X5 6 7 rf_line W={W1+(W2-W1)*0.5625} L={L/8}
+X6 7 8 rf_line W={W1+(W2-W1)*0.6875} L={L/8}
+X7 8 9 rf_line W={W1+(W2-W1)*0.8125} L={L/8}
+X8 9 2 rf_line W={W1+(W2-W1)*0.9375} L={L/8}
+.ends
+
+* straight on, the whole junction counts; round the corner only a part of it. So the two halves of the through line are coupled inductors
+.subckt rf_tee 1 2 3 W1=1m W2=1m W3=1m
+L1 1 3 {0.80*W3/2/1.65*ms_z(W1)*ms_d(W1)} Rser=0
+L2 3 2 {0.80*W3/2/1.65*ms_z(W2)*ms_d(W2)} Rser=0
+K1 L1 L2 0.65
+C1 3 0 {0.87/2*(W3/2*(ms_d(W1)/ms_z(W1)+ms_d(W2)/ms_z(W2))+max(W1,W2)*ms_d(W3)/ms_z(W3))}
+.ends
+
+.subckt rf_cross 1 2 3 4 W1=1m W2=1m
+L1 1 5 {0.68*W2/2/1.9*ms_z(W1)*ms_d(W1)} Rser=0
+L2 5 2 {0.68*W2/2/1.9*ms_z(W1)*ms_d(W1)} Rser=0
+K1 L1 L2 0.9
+L3 3 5 {0.68*W1/2/1.9*ms_z(W2)*ms_d(W2)} Rser=0
+L4 5 4 {0.68*W1/2/1.9*ms_z(W2)*ms_d(W2)} Rser=0
+K2 L3 L4 0.9
+C1 5 0 {0.72/2*(W2*ms_d(W1)/ms_z(W1)+W1*ms_d(W2)/ms_z(W2))}
+.ends
+
+.subckt rf_bend 1 2 W=1m
+.param u={W/board_h}
+L1 1 3 {440n*board_h*(1-1.062*exp(-0.177*u**0.947))} Rser=0
+L2 3 2 {440n*board_h*(1-1.062*exp(-0.177*u**0.947))} Rser=0
+C1 3 0 {1p*board_h*((3.93*board_er+0.62)*u*u+(7.6*board_er+3.8)*u)}
+.ends
+
+.subckt rf_corner 1 2 W=1m
+.param u={W/board_h}
+L1 1 3 {220n*board_h*(1-1.35*exp(-0.18*u**1.39))} Rser=0
+L2 3 2 {220n*board_h*(1-1.35*exp(-0.18*u**1.39))} Rser=0
+C1 3 0 {1p*board_h*((10.35*board_er+2.5)*u*u+(2.6*board_er+5.64)*u)}
+.ends
+
+.subckt rf_via 1 D=0.3m
+.param r={D/2} q={sqrt(r*r+board_h*board_h)}
+L1 1 0 {0.2u*(board_h*log((board_h+q)/r)+1.5*(r-q))} Rser={1.72e-8*board_h/(pi*(r*r-max(0,r-board_t)**2))*sqrt(1+board_f0*pi*4e-7*pi*board_t*board_t/1.72e-8)}
+.ends
+
+* two coupled lines as an even and an odd mode. Pins 1 and 4 are one line, 2 and 3 the other
+.subckt rf_modes 1 2 3 4 ZE=50 ZO=50 EE=1 EO=1 AE=0 AO=0 L=1m
+XE e1 e2 rf_lossy Z={ZE/2} E={EE} A={AE} L={L}
+XO o1 o2 rf_lossy Z={2*ZO} E={EO} A={AO} L={L}
+XA 1 2 e1 o1 rf_split
+XB 4 3 e2 o2 rf_split
+.ends
+* even: half the sum of the voltages, the sum of the currents. Odd: the difference of the voltages, half that of the currents
+.subckt rf_split 1 2 e o
+E1 e5 0 1 0 0.5
+E2 e6 e5 2 0 0.5
+VE e6 e 0
+E3 o5 0 1 2 1
+VO o5 o 0
+F1 1 0 VE 0.5
+F2 1 0 VO 1
+F3 2 0 VE 0.5
+F4 0 2 VO 1
+.ends
+
+.subckt rf_ideal 1 2 Z=50 L=1m K=1
+T1 1 0 2 0 Z0={Z} Td={L*sqrt(K)/299792458}
+.ends
+.subckt rf_ideal_coupled 1 2 3 4 ZE=50 ZO=50 L=1m KE=1 KO=1
+X1 1 2 3 4 rf_modes ZE={ZE} ZO={ZO} EE={KE} EO={KO} L={L}
+.ends
+
+.func cp_q3(u,g) {0.1975+(16.6+(8.4/(g))**6)**(-0.387)+log((g)**10/(1+((g)/3.4)**10))/241}
+.func cp_q2(g) {1+0.7519*(g)+0.189*(g)**2.31}
+.func cp_q4(u,g) {2*0.8695*(u)**0.194/cp_q2(g)/(exp(-(g))*(u)**cp_q3(u,g)+(2-exp(-(g)))*(u)**(-cp_q3(u,g)))}
+.func cp_q5(g) {1.794+1.14*log(1+0.638/((g)+0.517*(g)**2.43))}
+.func cp_q6(g) {0.2305+log((g)**10/(1+((g)/5.8)**10))/281.3+log(1+0.598*(g)**1.154)/5.1}
+.func cp_q7(g) {(10+190*(g)**2)/(1+82.3*(g)**3)}
+.func cp_q8(g) {exp(-6.5-0.95*log(g)-((g)/0.15)**5)}
+.func cp_q9(g) {log(cp_q7(g))*(cp_q8(g)+1/16.5)}
+.func cp_q10(u,g) {(cp_q2(g)*cp_q4(u,g)-cp_q5(g)*exp(log(u)*cp_q6(g)*(u)**(-cp_q9(g))))/cp_q2(g)}
+.func cp_v(u,g) {(u)*(20+(g)**2)/(10+(g)**2)+(g)*exp(-(g))}
+.func cp_ao(u,er) {0.7287*(ms_e(u,er)-((er)+1)/2)*(1-exp(-0.179*(u)))}
+.func cp_bo(er) {0.747*(er)/(0.15+(er))}
+.func cp_eo(u,g,er) {(((er)+1)/2+cp_ao(u,er)-ms_e(u,er))*exp(-(cp_bo(er)-(cp_bo(er)-0.207)*exp(-0.414*(u)))*(g)**(0.593+0.694*exp(-0.562*(u))))+ms_e(u,er)}
+.func cp_disp(e,er,z,f,h) {(er)-((er)-(e))/(1+(0.6+0.009*(z))*((f)*8e-7*pi*(h)/(z))**2)}
+
+.subckt rf_coupled 1 2 3 4 W=1m S=1m L=1m
+.param t={board_t/board_h} u={ms_ur(W/board_h,t,board_er)} g={max(1e-3,(S-(u*board_h-W))/board_h)}
+.param e1={ms_e(u,board_er)} z1={ms_z1(u)/sqrt(e1)}
+.param ee0={ms_e(cp_v(u,g),board_er)} eo0={cp_eo(u,g,board_er)}
+.param ze={z1*sqrt(e1/ee0)/(1-z1/376.73*sqrt(e1)*cp_q4(u,g))} zo={z1*sqrt(e1/eo0)/(1-z1/376.73*sqrt(e1)*cp_q10(u,g))}
+.param ee={cp_disp(ee0,board_er,ze/2,board_f0,board_h)} eo={cp_disp(eo0,board_er,2*zo,board_f0,board_h)}
+X1 1 2 3 4 rf_modes ZE={ze} ZO={zo} EE={ee} EO={eo} AE={ms_ac(ze,W,board_f0,board_rough)+ms_ad(ee,board_er,board_f0,board_tand)} AO={ms_ac(zo,W,board_f0,board_rough)+ms_ad(eo,board_er,board_f0,board_tand)} L={L}
+.ends
+
+* N turns at the pins 1 and 3 for each turn at 2 and 4, without any inductance: it passes direct voltage too. The 0.1 milliohm is for two of them side by side,
+* which LTspice refuses as a ring of voltage sources
+.subckt rf_transformer 1 2 3 4 N=1
+E1 1 5 2 4 {N}
+V1 5 3 0 Rser=100u
+F1 4 2 V1 {N}
+.ends

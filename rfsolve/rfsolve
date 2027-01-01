@@ -1,0 +1,6 @@
+#!/bin/bash
+# rfsolve: see README.md. Starts core/main.py in the environment that install.sh made.
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+py="${RFSOLVE_HOME:-$HOME/.local/share/rfsolve}/main/bin/python"
+[ -x "$py" ] || { echo "Not installed yet. Run: $here/install.sh --convert (to translate files), or $here/install.sh (with the solvers)" >&2; exit 1; }
+exec env -u PYTHONPATH OMP_NUM_THREADS="${OMP_NUM_THREADS:-}" "$py" "$here/core/main.py" "$@"

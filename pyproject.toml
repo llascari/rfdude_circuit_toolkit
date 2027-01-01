@@ -1,0 +1,31 @@
+# The small installation: translating between programs, the window, the reports. The solvers and other programs: docs/install.md
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rfsolve"
+description = "Translate RF layouts and schematics between programs, and solve planar circuits with several open-source field solvers"
+readme = "README.md"
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [{ name = "Lance Lascari" }]
+requires-python = ">=3.11"
+dependencies = ["numpy>=2.0,<3", "shapely>=2.0.6,<3", "ezdxf>=1.3,<2", "matplotlib>=3.9,<4", "pillow>=10.4", "scikit-rf>=1.3,<3"]
+dynamic = ["version"]
+
+[project.urls]
+Repository = "https://github.com/llascari/rfdude_circuit_toolkit"
+
+[project.scripts]
+rfsolve = "rfsolve:main"
+
+[tool.setuptools]
+packages = ["rfsolve"]
+include-package-data = false
+
+[tool.setuptools.dynamic]
+version = { file = "rfsolve/core/VERSION" }
+
+[tool.setuptools.package-data]
+rfsolve = ["install.sh", "rfsolve", "core/*.py", "core/VERSION", "core/*.xml", "core/formats/*.py", "kicad/**/*", "ltspice/*", "extra/*.py", "extra/*.sh"]

@@ -1,0 +1,32 @@
+# rfsolve study
+format = "rfsolve study 1"
+made_by = "rfsolve 0.1.0"
+
+[study]
+solver = "mom25d"
+quality = "normal"
+band = "1:6"
+points = 101
+box = false
+corners = true
+mesh_check = true
+levels = [3.0, 20.0]
+paths = ["S21"]
+random = 10
+distribution = "uniform"
+seed = 2
+close_gaps = 0.0
+allow_gaps = false
+
+[tolerance]
+er = 0.05
+
+[tolerance.height]
+plus_minus = "5%"
+on = false
+
+[[limits]]
+path = "S21"
+from = 2.0
+to = 3.0
+above = -1.5

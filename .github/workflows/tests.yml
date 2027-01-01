@@ -1,0 +1,93 @@
+# `package`: the small installation on clean computers with Linux, Windows and macOS: build it, install it, use it, run all tests. No KiCad, Qucs-S, LTspice or solvers
+# there: tests that need one are skipped and say why (rfsolve/tests/needs.py). `everything`: all tests on Linux with KiCad 10, circuitRF, mom25d and Fieldforge.
+# GitHub's own computers cost nothing for a public repository. While this one is private, nothing starts by itself; by hand it can: Actions > tests > Run workflow.
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  package:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.11", "3.14"]
+        packages: [highest]
+        include:
+          - {os: ubuntu-latest, python: "3.11", packages: lowest-direct}      # the oldest ones that pyproject.toml allows
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: git config --global core.autocrlf false                           # the files as they are, also on Windows
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Build and install
+        run: |
+          python -m pip install -q uv
+          uv build -q --wheel
+          uv pip install -q --system --resolution ${{ matrix.packages }} dist/*.whl
+          uv pip list --system
+      - name: Use it as a user does
+        env:
+          RFSOLVE_NO_UPDATE_CHECK: "1"
+        run: |
+          mkdir ../use
+          cp circuits/coupled-line-filter/native/{sonnet.sonx,genesys.wsg} circuits/open-stub/open_stub.sch ../use
+          cd ../use
+          rfsolve --version
+          rfsolve formats
+          rfsolve convert sonnet.sonx --to dxf,sonnet --out layout
+          rfsolve convert genesys.wsg open_stub.sch --to qucs,ltspice,kicad-sch,circuitrf-sch,genesys --out schematic
+      - name: A screen that nobody sees, for the tests of the windows
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb
+      - name: Test it
+        env:
+          PYTHONUTF8: "1"                                                      # the command sets this by itself
+          RFSOLVE_TEST_PATIENCE: "5"
+        working-directory: rfsolve/tests
+        run: python -m unittest discover -v
+  everything:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0                                                       # the board of a commit, in a test
+      - name: KiCad 10 and what the tests look with
+        run: |
+          sudo add-apt-repository -y ppa:kicad/kicad-10.0-releases
+          sudo apt-get install -yq --no-install-recommends kicad xvfb poppler-utils python3-venv python3-tk
+      - name: circuitRF, mom25d and Fieldforge                                 # without Nix, uv and openEMS the installer leaves the rest out, and ends with MISSING
+        run: |
+          rfsolve/install.sh || true
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          ~/.local/share/rfsolve/main/bin/python -c "import mom25d, mom.cli"
+          ~/.local/bin/circuitrf --version
+      - name: Test it, four files at a time
+        env:
+          QT_QPA_PLATFORM: offscreen
+          OMP_NUM_THREADS: "1"
+          RFSOLVE_TEST_PATIENCE: "5"                                           # slower than a computer on a desk
+        working-directory: rfsolve/tests
+        run: |
+          ls test_*.py | xargs -P 4 -I{} sh -c '~/.local/share/rfsolve/main/bin/python -m unittest {} > {}.log 2>&1 || { echo "FAILED {}"; exit 1; }' || bad=1
+          tail -n 3 *.log; grep -hE "^(FAIL|ERROR):" *.log || true
+          [ -z "${bad:-}" ] || { for f in $(grep -lE "^FAILED|Error" *.log); do echo "== $f"; tail -n 200 "$f"; done; exit 1; }

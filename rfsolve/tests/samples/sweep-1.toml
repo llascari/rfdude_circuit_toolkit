@@ -1,0 +1,20 @@
+# rfsolve sweep
+format = "rfsolve sweep 1"
+made_by = "rfsolve 0.1.0"
+
+[study]
+grid = true
+levels = [3]
+
+[sweep]
+Ws = "0.8, 1 mm"
+
+[sweep.Ls]
+values = "8:8.4:0.1 mm"
+on = false
+
+[[limits]]
+path = "S11"
+from = 2
+to = 3
+below = -15

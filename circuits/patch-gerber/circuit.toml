@@ -1,0 +1,31 @@
+title    = "Patch antenna at 2.45 GHz with an inset feed, 1.6 mm FR-4, from a Gerber file"
+board    = "patch_gerber.kicad_pcb"
+band     = "2.2:2.7"               # GHz
+source   = "https://github.com/Muhad33/openems-patch-antenna, commit 7712052"
+licence  = "MIT, Copyright (c) 2026 Muhad: source/LICENSE"
+
+[truth]
+origin   = "source/patch_antenna_2g45.GTL"
+saved_by = "its author"
+left_out = 2                         # the ground pads of the connector: see README
+
+[[truth.point]]
+path = "S11"
+level = "lowest"
+ghz = 2.451
+within = 1                       # percent
+kind = "published"
+
+[[truth.point]]
+path = "S11"
+level = -10
+ghz = 2.417
+within = 1                       # percent
+kind = "published"
+
+[[truth.point]]
+path = "S11"
+level = -10
+ghz = 2.484
+within = 1                       # percent
+kind = "published"

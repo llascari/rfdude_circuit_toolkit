@@ -1,0 +1,2466 @@
+{
+  "FormatVersion": 2,
+  "GridSize": 100,
+  "GridSnap": true,
+  "AuthorGridDivisor": 20,
+  "CellName": "diplexer",
+  "TechRef": "diplexer.ctech",
+  "Components": [
+    {
+      "LabelOffsets": [
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ]
+      ],
+      "InstanceName": "BN1",
+      "Symbol": "MMiter",
+      "X": 8400,
+      "Y": 5600,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w50",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "Angle",
+          "Expression": "90 deg",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "M",
+          "Expression": "0.5",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ]
+      ],
+      "InstanceName": "BN2",
+      "Symbol": "MMiter",
+      "X": 13600,
+      "Y": 5600,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w50",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "Angle",
+          "Expression": "90 deg",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "M",
+          "Expression": "0.5",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "P1",
+      "Symbol": "TermG",
+      "X": 11800,
+      "Y": 3400,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Num",
+          "Expression": "1",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "Z",
+          "Expression": "50",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "P2",
+      "Symbol": "TermG",
+      "X": 19800,
+      "Y": 12800,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Num",
+          "Expression": "2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "Z",
+          "Expression": "50",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "P3",
+      "Symbol": "TermG",
+      "X": 4200,
+      "Y": 13400,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "Num",
+          "Expression": "3",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "Z",
+          "Expression": "50",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ]
+      ],
+      "InstanceName": "TE1",
+      "Symbol": "MTee",
+      "X": 19200,
+      "Y": 9600,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W1",
+          "Expression": "wres2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "W2",
+          "Expression": "wres2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "W3",
+          "Expression": "wres2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L1",
+          "Expression": "wres2/2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L2",
+          "Expression": "wres2/2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L3",
+          "Expression": "wres2/2+1e-07",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TE2",
+      "Symbol": "MTee",
+      "X": 13600,
+      "Y": 8800,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W1",
+          "Expression": "wres2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "W2",
+          "Expression": "wres2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "W3",
+          "Expression": "wres2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L1",
+          "Expression": "wres2/2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L2",
+          "Expression": "wres2/2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L3",
+          "Expression": "wres2/2+1e-07",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ],
+        [
+          260,
+          0
+        ]
+      ],
+      "InstanceName": "TE3",
+      "Symbol": "MTee",
+      "X": 3000,
+      "Y": 10000,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W1",
+          "Expression": "wres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "W2",
+          "Expression": "wres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "W3",
+          "Expression": "wres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L1",
+          "Expression": "wres/2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L2",
+          "Expression": "wres/2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L3",
+          "Expression": "wres/2+1e-07",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TE4",
+      "Symbol": "MTee",
+      "X": 8400,
+      "Y": 9200,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W1",
+          "Expression": "wres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "W2",
+          "Expression": "wres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "W3",
+          "Expression": "wres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L1",
+          "Expression": "wres/2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L2",
+          "Expression": "wres/2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L3",
+          "Expression": "wres/2+1e-07",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TE5",
+      "Symbol": "MTee",
+      "X": 11400,
+      "Y": 5600,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W1",
+          "Expression": "w50",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "W2",
+          "Expression": "w50",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "W3",
+          "Expression": "w50",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L1",
+          "Expression": "w50/2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L2",
+          "Expression": "w50/2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L3",
+          "Expression": "w50/2+1e-07",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL1",
+      "Symbol": "Mlin",
+      "X": 13600,
+      "Y": 6600,
+      "Rotation": "R90",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w50",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "lio3",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL10",
+      "Symbol": "Mlin",
+      "X": 9400,
+      "Y": 9200,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_end_top",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL11",
+      "Symbol": "MCLine",
+      "X": 6400,
+      "Y": 9400,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "S",
+          "Expression": "s_mid",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "lres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL12",
+      "Symbol": "MCLine",
+      "X": 5200,
+      "Y": 9800,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "S",
+          "Expression": "s_mid",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "lres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL13",
+      "Symbol": "Mlin",
+      "X": 7400,
+      "Y": 9200,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_end_bot",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL14",
+      "Symbol": "Mlin",
+      "X": 3800,
+      "Y": 12600,
+      "Rotation": "R90",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w50",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "lio",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL15",
+      "Symbol": "Mlin",
+      "X": 4000,
+      "Y": 10000,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_end_bot",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL16",
+      "Symbol": "Mlin",
+      "X": 2000,
+      "Y": 10000,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_end_top",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL17",
+      "Symbol": "Mlin",
+      "X": 11400,
+      "Y": 4200,
+      "Rotation": "R90",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w50",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "lio",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL18",
+      "Symbol": "Mlin",
+      "X": 12600,
+      "Y": 5600,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w50",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_straight_highband",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL19",
+      "Symbol": "Mlin",
+      "X": 9400,
+      "Y": 5600,
+      "Rotation": "R180",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w50",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_straight_lowband",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL2",
+      "Symbol": "Mlin",
+      "X": 12600,
+      "Y": 8800,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wres2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_end_top2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL3",
+      "Symbol": "MCLine",
+      "X": 15800,
+      "Y": 9000,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wres2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "S",
+          "Expression": "s_mid2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "lres2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL4",
+      "Symbol": "MCLine",
+      "X": 17000,
+      "Y": 9400,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wres2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "S",
+          "Expression": "s_mid2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "lres2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL5",
+      "Symbol": "Mlin",
+      "X": 14600,
+      "Y": 8800,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wres2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_end_bot2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL6",
+      "Symbol": "Mlin",
+      "X": 19400,
+      "Y": 12000,
+      "Rotation": "R90",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w50",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "lio",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL7",
+      "Symbol": "Mlin",
+      "X": 18200,
+      "Y": 9600,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wres2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_end_bot2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": null,
+      "InstanceName": "TL8",
+      "Symbol": "Mlin",
+      "X": 20200,
+      "Y": 9600,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "wres2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "l_end_top2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TL9",
+      "Symbol": "Mlin",
+      "X": 8400,
+      "Y": 7000,
+      "Rotation": "R90",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W",
+          "Expression": "w50",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "lio3",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TP1",
+      "Symbol": "Mtaper",
+      "X": 19200,
+      "Y": 10800,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W1",
+          "Expression": "w50",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "W2",
+          "Expression": "wres2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "ltaper",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TP2",
+      "Symbol": "Mtaper",
+      "X": 13600,
+      "Y": 7800,
+      "Rotation": "R90",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W1",
+          "Expression": "w50",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "W2",
+          "Expression": "wres2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "ltaper",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TP3",
+      "Symbol": "Mtaper",
+      "X": 3600,
+      "Y": 11400,
+      "Rotation": "R270",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W1",
+          "Expression": "w50",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "W2",
+          "Expression": "wres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "ltaper",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "LabelOffsets": [
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ],
+        [
+          260,
+          -260
+        ]
+      ],
+      "InstanceName": "TP4",
+      "Symbol": "Mtaper",
+      "X": 8400,
+      "Y": 8200,
+      "Rotation": "R90",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "W1",
+          "Expression": "w50",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "W2",
+          "Expression": "wres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "L",
+          "Expression": "ltaper",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "InstanceName": "VAR1",
+      "Symbol": "Var",
+      "X": 0,
+      "Y": 3200,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "w50",
+          "Expression": "w50_base-(cu_etch_fact*cu_etch)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "w50_base",
+          "Expression": "0.55e-3",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "cu_etch_fact",
+          "Expression": "0",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "cu_etch",
+          "Expression": "0.025e-3",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "wres2",
+          "Expression": "wres_base2-(cu_etch_fact*cu_etch)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "wres_base2",
+          "Expression": "0.00025",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "wres",
+          "Expression": "wres_base-(cu_etch_fact*cu_etch)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "wres_base",
+          "Expression": "0.00025",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "lio3",
+          "Expression": "0.0002",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "l_end_top",
+          "Expression": "lres-(wtap+l_end_bot)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "lres",
+          "Expression": "lres_base-(cu_etch_fact*cu_etch)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "lres_base",
+          "Expression": "0.0019",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "wtap",
+          "Expression": "wres",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "l_end_bot",
+          "Expression": "0.0003",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "s_mid",
+          "Expression": "s_mid_base+(cu_etch_fact*cu_etch)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "s_mid_base",
+          "Expression": "0.00025",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "lio",
+          "Expression": "0.0005",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "l_straight_highband",
+          "Expression": "0.001",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "l_straight_lowband",
+          "Expression": "0.00075",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "l_end_top2",
+          "Expression": "lres2-(wtap2+l_end_bot2)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "lres2",
+          "Expression": "lres_base2-(cu_etch_fact*cu_etch)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "lres_base2",
+          "Expression": "0.0015",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "wtap2",
+          "Expression": "wres2",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "l_end_bot2",
+          "Expression": "0.0002",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "s_mid2",
+          "Expression": "s_mid_base2+(cu_etch_fact*cu_etch)",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "s_mid_base2",
+          "Expression": "0.00025",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "ltaper",
+          "Expression": "0.00025",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    },
+    {
+      "InstanceName": "MEAS1",
+      "Symbol": "Meas",
+      "X": 2200,
+      "Y": 14200,
+      "Rotation": "R0",
+      "MirrorX": false,
+      "Disable": "None",
+      "Parameters": [
+        {
+          "Name": "S11_dB",
+          "Expression": "dB(SP1.S(1,1))",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "S21_dB",
+          "Expression": "dB(SP1.S(2,1))",
+          "Unit": "",
+          "ShowOnSchematic": true
+        },
+        {
+          "Name": "S31_dB",
+          "Expression": "dB(SP1.S(3,1))",
+          "Unit": "",
+          "ShowOnSchematic": true
+        }
+      ]
+    }
+  ],
+  "Wires": [
+    {
+      "Points": [
+        [
+          3600,
+          12000
+        ],
+        [
+          3800,
+          12000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          3000,
+          10400
+        ],
+        [
+          3600,
+          10400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          3600,
+          10400
+        ],
+        [
+          3600,
+          10800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          19200,
+          11400
+        ],
+        [
+          19400,
+          11400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          19200,
+          10000
+        ],
+        [
+          19200,
+          10200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          10000,
+          5600
+        ],
+        [
+          11000,
+          5600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          8400,
+          6000
+        ],
+        [
+          8400,
+          6400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          11400,
+          4800
+        ],
+        [
+          11400,
+          5200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          11800,
+          5600
+        ],
+        [
+          12000,
+          5600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          8400,
+          5800
+        ],
+        [
+          8400,
+          6000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          8600,
+          5600
+        ],
+        [
+          8800,
+          5600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          13200,
+          5600
+        ],
+        [
+          13400,
+          5600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          13600,
+          5800
+        ],
+        [
+          13600,
+          6000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          11400,
+          3200
+        ],
+        [
+          11400,
+          3600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          11400,
+          3200
+        ],
+        [
+          11800,
+          3200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          19400,
+          12600
+        ],
+        [
+          19800,
+          12600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          3800,
+          13200
+        ],
+        [
+          4200,
+          13200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          18800,
+          9600
+        ],
+        [
+          19000,
+          9600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          19400,
+          9600
+        ],
+        [
+          19600,
+          9600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          19200,
+          9800
+        ],
+        [
+          19200,
+          10000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          13800,
+          8800
+        ],
+        [
+          14000,
+          8800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          13200,
+          8800
+        ],
+        [
+          13400,
+          8800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          13600,
+          8400
+        ],
+        [
+          13600,
+          8600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          2600,
+          10000
+        ],
+        [
+          2800,
+          10000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          3200,
+          10000
+        ],
+        [
+          3400,
+          10000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          3000,
+          10200
+        ],
+        [
+          3000,
+          10400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          8600,
+          9200
+        ],
+        [
+          8800,
+          9200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          8000,
+          9200
+        ],
+        [
+          8200,
+          9200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          8400,
+          8800
+        ],
+        [
+          8400,
+          9000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          11600,
+          5600
+        ],
+        [
+          11800,
+          5600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          11000,
+          5600
+        ],
+        [
+          11200,
+          5600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          11400,
+          5200
+        ],
+        [
+          11400,
+          5400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          13600,
+          6000
+        ],
+        [
+          13600,
+          6400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          13600,
+          6800
+        ],
+        [
+          13600,
+          7200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          8800,
+          9200
+        ],
+        [
+          9200,
+          9200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          5800,
+          9500
+        ],
+        [
+          6200,
+          9500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          5800,
+          9500
+        ],
+        [
+          5800,
+          9600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          6600,
+          9300
+        ],
+        [
+          7000,
+          9300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7000,
+          9200
+        ],
+        [
+          7000,
+          9300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          4600,
+          9900
+        ],
+        [
+          5000,
+          9900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          4600,
+          9900
+        ],
+        [
+          4600,
+          10000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          5400,
+          9700
+        ],
+        [
+          5800,
+          9700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          5800,
+          9600
+        ],
+        [
+          5800,
+          9700
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7000,
+          9200
+        ],
+        [
+          7200,
+          9200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          7600,
+          9200
+        ],
+        [
+          8000,
+          9200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          3800,
+          12000
+        ],
+        [
+          3800,
+          12400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          3800,
+          12800
+        ],
+        [
+          3800,
+          13200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          3400,
+          10000
+        ],
+        [
+          3800,
+          10000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          4200,
+          10000
+        ],
+        [
+          4600,
+          10000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          2200,
+          10000
+        ],
+        [
+          2600,
+          10000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          11400,
+          3600
+        ],
+        [
+          11400,
+          4000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          11400,
+          4400
+        ],
+        [
+          11400,
+          4800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          12800,
+          5600
+        ],
+        [
+          13200,
+          5600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          12000,
+          5600
+        ],
+        [
+          12400,
+          5600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          9600,
+          5600
+        ],
+        [
+          10000,
+          5600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          8800,
+          5600
+        ],
+        [
+          9200,
+          5600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          12800,
+          8800
+        ],
+        [
+          13200,
+          8800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          15200,
+          8900
+        ],
+        [
+          15600,
+          8900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          15200,
+          8800
+        ],
+        [
+          15200,
+          8900
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          16000,
+          9100
+        ],
+        [
+          16400,
+          9100
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          16400,
+          9100
+        ],
+        [
+          16400,
+          9200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          16400,
+          9300
+        ],
+        [
+          16800,
+          9300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          16400,
+          9200
+        ],
+        [
+          16400,
+          9300
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          17200,
+          9500
+        ],
+        [
+          17600,
+          9500
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          17600,
+          9500
+        ],
+        [
+          17600,
+          9600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          14000,
+          8800
+        ],
+        [
+          14400,
+          8800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          14800,
+          8800
+        ],
+        [
+          15200,
+          8800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          19400,
+          11400
+        ],
+        [
+          19400,
+          11800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          19400,
+          12200
+        ],
+        [
+          19400,
+          12600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          17600,
+          9600
+        ],
+        [
+          18000,
+          9600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          18400,
+          9600
+        ],
+        [
+          18800,
+          9600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          19600,
+          9600
+        ],
+        [
+          20000,
+          9600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          8400,
+          6400
+        ],
+        [
+          8400,
+          6800
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          8400,
+          7200
+        ],
+        [
+          8400,
+          7600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          19200,
+          11000
+        ],
+        [
+          19200,
+          11400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          19200,
+          10200
+        ],
+        [
+          19200,
+          10600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          13600,
+          7200
+        ],
+        [
+          13600,
+          7600
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          13600,
+          8000
+        ],
+        [
+          13600,
+          8400
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          3600,
+          11600
+        ],
+        [
+          3600,
+          12000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          3600,
+          10800
+        ],
+        [
+          3600,
+          11200
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          8400,
+          7600
+        ],
+        [
+          8400,
+          8000
+        ]
+      ]
+    },
+    {
+      "Points": [
+        [
+          8400,
+          8400
+        ],
+        [
+          8400,
+          8800
+        ]
+      ]
+    }
+  ],
+  "NetLabels": [],
+  "Analyses": [
+    {
+      "Type": "sp",
+      "Name": "SP1",
+      "Enabled": true,
+      "Sweeps": [
+        {
+          "StartExpr": "18",
+          "StopExpr": "33",
+          "StartUnit": "GHz",
+          "StopUnit": "GHz",
+          "Mode": "PointCount",
+          "NumPoints": 401,
+          "Kind": "Linear"
+        }
+      ]
+    }
+  ]
+}

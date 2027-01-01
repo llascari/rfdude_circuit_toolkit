@@ -1,0 +1,6 @@
+title    = "Format test: a layout that shows mistakes of a translation, RO4350B"
+board    = "format_test.kicad_pcb"
+schematic = "format_test.sch"
+band     = "0.5:12"                 # GHz
+source   = "circuits/make_basic.py"
+licence  = "GPL-3.0"

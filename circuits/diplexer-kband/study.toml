@@ -1,0 +1,13 @@
+# rfsolve study circuits/diplexer-kband : what the tolerances of the board maker do. The limits of the 2024 talk.
+[study]
+box    = true                        # in the metal box of circuit.toml
+levels = [3, 20]                     # follow the edges this many dB below the best nominal value
+
+[tolerance.height]
+plus_minus = "0.0127 mm"
+
+[tolerance.er]
+plus_minus = 0.05
+
+[tolerance.etch]                     # width of the lines: each edge moves half of it
+plus_minus = "0.025 mm"

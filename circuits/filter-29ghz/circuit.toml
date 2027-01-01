@@ -1,0 +1,5 @@
+title    = "29 GHz edge-coupled band-pass filter, RT/duroid 5880"
+board    = "filter_29ghz.kicad_pcb"
+band     = "22:36"                  # GHz
+source   = "https://www.rfdude.com/pubs: Tolerance Analysis for Planar Microwave Circuits (2013), slides 11 and 29"
+licence  = "GPL-3.0"
