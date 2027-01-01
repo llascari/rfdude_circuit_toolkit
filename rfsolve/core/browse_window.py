@@ -4,9 +4,11 @@ import threading
 from pathlib import Path
 
 import browse
+import command_line
 import guard
 import live
 import sonnet_run
+import study
 import system
 
 RED, GREY, INK, PAPER, GRID = "#b3261e", "#5f5e5a", "#0b0b0b", "#fcfcfb", "#e1e0d9"
@@ -105,6 +107,8 @@ class Window:
         ttk.Checkbutton(c, text="Nominal too", variable=self.nominal_too, command=self.draw).pack(side="left", padx=(16, 0))
         self.status = ttk.Label(root, foreground=GREY)
         self.status.grid(row=6, column=0, **pad)
+        self.command = command_line.Line(root, "The command of this run")
+        self.command.frame.grid(row=8, column=0, pady=(0, 8), **pad)
 
         self.book = ttk.Notebook(root)
         self.book.grid(row=7, column=0, padx=8, pady=(4, 8), sticky="nsew")
@@ -196,6 +200,8 @@ class Window:
 
     def choices(self):
         r, column = self.results, self.column.get()
+        run = live.read(r.out) if r and (isinstance(r, browse.Live) or study.reports(r.out)[-1:] == [r.report]) else None      # of an older report it is not known
+        self.command.show(run["argv"] if run else [])
         self.columns.configure(values=[browse.title(c) for c in r.columns] if r else [])
         names = [browse.title(c) for c in r.columns] if r else []
         self.column.set(column if column in names else names[0] if names else "")

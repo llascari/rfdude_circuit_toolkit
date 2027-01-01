@@ -1,6 +1,6 @@
 """Make the pictures of the windows for docs/guide.md and docs/howto.md again, after a change of a window.
 
-    ~/.local/share/rfsolve/main/bin/python docs/images/make_window_pictures.py [translate] [study] [sweep] [freecad] [browse]
+    ~/.local/share/rfsolve/main/bin/python docs/images/make_window_pictures.py [translate] [study] [sweep] [freecad] [browse] [start] [form]
 
 The windows open only on a screen that nobody sees (Xvfb), are used through their buttons, and solve small circuits with mom25d. About three minutes for each kind.
 """
@@ -51,6 +51,8 @@ def picture(root, name):
         time.sleep(0.05)
     x, y, w, h = root.winfo_rootx(), root.winfo_rooty(), root.winfo_width(), root.winfo_height()
     ImageGrab.grab(bbox=(x, y, x + w, y + h), xdisplay=os.environ["DISPLAY"]).convert("P", palette=1, colors=256).save(HERE / ("window-%s.png" % name), optimize=True)
+    if (HERE / ("window-%s.png" % name)).stat().st_size < 5000:
+        raise SystemExit("window-%s.png is empty." % name)
     print("window-%s.png" % name, flush=True)
 
 
@@ -68,6 +70,10 @@ def short(w):
 
 def translate(root):
     import window
+    for e in window.EXAMPLES:                                               # copies: the command in the picture names their folder
+        if e.is_dir():
+            shutil.copytree(e, Path("circuits") / e.name, ignore=shutil.ignore_patterns("*_results", "*_study", "*_sweep"))
+    window.EXAMPLES = [Path("circuits").resolve() / e.relative_to(CIRCUITS) for e in window.EXAMPLES]
     w = window.Window(root)
     w.own_out = True
     w.out.set(str(Path("converted").resolve()))
@@ -188,9 +194,48 @@ def browse(root):
         p.wait()
 
 
+def drawn(root, w, limit=120):
+    """Until the picture of the design is there, and nothing works."""
+    end = time.time() + limit
+    while w.later or w.drawer or getattr(w, "process", None):
+        if time.time() > end:
+            raise SystemExit("The window did not finish.")
+        root.update()
+        time.sleep(0.02)
+
+
+def start(root):
+    import start_window
+    circuit("shorted-stubs")
+    root.geometry("1240x700+0+0")
+    w = start_window.Window(root, "shorted-stubs")
+    root.update()
+    drawn(root, w)
+    picture(root, "start")
+
+
+def form(root):
+    """Translating, with a box for each format, and a board that is solved."""
+    import form_window
+    shutil.copy(CIRCUITS / "coupled-line-filter/native/sonnet.sonx", "filter.sonx")
+    circuit("shorted-stubs")
+    root.geometry("1240x700+0+0")
+    for name, given in (("translate", dict(file="filter.sonx", to="kicad,dxf,qucs")), ("solve", dict(file="shorted-stubs"))):
+        w = form_window.Window(root, name, given)
+        root.update()
+        drawn(root, w)
+        if name == "solve":
+            w.run()
+            drawn(root, w, 600)
+        picture(root, "form-" + name)
+        w.close_preview()
+        for x in root.winfo_children():
+            x.destroy()
+
+
 def main(names):
     import tkinter as tk
-    known = dict(translate=translate, study=study, sweep=sweep, freecad=freecad, browse=browse)
+    known = dict(translate=translate, study=study, sweep=sweep, freecad=freecad, browse=browse, start=start, form=form)
     if set(names) - set(known):
         raise SystemExit("Known: %s" % ", ".join(known))
     p = screen()
@@ -201,7 +246,7 @@ def main(names):
             try:
                 os.chdir(t)
                 root = tk.Tk()
-                root.geometry("1320x840+0+0")
+                root.geometry("1320x900+0+0")
                 known[n](root)
                 root.destroy()
             finally:

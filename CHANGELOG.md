@@ -9,7 +9,8 @@ The first release. Nothing has to be solved or converted again: there was no rel
 **What it does**
 
 - **The usual jobs by name:** `rf-solve`, `rf-compare`, `rf-translate`, `rf-tolerances` and more ask for what is missing, show the full command and start it, at the command line or with `--window`. [The list](docs/howto.md#the-usual-jobs-by-name).
-- **One window for everything:** `rf-start`, also in the menu of the desktop. Choose a design, see it, click the job. A field for every option is under "More options".
+- **One window for everything:** `rf-start`, also in the menu of the desktop. Choose a design, see it, click the job. A field for every option is under "More options". [With pictures](docs/guide.md#start-here-one-window-for-everything).
+- **Every window shows its command,** to copy and to learn from: the ticks and numbers as the options of `rfsolve`.
 - **Follow a run and look through its cases:** `rf-browse` shows a tolerance run or sweep while it works: state, progress, the log of the solver, the copper of a case, and any S-parameters of any cases in one plot. It can report on the cases solved so far, stop the run after a question, and save a variant as a new design. [How](docs/howto.md#follow-a-run-and-look-through-its-cases).
 - **No run ends by accident:** every window asks before it stops a run, and the safe answer is the one that Enter gives.
 - **Any design can be solved directly:** `rf-solve my_filter.sonx`, also DXF, Genesys and schematics. It is converted only if the solver needs a board, compared with the original, and never changed itself. [What happens to it](docs/howto.md#solve-a-design-of-another-program-directly).

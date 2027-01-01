@@ -2,20 +2,69 @@
 
 What to start for which job, with pictures. A short answer to one question: [How do I …?](howto.md) Every window only runs a command of `rfsolve`, so both give the same files. Details of each command: [`rfsolve/README.md`](../rfsolve/README.md). Words: [`GLOSSARY.md`](../GLOSSARY.md).
 
-## Which one do I need?
+## Start here: one window for everything
+
+```bash
+rf-start                       # also in the menu of the desktop: "rfsolve: start"
+```
+
+![The start window with a design, its copper and the jobs](images/window-start.png)
+
+1. **Choose a design:** a file of KiCad, Sonnet, Genesys, Qucs-S, circuitRF or LTspice, a DXF, or a [circuit folder](../circuits/README.md). To practise, take `circuits/shorted-stubs`. The pictures on this page are made with it and with the examples.
+2. **Look at it.** The copper appears on the right, with the stackup and the impedance at each port below it: exactly what the solvers will get. Nothing is solved yet.
+3. **Click a job.** It opens in a window of its own, with the design filled in. A grey job cannot take this kind of file.
+
+| Job | What you get | More |
+| --- | --- | --- |
+| Look | ports, stackup, and which copper is a [standard element](../GLOSSARY.md#board-and-materials) | |
+| Solve, Compare | S-parameters from one solver, or from several in one plot | [Solve a design](#solve-a-design) |
+| Translate, Schematic | files for other programs | [Translate designs](#translate-designs) |
+| Tolerances | what the limits of the board maker do, and the yield | [Tolerances and yield](#tolerances-and-yield) |
+| Sizes | other sizes of a schematic, a FreeCAD model or a Sonnet project | [of a schematic](#other-sizes-of-a-schematic), [of a FreeCAD model](#other-sizes-of-a-freecad-model) |
+| Browse | the cases of a run, while it works and afterwards | [Look through the cases](#look-through-the-cases-of-a-run) |
+| New | a starter board for KiCad | [Solve a board](#solve-a-board) |
+
+**All options …** opens a form with a field for every option, where the usual window leaves some out.
+
+### Every window shows its command
+
+Below its fields each window shows **the command** that it runs, and it changes with every tick and number. Press **Copy**, and paste it into a terminal: it does the same. That is the easy way to learn the command line, to repeat a job later, or to put it into a script. Settings that no option can say are in a file, and then the command names that file, which Start writes.
+
+## Solve a design
+
+![The form for solving, after a run: the command, what it said, and the curves](images/window-form-solve.png)
+
+1. **Solve** uses the quick solver mom25d, **Compare** several solvers. The band is asked for only if the design has none.
+2. Press **Start**. **What it says** shows the messages, **Solver log** what the solver itself writes while it works.
+3. **The result** shows the curves when it is done. **Open the result** opens the report, **Open its folder** all files. **More options** holds every option of the command.
+
+[Which solver](howto.md#choose-a-solver), and [is the result right?](howto.md#know-whether-a-result-is-right) What becomes of a [design of another program](howto.md#solve-a-design-of-another-program-directly).
+
+## Look through the cases of a run
+
+![A sweep that is running: two cases with S11 and S21, beside the nominal one](images/window-browse.png)
+
+The browser opens with **Browse** in the start window, with **Browse the cases** in the window for tolerances and sizes, or as `rf-browse`. It shows a run while it works: its state, the time left, the log of the solver.
+
+- **Choose cases** in the table: one, several with Ctrl, or **Choose all**.
+- **Tick the curves:** S11, S21 and so on, in any combination. The colour says which case, the kind of line which S-parameter. The curve under the mouse is named.
+- **Report now** reports on what is solved so far. **Stop the run …** asks first.
+
+[All that it can do](howto.md#follow-a-run-and-look-through-its-cases).
+
+## Which window or command?
 
 | I want to … | Window | Command |
 | --- | --- | --- |
-| take designs from one program to another | `rfsolve window` | [`rfsolve convert`](#translate-designs) |
-| know what the tolerances of the board maker do, and the yield | `rfsolve study --window` | [`rfsolve study`](#tolerances-and-yield) |
-| try other sizes of a Qucs-S schematic | `rfsolve sweep --window` | [`rfsolve sweep`](#other-sizes-of-a-schematic) |
-| solve a board with several solvers and compare them | none | [`rfsolve run`](#solve-a-board) |
-| try other sizes of a FreeCAD model | `rfsolve sweep stub.FCStd --window` | [`rfsolve sweep`](#other-sizes-of-a-freecad-model) |
+| do any of these with the mouse | `rf-start` | |
+| solve a board, or compare solvers | `rf-solve --window`, `rf-compare --window` | [`rfsolve run`](#solve-a-board) |
+| take designs from one program to another | `rf-window` | [`rfsolve convert`](#translate-designs) |
+| know what the tolerances of the board maker do, and the yield | `rf-tolerances --window` | [`rfsolve study`](#tolerances-and-yield) |
+| try other sizes of a Qucs-S schematic or a FreeCAD model | `rf-sizes --window` | [`rfsolve sweep`](#other-sizes-of-a-schematic) |
+| look through the cases of a run | `rf-browse` | [`rfsolve browse`](howto.md#follow-a-run-and-look-through-its-cases) |
 | draw a new board | KiCad | [`rfsolve new`](#solve-a-board) |
 
-Tolerances and sizes are two modes of one window; two buttons at the top left change between them. The window for translating is also in the menu of the desktop: "rfsolve: translate layouts".
-
-**To practise without files of your own:** run the [demos](../demos/README.md), which show each command before they run it. Or press **Try the examples** in the first window, and open `circuits/shorted-stubs` in the second one. The pictures on this page are made with them.
+Tolerances and sizes are two modes of one window; two buttons at the top left change between them. The [demos](../demos/README.md) show each command before they run it.
 
 ## Translate designs
 
@@ -34,6 +83,10 @@ rfsolve window old_designs/         # with a folder, or with files
 4. Press **Translate**.
 
 **Leave out, where a format cannot hold them** decides what happens to a design with vias, parts (R, L, C) or a solder mask. Not ticked, the file is refused, because without them it would be another circuit. **or placeholders** writes the design with an empty box in each place that you must finish: an unknown part of a schematic, or a shape of a layout that has [no circuit model](../rfsolve/README.md#a-schematic-from-a-layout).
+
+**One design only?** **All options …** beside Translate in the start window opens the form. Its formats are boxes to tick too:
+
+![The form for translating: a box for each format, and the command that they make](images/window-form-translate.png)
 
 ### 2. Look at the result
 

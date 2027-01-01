@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 
 import guard
+import command_line
 import recipes
 import system
 from window import Tip
@@ -225,9 +226,9 @@ class Window(Previewed):
                     self.buttons[key].pack(side="left", padx=(0, 4))
             row += 1
         self.extra = tk.StringVar()
-        self.command = tk.StringVar()
-        ttk.Label(f, text="The command").grid(row=row + 1, column=0, sticky="w", pady=(10, 3))
-        ttk.Entry(f, textvariable=self.command, state="readonly").grid(row=row + 1, column=1, columnspan=2, sticky="ew", pady=(10, 3))
+        line = command_line.Line(f)
+        line.frame.grid(row=row + 1, column=0, columnspan=3, sticky="ew", pady=(10, 3))
+        self.command = line.text
         bar = ttk.Frame(f)
         bar.grid(row=row + 2, column=0, columnspan=3, sticky="w", pady=8)
         for key, label, do in (("go", "Start", self.run), ("sonnet", "Solve in Sonnet", lambda: self.run(True)), ("stop", "Stop …", self.stop), ("report", "Open the result", self.open_report), ("out", "Open its folder", self.open_folder)):

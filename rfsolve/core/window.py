@@ -11,6 +11,7 @@ import sys
 import threading
 from pathlib import Path
 
+import command_line
 import convert
 import guard
 from formats import table
@@ -213,6 +214,10 @@ class Window:
         Tip(self.again, "Also replaces files that you changed by hand")
         self.status = ttk.Label(foot, text="", anchor="w")
         self.status.grid(row=2, column=0, columnspan=6, sticky="ew", pady=(6, 0))
+        self.command = command_line.Line(foot)
+        self.command.frame.grid(row=3, column=0, columnspan=6, sticky="ew", pady=(6, 0))
+        for v in (self.out, *self.to.values(), *self.allow.values()):
+            v.trace_add("write", self.show_command)
         root.protocol("WM_DELETE_WINDOW", self.close)
         self.show_rows()
         files = [str(Path(f).resolve()) for f in files]
@@ -285,6 +290,13 @@ class Window:
                 rules.append(dict(given, files=[str(path)]))
         return dict(inputs=list(self.names), to=[k for k, v in self.to.items() if v.get()], out=str(self.folder()), allow=[k for k, v in self.allow.items() if v.get()],
                     minutes=self.minutes, answer=rules)
+
+    def show_command(self, *_):
+        try:
+            job = self.job()
+            self.command.show(command_line.of_convert(job, [str(p) for p, _ in self.rows], self.job_file(self.folder())))
+        except (SystemExit, OSError):                                               # an answer that is not right yet
+            self.command.show([])
 
     def folder(self):
         """The output folder as a full path: what somebody types may begin with ~, or count from where the window was started."""
@@ -376,6 +388,7 @@ class Window:
             self.hint.place(relx=0.5, rely=0.55, anchor="center")
         self.again.configure(state="normal" if self.records and not self.process else "disabled")
         self.show_selected()
+        self.show_command()
 
     def states(self, d):
         if not d:
@@ -425,6 +438,7 @@ class Window:
             if key not in convert.DXF_ONLY or table.kind(p) == "dxf":
                 self.texts.setdefault(str(p), {})[key] = self.fields[key].get()
         self.check()
+        self.show_command()
         if key == "port":
             self.draw()
 

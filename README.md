@@ -20,7 +20,7 @@ Lance is not an EM or circuit expert by any means, but has been using Sonnet and
 | [`docs/example-reports.md`](docs/example-reports.md) | **Look first:** finished reports of real circuits, as PDF. Nothing to install. |
 | [`docs/install.md`](docs/install.md) | **Install:** `rfsolve`, and where to get each program that it works with, how to connect it and how to use it. |
 | [`demos/`](demos/README.md) | **See it work:** `demos/showcase.sh` runs all demos and makes one page with pictures; there is a script for each one too. |
-| [`docs/guide.md`](docs/guide.md) | **User guide with pictures:** which window or command for which job, step by step. |
+| [`docs/guide.md`](docs/guide.md) | **User guide with pictures:** begin with `rf-start`, one window for everything. Then each job step by step, and its command. |
 | [`docs/howto.md`](docs/howto.md) | **How do I …?** Questions and answers with one command each, also for KiCad, FreeCAD, KLayout and Inkscape. |
 | [`rfsolve/README.md`](rfsolve/README.md) | **All options.** One command: a KiCad board, or a design from Qucs-S, circuitRF, DXF, Genesys or Sonnet, goes to six open-source electromagnetic solvers, and the results go into one plot. |
 | [`docs/translate.md`](docs/translate.md) | Only translating designs between programs, without solving. |

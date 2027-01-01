@@ -2,7 +2,7 @@
 
 Short answers, each with a command and a link to the details. Windows, step by step: [user guide](guide.md). Words: [glossary](../GLOSSARY.md). What another program does well is not built in here: then the answer is its command.
 
-**Begin here:** [the usual jobs by name](#the-usual-jobs-by-name)
+**Begin here:** [one window for everything](guide.md#start-here-one-window-for-everything), or [the usual jobs by name](#the-usual-jobs-by-name) at the command line
 
 **Get a design in:** [KiCad](#a-kicad-board) · [Gerber](#gerber-files) · [FreeCAD](#a-freecad-model-also-with-other-sizes) · [DXF, SVG, PDF](#a-drawing-dxf-svg-or-pdf) · [STEP, GDSII](#step-or-gdsii) · [Altium, Eagle and others](#a-board-of-altium-eagle-or-another-program) · [Sonnet, Genesys, Qucs-S, circuitRF, LTspice](#a-design-of-another-rf-program)
 
@@ -41,7 +41,7 @@ rfsolve do                                # the list in the terminal, to choose 
 - **You always see the copper first.** The form draws it beside the fields as soon as a design is chosen, with the stackup and the impedance at the ports: exactly what the solvers will get. At the command line the picture is named before solving starts. `--show` opens it, and the report at the end.
 - **In a script**, where nobody can answer, it stops and says what is missing.
 - **`rf-compare` solves.** `rfsolve compare` is another thing: it writes the report again from results that exist.
-- **`--window`** opens [the windows for translating, tolerances and sizes](guide.md) where there is one, and a small form for the other jobs. Under **More options** the form has a field for every option of its command. Formats are boxes to tick. `--form` opens it for translating, tolerances and sizes too; in `rf-start` that is "All options …".
+- **`--window`** opens [the windows for translating, tolerances and sizes](guide.md) where there is one, and a small form for the other jobs. Under **More options** the form has a field for every option of its command. Formats are boxes to tick. Every window shows [the command that it runs](guide.md#every-window-shows-its-command), to copy. `--form` opens it for translating, tolerances and sizes too; in `rf-start` that is "All options …".
 
 ## Get a design in
 

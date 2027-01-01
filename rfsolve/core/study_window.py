@@ -12,6 +12,7 @@ import threading
 import tomllib
 from pathlib import Path
 
+import command_line
 import freecad
 import guard
 import live
@@ -166,7 +167,7 @@ class Window:
         self.report = ttk.Button(foot, text="Open report", command=lambda: self.open_file("report"))
         self.report.grid(row=0, column=4, padx=(6, 0))
         self.browse = ttk.Button(foot, text="Browse the cases", command=self.open_browser)
-        self.browse.grid(row=2, column=3, columnspan=2, sticky="ew", padx=(6, 0), pady=(6, 0))
+        self.browse.grid(row=0, column=5, padx=(6, 0))
         Tip(self.browse, "All cases in a table, with the copper and the curves of each. Opens by itself after a run")
         self.browse_after, self.browser = False, None
         self.bar = ttk.Progressbar(foot, mode="determinate")
@@ -177,10 +178,12 @@ class Window:
         self.go = ttk.Button(foot, text="Start", style="Go.TButton", command=self.run)
         self.go.grid(row=1, column=3, sticky="ew", padx=(6, 0), pady=(8, 0))
         self.stop = ttk.Button(foot, text="Stop …", command=self.ask_stop, state="disabled")
-        self.stop.grid(row=1, column=4, sticky="ew", padx=(6, 0), pady=(8, 0))
+        self.stop.grid(row=1, column=4, columnspan=2, sticky="ew", padx=(6, 0), pady=(8, 0))
         Tip(self.stop, "Solved cases stay. Start goes on from there")
         self.status = ttk.Label(foot, text="", anchor="w")
-        self.status.grid(row=2, column=0, columnspan=3, sticky="ew", pady=(6, 0))
+        self.status.grid(row=2, column=0, columnspan=6, sticky="ew", pady=(6, 0))
+        self.command = command_line.Line(foot)
+        self.command.frame.grid(row=3, column=0, columnspan=6, sticky="ew", pady=(6, 0))
         root.protocol("WM_DELETE_WINDOW", self.close)
         self.show_mode()
         self.fill(self.tool.settings())
@@ -323,7 +326,7 @@ class Window:
         self.filling = True
         self.fill(s, bool(file) or out is not None)
         self.text["band"].set(s["band"] or c.get("band", ""))
-        self.out.set(out or str((p if p.is_dir() else p.parent) / (self.board.stem + "_" + self.mode)))
+        self.out.set(out or str(self.usual()))
         self.checks["box"].configure(state="normal" if "box" in c else "disabled")
         if "box" not in c:
             self.option["box"].set(False)
@@ -403,9 +406,10 @@ class Window:
         if self.filling:
             return
         self.changed = True
-        n = 0
+        n, words = 0, []
         try:
             s = self.settings()
+            words = self.words(s)
             n = sweep.how_many(s, self.names) if self.mode == "sweep" else study.how_many(s)
             self.wrong.configure(text="")
         except SystemExit as e:
@@ -418,7 +422,19 @@ class Window:
         each = self.seconds()
         self.cost.configure(text="%d cases%s" % (n, ". About %s if none is solved yet" % lasts(n * each) if each else ". The time is known after the first one") if n else "")
         if hasattr(self, "status"):
+            self.command.show(words)
             self.draw()
+
+    def usual(self):
+        """The output folder that the command takes by itself."""
+        p = self.design
+        return (p if p.is_dir() else p.parent) / (self.board.stem + "_" + self.mode)
+
+    def words(self, s):
+        """What Start runs, for the command line. Nothing until all that it needs is there."""
+        if not self.design or not s["band"] or not hasattr(self, "out") or not self.out.get().strip():
+            return []
+        return command_line.of_study(self.mode, self.target(), s, Path(self.out.get()).expanduser().resolve(), self.usual(), self.circuit.get("band"))
 
     def seconds(self):
         """How long the nominal case took here with this solver and mesh, or None."""
@@ -665,7 +681,7 @@ def main(design=None, settings=None, mode="study"):
         root = tk.Tk(className="rfsolve")
     except tk.TclError as e:
         raise SystemExit("No window can be opened here (%s). `rfsolve study` does the same without one." % e)
-    root.geometry("%dx%d" % (min(1400, root.winfo_screenwidth() - 60), min(860, root.winfo_screenheight() - 100)))
+    root.geometry("%dx%d" % (min(1400, root.winfo_screenwidth() - 60), min(900, root.winfo_screenheight() - 100)))
     import update
     w = Window(root, design, settings, mode)
     w.browse_after = True
