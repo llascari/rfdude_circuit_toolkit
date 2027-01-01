@@ -4,7 +4,7 @@ Short answers, each with a command and a link to the details. Windows, step by s
 
 **Get a design in:** [KiCad](#a-kicad-board) · [Gerber](#gerber-files) · [FreeCAD](#a-freecad-model-also-with-other-sizes) · [DXF, SVG, PDF](#a-drawing-dxf-svg-or-pdf) · [STEP, GDSII](#step-or-gdsii) · [Altium, Eagle and others](#a-board-of-altium-eagle-or-another-program) · [Sonnet, Genesys, Qucs-S, circuitRF, LTspice](#a-design-of-another-rf-program)
 
-**Solve and understand:** [first look](#solve-a-board-for-the-first-time) · [which solver](#choose-a-solver) · [is it right?](#know-whether-a-result-is-right) · [solver or circuit model](#know-whether-a-circuit-simulator-is-enough) · [parts R, L, C](#solve-a-board-with-r-l-and-c) · [tolerances, yield](#see-what-tolerances-do) · [other sizes](#try-other-sizes) · [without translation](#know-which-designs-can-be-varied-in-their-own-format) · [compare with a measurement](#compare-with-a-measurement)
+**Solve and understand:** [first look](#solve-a-board-for-the-first-time) · [which solver](#choose-a-solver) · [is it right?](#know-whether-a-result-is-right) · [solver or circuit model](#know-whether-a-circuit-simulator-is-enough) · [parts R, L, C](#solve-a-board-with-r-l-and-c) · [tolerances, yield](#see-what-tolerances-do) · [other sizes](#try-other-sizes) · [long work on other computers](#give-long-work-to-other-computers) · [without translation](#know-which-designs-can-be-varied-in-their-own-format) · [compare with a measurement](#compare-with-a-measurement)
 
 **Get something out:** [other RF programs](#take-a-design-to-another-rf-program) · [a Python script for EMerge](#experiment-with-emerge-in-python) · [Gerber, STEP, PDF, a picture](#make-gerber-step-pdf-or-a-picture-of-a-board) · [GDSII](other-formats.md#gdsii) · [a schematic from a layout](#make-a-schematic-from-a-layout)
 
@@ -166,6 +166,59 @@ rfsolve study --window
 | a Sonnet project with variables | [`rfsolve sweep`](../rfsolve/README.md#a-sonnet-project-in-its-own-format), on the project itself |
 | a KiCad board | change it by hand; height and εr go with [`rfsolve study`](../rfsolve/README.md#what-tolerances-do) |
 
+### Give long work to other computers
+
+Optional, and only after the [setup](install.md#6-use-other-computers-too). This is what we use our own spare computers for:
+
+| Job | Command | What runs side by side |
+| --- | --- | --- |
+| Compare solvers on one board | `rfsolve run my_filter.kicad_pcb --band 0.5:6 --fleet` | the solvers |
+| [Tolerances and yield](../rfsolve/README.md#what-tolerances-do) | `rfsolve study my_filter.kicad_pcb --band 0.5:6 --tolerance height=0.05mm --tolerance er=0.1 --fleet` | the cases |
+| [Other sizes](#try-other-sizes) of a schematic or FreeCAD model | `rfsolve sweep circuits/shorted-stubs --vary Ls=8.0,8.3mm --fleet` | the sizes |
+| Variables of a [Hertzon project](../rfsolve/README.md#with-hertzon) | `rfsolve vary my_filter.hzn --design MoM --vary h=1.5,1.7 --fleet` | the values |
+| Solve the [example circuits](../circuits/README.md#origin-files-one-for-each-open-format) against outside values | `rfsolve examples --solve --fleet` | the circuits |
+| Many boards, each with several meshes | `fleet sweep`, below | every combination |
+| The tests of this project | `fleet sweep`, below | the test files |
+| Every night: [new solver releases](updates.md#try-new-releases), a [private copy](updates.md#a-private-copy-for-the-day-when-something-is-gone) of what the installer fetches | `fleet nightly`, below | nothing, it is for the time when nobody waits |
+
+The last three start the command `fleet` itself, in a copy of this repository. **It sends the last commit, not your open changes:** commit your boards first.
+
+**Many boards and meshes.** Is a result still the same with a finer mesh?
+
+```bash
+fleet sweep my-meshes --needs rfsolve --threads 4 --memory 8G \
+  --vary board=open-stub,line-50ohm --vary quality=normal,fine \
+  -- 'rfsolve/rfsolve run circuits/{board} --solvers mom25d --quality {quality} --out "$FLEET_OUT"'
+```
+
+Each case has its own folder below `~/.local/state/fleet/sweeps/my-meshes/`, and `index.csv` there lists them. The same command again does only what is missing. For a script of your own, for example an experiment with the settings of a solver, put its command after the `--`.
+
+**The tests**, one file for each job:
+
+```bash
+fleet sweep tests-$(git rev-parse --short HEAD) --needs rfsolve --threads 4 --memory 8G --minutes 30 \
+  --vary file=$(cd rfsolve/tests && ls test_*.py | paste -sd,) \
+  -- '$HOME/.local/share/rfsolve/main/bin/python -m unittest discover -s rfsolve/tests -p {file}'
+```
+
+**Every night:** the jobs are in `~/.config/fleet/nightly.toml`, and [a timer](https://github.com/llascari/spare-computer-fleet/blob/main/docs/reference.md#every-night) starts them. `fleet status` shows in the morning what passed.
+
+```toml
+[jobs.solver-releases]                     # solves test circuits with each new release; fails until somebody has looked
+folder = "~/git/rfdude_circuit_toolkit"    # your copy of this repository
+on = "lab-a"
+command = "rfsolve/rfsolve trial"
+minutes = 480
+
+[jobs.mirror]
+folder = "~/git/rfdude_circuit_toolkit"
+on = "lab-b"
+command = "rfsolve/extra/mirror.sh ~/mirror"
+minutes = 240
+```
+
+**Not worth sending:** one quick solution, because mom25d needs only seconds for a small board; and programs with a licence for one computer, such as Sonnet. One solver on one board gets no faster, it only leaves your own computer free.
+
 ### Know which designs can be varied in their own format
 
 "Own format" means that the file itself gets other values, and nothing is translated.
@@ -250,7 +303,7 @@ A proposal, to be compared with a field solver. [What it can hold](../rfsolve/RE
 | FreeCAD "cannot read" a file that is there. | As a snap it sees only your home folder, without hidden folders. |
 | Can I solve a connector, a waveguide or a housing? | [Not with `rfsolve`](other-formats.md#step): it is for planar boards. |
 | Do I need Sonnet or Genesys? | No. If you have them, `rfsolve` [writes and reads their files](translate.md#use). |
-| It takes too long. | `--quality fast`, a narrower `--band`, mom25d alone, or [other computers](install.md#6-use-other-computers-too) with `--fleet`. |
+| It takes too long. | `--quality fast`, a narrower `--band`, mom25d alone, or [other computers](#give-long-work-to-other-computers) with `--fleet`. |
 | "Application Stopped. Device memory is nearly full" | A solver reached [its memory limit](../rfsolve/README.md#start-your-own-board-in-four-steps) and was stopped. The rest of the computer is not in danger. Take mom25d, a narrower `--band` or `--quality fast`; `--memory` changes the limit. |
 | Must I solve old boards again after an update? | [CHANGELOG](../CHANGELOG.md) says which. |
 | Something is not installed, or a window does not open. | [Install](install.md#if-something-does-not-work), [guide](guide.md#if-something-does-not-work). |

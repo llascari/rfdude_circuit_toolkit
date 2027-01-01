@@ -84,7 +84,7 @@ A file that `rfsolve` wrote cannot prove `rfsolve` right: reader and writer can 
 ```bash
 rfsolve examples --truth                        # 5 seconds: is each board the same as its origin file and as its schematic?
 rfsolve examples lowpass-gerber --solve         # and does a solver give the outside values?
-rfsolve examples --solve --fleet                # all of them, on the lab computers
+rfsolve examples --solve --fleet                # all of them, on other computers
 ```
 
 <!-- made by: rfsolve examples --table (origins) -->

@@ -182,6 +182,8 @@ The **fleet** is your own computers, reached over SSH. There is no service and n
    rfsolve run my_filter.kicad_pcb --band 0.5:6 --solvers mom25d --fleet
    ```
 
+**[What to use it for](howto.md#give-long-work-to-other-computers):** comparisons, tolerances, sweeps, tests and nightly jobs, each with its command.
+
 `-` means that `rfsolve` is not on that computer. If the numbers differ, `fleet` refuses to start: `rfsolve install` on each worker shows what is missing. `--on lab-a,lab-b` takes only these computers. Limits for time and memory: [`--minutes` and `--memory`](../rfsolve/README.md#start-your-own-board-in-four-steps).
 
 ## If something does not work

@@ -345,7 +345,7 @@ It takes what `run` takes: a KiCad board, a circuit folder or a circuitRF layout
 ```bash
 rfsolve run my_filter.kicad_pcb --band 0.5:6 --solvers mom25d,hertzon        # as one more solver, without its window
 rfsolve to-hertzon my_filter.kicad_pcb --band 0.5:6                          # my_filter.hzn: open it, change it, look at fields
-rfsolve vary my_filter.hzn --design MoM --vary h=0.48:0.54:0.01 --fleet      # many cases on the lab computers
+rfsolve vary my_filter.hzn --design MoM --vary h=0.48:0.54:0.01 --fleet      # many cases on other computers
 ```
 
 - The project has two designs of the same board: `MoM` (planar, seconds) and `FEM` (3D). The board height `h` is a variable.
@@ -369,7 +369,7 @@ It solves the nominal board and each parameter at both limits, and writes a repo
 - **Mesh check:** the nominal board is solved once more with cells 7 % smaller. A shift that is not clearly larger than that is marked and is not a result. It changes the cells of the nominal board only.
 - **Etching with mom25d:** as soon as a study lists etching, its cases, the nominal one too, get a [following grid](../GLOSSARY.md#solvers). Without it a grid line or cell more or less [looks like an effect](../docs/solver-notes.md#traps). The nominal curve of such a study can differ a little from that of `rfsolve run`, and adding etching later solves all cases again. A case takes up to twice as long.
 - **`--corners`** adds all limits at the same time, in every combination. Without it the report adds the shifts up.
-- Solved cases stay: the same command goes on where it stopped. `--fleet` uses the lab computers.
+- Solved cases stay: the same command goes on where it stopped. `--fleet` uses [other computers](../docs/howto.md#give-long-work-to-other-computers).
 - **With Sonnet:** `--solver sonnet` writes one project per case into `<board>_study/sonnet/`, all with the same cells, walls and reference planes. Solve them with your own licence, so that
   `nominal.s3p` stands beside `nominal.sonx` and so on. The same command again then makes the report. `rfsolve` does not start Sonnet.
   Solved projects can be copied into `sonnet/` of a new folder, with their times (`cp -p`): if they are the same projects, they are not to be solved again.
