@@ -241,6 +241,7 @@ def changed(model, change, d, cells=1.0, etching=False):
 # ---- solving
 
 INPUT = {"mom25d": [2]}                                                     # goes up when our own input for a solver changes its results: cases solved before are solved again. 2: exact copper edges, 2026-12-29
+PARTS = ["parts 1"]                                                         # the same, only for mom25d and boards with parts. 1: parts are added after the field solver, 2027-01-01
 
 
 def broken_out(boards):
@@ -266,7 +267,7 @@ def solve(s, todo, model, d, out, version, a, tell=print, texts=None):
     etching = s["solver"] == "mom25d" and "etch" in s["tolerance"]           # also when it is switched off: else every other case would be solved again
     for name, change in todo:
         text = texts[name] if texts else json.dumps(changed(model, change, d, 0.93 if name == "mesh" else 1.0, etching), sort_keys=True)
-        key = hashlib.sha256(json.dumps([text, s["solver"], s["quality"], band, s["points"], version, *INPUT.get(s["solver"], ())]).encode()).hexdigest()
+        key = hashlib.sha256(json.dumps([text, s["solver"], s["quality"], band, s["points"], version, *INPUT.get(s["solver"], ()), *PARTS * (s["solver"] == "mom25d" and bool(json.loads(text).get("lumped_elements")))]).encode()).hexdigest()
         here, keys[name] = folder / name, key
         done = next(here.glob(s["solver"] + ".s*p"), None) if (here / "key").exists() and (here / "key").read_text() == key else None
         if done:

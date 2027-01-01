@@ -250,6 +250,19 @@ def mesh(info):
     return ", ".join(w % info[k] for k, w in words if info.get(k)) or "-"
 
 
+def parts(model):
+    """The values that the solvers got, and where they are not those of the board."""
+    import part_values
+    every = part_values.every(model)
+    if not every:
+        return []
+    other = any("drawn" in e for e in every)
+    o = ["", "## The parts", "", "| Part | Value | Package |" + " On the board |" * other, "| --- | --- | --- |" + " --- |" * other]
+    for e in every:
+        o.append("| %s | %s | %s |" % (e["ref"], part_values.words(e), e.get("package") or "not known") + " %s |" % e.get("drawn", "the same") * other)
+    return o + ["", "R and C have the inductance of the package in series, L and C a loss (0.1 and 0.03 ohm). In mom25d the parts are added to the solved copper with circuit theory; in EMerge and openEMS they are in the field."]
+
+
 def write(d, out, title, results, base, failed, how, sheets, about=None):
     """Write report.md and its PDF. how: band, points, quality and solvers of the run, empty if they are not known. about: the circuit.toml. Returns the file to read."""
     import design
@@ -290,6 +303,7 @@ def write(d, out, title, results, base, failed, how, sheets, about=None):
         o += ["**The board has no stackup.** These are common values for FR-4, not those of your board.", ""]
     o += ["- %s: line %.3f mm wide, about %.1f ohm" % (p["name"], p["w"], design.er_eff_z0(p["w"], d.h, er)[1]) for p in d.ports]
     o += ["- Roughness of the foil: %g um, in mom25d and Hertzon's 3D solver only" % d.rough] if d.rough else []
+    o += parts(d.model)
     o += ["", "## How each one was solved", ""]
     if how:
         o += ["`%s` mesh, %s GHz, %s points." % (how["quality"], how["band"], how["points"]), ""]
@@ -299,6 +313,8 @@ def write(d, out, title, results, base, failed, how, sheets, about=None):
         o.append("| %s | %s | %s | %s | %s |" % (name(k), cell(r.get("version") or "not written down"), mesh(r.get("info", {})), "%.0f s" % r["seconds"] if r.get("seconds") is not None else "-",
                                                "%.1f GB" % r["memory_gb"] if r.get("memory_gb") else "-"))
     o += ["", "Memory: of the largest single program of a solver." if any(results[k].get("memory_gb") for k in own) else ""]
+    if results.get("mom25d", {}).get("info", {}).get("copper_kept"):
+        o += ["", "The copper for mom25d was solved in an earlier run. Only the parts were added now, and the time is for that."]
     bad = [(k, "not suited" if "skipped: " in v else "**failed**", cell(v.split("skipped: ", 1)[-1])) for k, v in failed.items() if k not in own]
     left = [k for k in report.STYLE if k in how.get("known", []) and k not in own and k not in failed]
     if bad or left:

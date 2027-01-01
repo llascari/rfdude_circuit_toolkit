@@ -131,7 +131,7 @@ def fleet(names, out, args, freqs):
                     str(args.threads or 12), "--memory", args.memory or ("48G" if {"emerge", "hertzon-fem"} & set(names) else "16G"), "--minutes", str(args.minutes or 120),
                     *(["--on", args.on] if args.on else []), "--out", str(res)], cwd=box)
     for f in res.rglob("*"):
-        if f.is_file() and f.stem in SOLVERS and f.suffix != ".log":
+        if f.is_file() and f.stem in (*SOLVERS, "copper") and f.suffix != ".log":
             shutil.copy(f, out / f.name)
     failed = {}
     for j in res.glob("*/result.json"):
@@ -273,8 +273,14 @@ def cmd_run(a):
         print("NOTE: %s is newer than %s. The solvers use the board; --redraw makes it again from the schematic." % (sch.name, board.name))
     src = board
     out = Path(a.out).resolve() if a.out else results_folder(src, a)
-    d = read(src, out, a.ports, a.roughness, a.metal, not a.no_parts, a.close_gaps)
+    values = getattr(a, "part", None) or []
+    if values and a.no_parts:
+        raise SystemExit("--part gives a part a value, and --no-parts leaves all parts out. Only one of them.")
+    d = read(src, out, a.ports, a.roughness, a.metal, not a.no_parts, a.close_gaps, values)
     describe(d)
+    if values:
+        import part_values
+        print("  other values than drawn: " + ", ".join("%s %s (drawn: %s)" % (e["ref"], part_values.words(e), e["drawn"]) for e in part_values.every(d.model) if "drawn" in e))
     look(d, out, getattr(a, "show", False))
     gaps.stop(d, a.allow_gaps)
     if a.box and a.solvers == "all":
@@ -287,6 +293,10 @@ def cmd_run(a):
     bad = [n for n in names if n not in SOLVERS]
     if bad:
         raise SystemExit("Unknown solver %s. Known: %s" % (", ".join(bad), ", ".join(SOLVERS)))
+    usual = results_folder(src, a)
+    if "mom25d" in names and d.model["lumped_elements"] + d.model.get("open_parts", []) and out != usual and not (out / "copper.json").exists():
+        for f in [*usual.glob("copper.s*p"), *usual.glob("copper.json")]:            # --out: what was solved into the usual folder serves here too, if it is the same copper
+            shutil.copy(f, out / f.name)
     freqs = band(a.band, a.points)
     for f in [out / n for n in ("report.md", "report.pdf", "run.json")]:                # of an earlier run
         f.unlink(missing_ok=True)
@@ -309,7 +319,7 @@ def cmd_run(a):
             if p.returncode:
                 failed[n] = nameless((p.stderr.strip().splitlines() or ["no message"])[-1])[:400]
     print()
-    how = dict(band=a.band, points=a.points, quality=a.quality, known=list(SOLVERS), failed=failed)
+    how = dict(band=a.band, points=a.points, quality=a.quality, known=list(SOLVERS), failed=failed, part=values, no_parts=a.no_parts)
     (out / "run.json").write_text(json.dumps(how, indent=1))                    # for `compare` later
     compare(d, out, "%s, %s GHz" % (src.stem, a.band), a.baseline, a.reference or [], failed, src.with_suffix(".sch"), getattr(a, "measured", False), how, getattr(a, "sheets", None) or sheets(src.parent, {"board": src.name}), getattr(a, "about", None))
     opened(a, out / "report.pdf", out / "report.md")
@@ -325,7 +335,7 @@ def cmd_compare(a):
     out = results_folder(src, a)
     before = json.loads((out / "board.json").read_text()) if (out / "board.json").exists() else {}
     how = json.loads((out / "run.json").read_text()) if (out / "run.json").exists() else {}
-    compare(read(src, out, a.ports, a.roughness, a.metal, close=before.get("close_gaps", 0.0)), out, src.stem, a.baseline, a.reference or [], how.get("failed", {}), src.with_suffix(".sch"),
+    compare(read(src, out, a.ports, a.roughness, a.metal, not how.get("no_parts"), before.get("close_gaps", 0.0), how.get("part", ())), out, src.stem, a.baseline, a.reference or [], how.get("failed", {}), src.with_suffix(".sch"),
             getattr(a, "measured", False), how, getattr(a, "sheets", None) or sheets(src.parent, {"board": src.name}), getattr(a, "about", None))
 
 
@@ -835,6 +845,7 @@ def parser():
     p.add_argument("--ports", help="references of the port footprints (default P1,P2,...)")
     p.add_argument("--box", action="store_true", help="in the metal box of circuit.toml, with the solvers that can: " + ", ".join(BOXED))
     p.add_argument("--no-parts", action="store_true", help="leave R, L and C out, so that every solver can solve the copper alone")
+    p.add_argument("--part", action="append", metavar="NAME=VALUE", help="another value for a part than the board has: C1=4.7pF, L2=8.2nH, R3=50ohm, R3=open, L2=short. Repeat it. mom25d does not solve the copper again for it")
     p.add_argument("--close-gaps", type=float, default=0.0, metavar="MM", help="where copper should touch and does not, add copper across gaps up to this, only in the copy that is solved: 0.05")
     p.add_argument("--allow-gaps", action="store_true", help="solve the board as drawn, although a part or port is not connected")
     p.add_argument("--redraw", action="store_true", help="make the board again from the schematic")

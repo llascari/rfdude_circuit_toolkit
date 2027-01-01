@@ -1718,7 +1718,7 @@ class Formats(unittest.TestCase):
         self.assertEqual([k for k in table.FORMATS if set(table.THINGS) - table.FORMATS[k].holds <= {"mask"}], ["kicad", "genesys"])
 
     def test_a_format_knows_no_other_format_no_solver_and_no_command_line(self):
-        below = {"records": 0, "geometry": 0, "gaps": 1, "settings_file": 0, "devices": 0, "design": 1, "read_dxf": 1, "read_clay": 2, "read_sonnet": 1, "write_sonnet": 2, "read_genesys": 2, "schematic": 1, "genesys_drawing": 3,
+        below = {"records": 0, "geometry": 0, "gaps": 1, "settings_file": 0, "part_values": 0, "devices": 0, "design": 1, "read_dxf": 1, "read_clay": 2, "read_sonnet": 1, "write_sonnet": 2, "read_genesys": 2, "schematic": 1, "genesys_drawing": 3,
                  "qucs_drawing": 3, "circuitrf_drawing": 3, "kicad_drawing": 3, "write_qucs": 2, "write_circuitrf": 2, "write_kicad": 2, "write_genesys": 2, "ltspice_drawing": 3, "write_ltspice": 2, "netlist": 3, "elements": 1, "synthesis": 2, "freecad": 1}
         for f in (self.CORE / "formats").glob("*.py"):
             found = set()

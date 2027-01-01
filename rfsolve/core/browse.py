@@ -209,7 +209,7 @@ class Results:
     def _touchstone(self, name):
         for p in self.places(name):
             for f in sorted(p.glob(name + ".s*p" if p.name == "sonnet" else "*.s*p")):
-                if re.fullmatch(r"\.s\d+p", f.suffix):
+                if re.fullmatch(r"\.s\d+p", f.suffix) and f.stem != "copper":           # that is the board without its parts
                     yield f
 
     def net(self, name):

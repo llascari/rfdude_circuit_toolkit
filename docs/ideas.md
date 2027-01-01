@@ -9,6 +9,16 @@ Work to pick up later, for us or for anybody who wants to help: [how to contribu
 - a [second origin file](#origin-files-gaps) for a format that has only one;
 - the gaps of [LTspice](#translation-between-programs-a-batch-command-and-a-window) and of [circuitRF layouts](#circuitrf-layouts-what-is-left).
 
+## Next, in this order
+
+Chosen by the maintainer on 2027-01-01 for 0.2.0. All else on this page waits.
+
+1. **Parts after the field solver:** change a value, or take a maker's file, without solving again. [Plan](parts.md); step 1 of 5 is built.
+2. **Small cells only where they are needed** in mom25d. [Why](#edges-on-the-grid-of-mom25d).
+3. **Sweeps without small jumps:** one grid that follows the size that changes. [Why](#edges-on-the-grid-of-mom25d).
+
+Put off on the same day: the windows and KiCad boards on Windows; a search for the size that gives a wanted band edge, which needs number 3; designs used last in `rf-start`; two runs side by side in the browser.
+
 The published circuits are by L. Lascari, on <https://www.rfdude.com/pubs> and
 <https://www.rfdude.com/downloads>.
 
@@ -37,7 +47,7 @@ The maintainer's first goal, with its own page: [plan](plan.md). Left open by th
 
 [Built](../rfsolve/README.md#start-your-own-board-in-four-steps) on 2026-12-31. Left:
 
-- a co-simulation with ports across the parts, for several settings, in one report. `uhf-pin-filter` still needs its own script;
+- a co-simulation with ports across the parts, for several settings: [planned](parts.md);
 - where a solver moves copper edges to its own grid, drawn over the copper;
 - the finer mesh as a check, in the same report.
 

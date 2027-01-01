@@ -7,6 +7,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+import part_values
 import settings_file
 from formats.geometry import PAD, edge_distance, pads, port, union
 from formats.records import APPROXIMATED, LOST, NOTE, Box, Dielectric, Layout, Message, Part, Port, Refused, Signal, Via, pads_added
@@ -39,8 +40,8 @@ def system_python(script, *args):
     return p.stdout
 
 
-def prepared(board, out, ports, roughness=None, metal=None, parts=True, close=0.0):
-    """The board as the solvers get it. close: mm, add copper across gaps up to this where copper should touch."""
+def prepared(board, out, ports, roughness=None, metal=None, parts=True, close=0.0, values=()):
+    """The board as the solvers get it. values: other ones for its parts, as C1=4.7pF. close: mm, add copper across gaps up to this where copper should touch."""
     if why := missing(True):
         raise SystemExit("Boards go through KiCad, and %s. How to get it: docs/install.md, or https://github.com/llascari/rfdude_circuit_toolkit/blob/main/docs/install.md" % why)
     sys.path.insert(0, str(HOME / "rfsim" / "plugins"))
@@ -60,6 +61,8 @@ def prepared(board, out, ports, roughness=None, metal=None, parts=True, close=0.
         x0, y0, x1, y1 = metal["walls"]
         m["box"] = dict(walls=[x0, -y1, x1, -y0], cover=metal["cover"])
     into(m, design.closed([design._polygon(p, split_rings) for p in m["polygons"].get(m["ports"][0]["layer"], [])]), close)
+    if values:
+        part_values.put(m, values)
     (out / "board.json").write_text(json.dumps(m))
     return design.load(out / "board.json", split_rings)
 

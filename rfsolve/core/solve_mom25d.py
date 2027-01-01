@@ -7,6 +7,7 @@ from shapely.geometry import box
 from shapely.ops import unary_union
 
 import design
+import part_values
 
 
 def reach_walls(d):
@@ -22,14 +23,6 @@ def reach_walls(d):
         parts.append(box(min(x, p["x"]) - a, min(y, p["y"]) - b, max(x, p["x"]) + a, max(y, p["y"]) + b))
         ends.append((x, y, abs(x - p["x"]) + abs(y - p["y"])))
     return unary_union(parts).buffer(1e-4, join_style=2).buffer(-1e-4, join_style=2), ends
-
-
-def part(e):
-    """R, L or C with the inductance and loss of its package in series, the same numbers that openEMS and EMerge get from RFsim."""
-    import solverenv
-    from mom25d import lumped
-    made = {"R": lumped.R, "L": lumped.L, "C": lumped.C}
-    return lumped.series(*(made[k](v) for k, v in solverenv.components(e, True).items()))
 
 
 def straight(lay):
@@ -175,11 +168,11 @@ def layout(d, freqs, quality):
         for k in (-0.5, 0, 0.5) if follow else ():                       # its current enters whole cells: grid lines at the hole, from rectangles without area. Without them the hole jumps to the next cell
             x, y = (v["x"] + k * v["drill"]) * mm, (v["y"] + k * v["drill"]) * mm
             lay.add_rect(x, y, x, y)
-    for e in d.model.get("lumped_elements", []):
+    for e in part_values.every(d.model):               # a port across each part: `solve` adds the parts afterwards
         a, b = e["pads"]                               # along one axis, as the 3D solvers have it, from pad to pad
         k, mid = ("x", "y").index(e["ny"]), [(a[i] + b[i]) / 2 for i in (0, 1)]
         a, b = ([c[i] if i == k else mid[i] for i in (0, 1)] for c in (a, b))
-        lay.add_lumped(e["ref"], [v * mm for v in a], [v * mm for v in b], abs(e["stop"][1 - k] - e["start"][1 - k]) * mm, part(e))
+        lay.add_gap_port(e["ref"], [v * mm for v in a], [v * mm for v in b], abs(e["stop"][1 - k] - e["start"][1 - k]) * mm)
     edge = q * min(0.12 * wmin, 0.3 * high)
     # left alone, mom25d moves an edge of the copper to a grid line closer than a quarter cell. Here every edge gets its own, if none is within 2 um
     return lay, stack, to_wall, dict(max_cell=cell * mm, edge_cell=edge * mm, snap=2e-6)
@@ -198,7 +191,29 @@ def sized(n, cell):
         print("NOTE: this is a large one. It can take many minutes, and the first frequency comes late", flush=True)
 
 
+METHOD = 1                         # goes up when our own input for mom25d changes its results: a copper that was kept is solved again
+
+
 def solve(d, freqs, out, quality):
+    """S at the ports of the board. A board with parts is solved as copper with a port across each part, which is kept in the folder above `out`; the parts are added afterwards."""
+    parts = part_values.every(d.model)
+    if not parts:
+        return copper(d, freqs, quality)
+    import versions
+    folder, key = out and out.parent, part_values.key(d, freqs, quality, versions.of("mom25d"), METHOD)
+    found = part_values.kept(folder, key) if folder else None
+    if found:
+        s, info = found
+        print("the copper was solved before with the same settings: only the parts are added", flush=True)
+    else:
+        s, info = copper(d, freqs, quality)
+        if folder:
+            part_values.keep(folder, key, freqs, s, info, [p["name"] for p in d.ports] + [e["ref"] for e in parts])
+    return part_values.join(s, [part_values.reflection(e, freqs) for e in parts]), dict(info, copper_kept=bool(found))
+
+
+def copper(d, freqs, quality):
+    """S in 50 ohm at the ports of the board, and after them at the ports across the parts."""
     from mom25d import Solver
     lay, stack, to_wall, cells = layout(d, freqs, quality)
     mesh = etched(d, lay, freqs, quality) if (d.model.get("mesh_of") or {}).get("etching") else lay.mesh(**cells)
@@ -207,7 +222,7 @@ def solve(d, freqs, out, quality):
     s50 = np.array(res.renormalize(50))
     if d.box:                                          # back from the walls to the pads
         ee, z0 = design.er_eff_z0(min(p["w"] for p in d.ports), d.h, design.er_mix(d))
-        turn = np.exp(2j * np.pi * np.outer(freqs, [t[2] for t in to_wall]) * np.sqrt(ee) / 299.792458e9)
+        turn = np.exp(2j * np.pi * np.outer(freqs, [t[2] for t in to_wall] + [0.0] * (s50.shape[1] - len(to_wall))) * np.sqrt(ee) / 299.792458e9)
         return s50 * turn[:, :, None] * turn[:, None, :], {"to_wall_mm": [round(t[2], 3) for t in to_wall]}
     z = np.real(np.asarray(res.z0_line))
     e = np.real(np.asarray(res.eeff))

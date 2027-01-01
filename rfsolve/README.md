@@ -485,6 +485,8 @@ needs a box around every board: without `--box` it makes its own ([which box](..
 - Vias to ground work, but not in Fieldforge. Fieldforge also needs ports of equal width.
 - Resistors, inductors and capacitors on the board: mom25d (seconds), EMerge and openEMS take them; the other solvers are skipped. `--no-parts` solves the copper alone,
   with all solvers. R and C get the inductance of their package in series (0402: 0.25 nH), L and C a loss (0.1 Ω, 0.03 Ω), the same in all three; only openEMS solves L without loss.
+  `--part C1=4.7pF` takes another value than the board has; `open`, `short` and another unit (`C1=10ohm`) work too. mom25d solves the copper once, with a [port across each part](../GLOSSARY.md#ports-and-results), keeps it
+  in the results folder (`copper.sNp`, the ports are named in its first line) and adds the parts afterwards, so that another value takes no time. A part with two pads and no value is left open, with a warning.
 - **A part or port that is not connected** stops `run` and `study` before anything is solved, with the place and the width of the gap. Best correct the layout. Otherwise:
   - `--close-gaps 0.05` adds copper across such gaps up to 0.05 mm, only in the copy that is solved. The report lists each one. Nothing else moves, so the line gets longer by the gap.
   - `--allow-gaps` solves the board as drawn, open. In a `study.toml` both stand under `[study]`: `close_gaps = 0.05`, `allow_gaps = true`.
