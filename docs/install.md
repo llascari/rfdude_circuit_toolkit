@@ -155,6 +155,35 @@ Install it as in step 1. On 2027-01-01 [the tests](../.github/workflows/tests.ym
 
 **macOS:** the same tests on the same day: 300 passed, none failed, 160 skipped. The table above is what to expect there too.
 
+## 6. Use other computers too
+
+**Optional.** All solvers for one board can take hours. If you have other Linux computers, `--fleet` gives them the work: each solver, or each case of a `study`, `sweep` or `vary`, runs on one of them, and the results come back into the same report. Without `--fleet` all of it runs on your own computer.
+
+The **fleet** is your own computers, reached over SSH. There is no service and no account behind it. The work is given out by a small separate program, [`fleet`](https://github.com/llascari/spare-computer-fleet) (MIT licence).
+
+1. **Set up `fleet`** with its guide, [Build your own](https://github.com/llascari/spare-computer-fleet/blob/main/docs/build-your-own.md), steps 1 to 4. You give each computer a short name there, such as `lab-a`. `rfsolve` looks for the command at `~/.local/bin/fleet`, where the guide puts it.
+2. **Install `rfsolve` and the solvers on each worker**, as in steps [1](#1-rfsolve) and [3](#3-the-solvers): the same solvers on all of them. Your own computer needs `rfsolve` and [KiCad](#kicad), because it prepares the board.
+3. **Tell `fleet` how to find them.** It does not know `rfsolve` by itself and would stop with "unknown tool rfsolve". Put this into `~/.config/fleet/tools.toml` on your own computer:
+
+   ```toml
+   [tools.rfsolve]
+   program = "rfsolve"
+   version = "(rfsolve install || true) | grep -c '  ok:' | sed 's/$/ parts ok/'"
+
+   [tools.hertzon]                 # only for `rfsolve vary`
+   program = "hertzon"
+   version = "~/.local/share/hertzon/.venv/bin/hertzon-cli version | tail -1"
+   ```
+
+4. **Check, then solve:**
+
+   ```bash
+   fleet tools rfsolve                                   # the same number for every worker; 9 parts are all
+   rfsolve run my_filter.kicad_pcb --band 0.5:6 --solvers mom25d --fleet
+   ```
+
+`-` means that `rfsolve` is not on that computer. If the numbers differ, `fleet` refuses to start: `rfsolve install` on each worker shows what is missing. `--on lab-a,lab-b` takes only these computers. Limits for time and memory: [`--minutes` and `--memory`](../rfsolve/README.md#start-your-own-board-in-four-steps).
+
 ## If something does not work
 
 - `rfsolve: command not found`: run `uv tool update-shell`, or `pipx ensurepath`, and open a new terminal.

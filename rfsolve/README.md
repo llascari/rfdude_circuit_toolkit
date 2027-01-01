@@ -26,8 +26,8 @@ rfsolve run my_filter.kicad_pcb --band 0.5:6 --solvers mom25d      # half a minu
 ```
 
 Your material: `rfsolve new my_filter --er 3.66 --height 0.508 --tand 0.0037`. Later, change it in KiCad under
-*Board Setup > Physical Stackup*. Without `--solvers`, all solvers that are installed run, one after another, and that can take hours. `--fleet` sends them to other computers; it needs a
-[command of your own](#install) for that.
+*Board Setup > Physical Stackup*. Without `--solvers`, all solvers that are installed run, one after another, and that can take hours. `--fleet` sends them to other
+computers of yours, [once you have set that up](../docs/install.md#6-use-other-computers-too).
 
 **A solver cannot take the whole computer.** On Linux with systemd it gets at most 80 % of the memory that is free when it starts, then it is stopped alone, and `rfsolve` says so. The desktop may show
 "Application Stopped" at that moment. `--memory 16G` sets another limit, `--minutes 30` a time limit, `--threads 4` leaves processors for your own work. They hold here and with `--fleet`, for `run`, `study`, `sweep` and `vary` (there the processors are `--cores`).
@@ -541,7 +541,7 @@ be read, and Hertzon files need Hertzon. Without them only that format is off.
 
 **The solvers** need [some programs first](../docs/install.md#3-the-solvers).
 Every result names the versions that made it. A new installation gets the versions that were tested last; newer ones that are here stay. `rfsolve versions` shows the tested, the installed and the newest;
-`rfsolve trial` solves test circuits with a new release and with the one that is here, and [compares them](../docs/updates.md). `--fleet` is optional: it needs the separate command [`fleet`](https://github.com/llascari/spare-computer-fleet), which gives work to other Linux computers over SSH.
+`rfsolve trial` solves test circuits with a new release and with the one that is here, and [compares them](../docs/updates.md). `--fleet` is optional: it needs the separate command [`fleet`](https://github.com/llascari/spare-computer-fleet), which gives work to other Linux computers of yours over SSH. [How to set it up](../docs/install.md#6-use-other-computers-too).
 
 Some solver front ends had errors that `rfsolve` corrects; they are listed in the [solver notes](../docs/solver-notes.md).
 

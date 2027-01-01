@@ -240,7 +240,7 @@ The results are in `my_filter_results/`. Open `report.pdf` first ([finished exam
 | `--quality fast`, `normal`, `fine` | the mesh. `fast` is for a first look only |
 | `--box` | in the metal box of the `circuit.toml` |
 | `--list` | say or draw what would be done; solve and write no result |
-| `--fleet`, `--on lab-a` | on the lab computers, or on these |
+| `--fleet`, `--on lab-a` | on [other computers of yours](install.md#6-use-other-computers-too), or only on the named ones |
 | `--out folder` | where the results go |
 | `--force` | replace files that exist. Without it nothing of yours is written over |
 

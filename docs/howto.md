@@ -250,7 +250,7 @@ A proposal, to be compared with a field solver. [What it can hold](../rfsolve/RE
 | FreeCAD "cannot read" a file that is there. | As a snap it sees only your home folder, without hidden folders. |
 | Can I solve a connector, a waveguide or a housing? | [Not with `rfsolve`](other-formats.md#step): it is for planar boards. |
 | Do I need Sonnet or Genesys? | No. If you have them, `rfsolve` [writes and reads their files](translate.md#use). |
-| It takes too long. | `--quality fast`, a narrower `--band`, mom25d alone, or [other computers](../rfsolve/README.md#start-your-own-board-in-four-steps) with `--fleet`. |
+| It takes too long. | `--quality fast`, a narrower `--band`, mom25d alone, or [other computers](install.md#6-use-other-computers-too) with `--fleet`. |
 | "Application Stopped. Device memory is nearly full" | A solver reached [its memory limit](../rfsolve/README.md#start-your-own-board-in-four-steps) and was stopped. The rest of the computer is not in danger. Take mom25d, a narrower `--band` or `--quality fast`; `--memory` changes the limit. |
 | Must I solve old boards again after an update? | [CHANGELOG](../CHANGELOG.md) says which. |
 | Something is not installed, or a window does not open. | [Install](install.md#if-something-does-not-work), [guide](guide.md#if-something-does-not-work). |
