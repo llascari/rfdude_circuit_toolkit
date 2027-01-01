@@ -16,9 +16,9 @@ unset DISPLAY WAYLAND_DISPLAY PYTHONPATH VIRTUAL_ENV
 # The versions that were tested last: a new installation gets these. A newer one that is here already stays: every result names the version that made it,
 # and `rfsolve trial` compares new releases with these (docs/updates.md)
 CRF=1.11.10;  CRF_SHA=297a720824bc7fd624f3466ae6f1872cdc52132b38e3b7d445cddf5ba3ee7286
-MOM25D=f08d488;  FIELDFORGE=ba45a52;  RFSIM=5143601;  RFLAYOUT=0a912db;  EMERGE=3.1.0
+MOM25D=abadec5;  FIELDFORGE=ba45a52;  RFSIM=5143601;  RFLAYOUT=0a912db;  EMERGE=3.1.0
 # The same in full: GitHub still gives a commit by its whole number after the authors rewrote their history, as mom25d's did in December 2026
-MOM25D_ALL=f08d488fc83137f717de6e72ab4da3218d9c0ce7;  FIELDFORGE_ALL=ba45a525a7ef3409e47ec4326b0bdf82d35b09b9
+MOM25D_ALL=abadec50a317a1af72e4d75682b29b2a20c18690;  FIELDFORGE_ALL=ba45a525a7ef3409e47ec4326b0bdf82d35b09b9
 RFSIM_ALL=5143601169b81980f046620fad4b1c74815c586a;  RFLAYOUT_ALL=0a912dbdb9762b85be4b9566ae000b0938ef8046
 NUMPY=2.5.5;  SHAPELY=2.2.0;  EZDXF=1.4.5;  MATPLOTLIB=3.11.2;  PILLOW=13.0.0;  SKRF=2.3.0       # for --convert
 HERTZON=0.5.7;  HERTZON_SHA=8b3a533683265a5c30bf768e0a30547ebf13435157565d0ebde67c81a1cbac7f    # only where Hertzon is installed already
