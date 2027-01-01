@@ -41,7 +41,9 @@ check() {
   t circuitRF  "$HOME/.local/bin/circuitrf" --version
   t mom25d     "$home/main/bin/python" -c 'import mom25d, importlib.metadata as m; print(m.version("mom25d"))'
   t Fieldforge "$home/main/bin/python" -c 'import mom.cli, pyff.run_request, importlib.metadata as m; print(m.version("fieldforge"))'
-  t EMerge     "$home/emerge/bin/python" -c 'import h5py, importlib.metadata as m; print(m.version("emerge"))'
+  t EMerge     "$home/emerge/bin/python" -c 'import h5py, gmsh, importlib.metadata as m; print(m.version("emerge"))'      # gmsh needs libraries of the system, which KiCad brings
+  v="$("$home/emerge/bin/python" -c 'import gmsh' 2>&1 | sed -n 's/^OSError: \(lib[^:]*\): cannot open.*/\1/p')" || true
+  [ -z "$v" ] || echo "            EMerge needs $v of the system. KiCad brings it; on Debian and Ubuntu: libglu1-mesa libxft2 libxinerama1 libxcursor1"
   t openEMS    "$HOME/.local/bin/openems-python" -c 'import h5py, CSXCAD, openEMS, importlib.metadata as m; print(m.version("openEMS"))'
   t RFsim      cat "$home/rfsim/.version"
   t Qucs-RFlayout "$home/rflayout/bin/qucsrflayout" --version

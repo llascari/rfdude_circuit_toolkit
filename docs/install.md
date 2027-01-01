@@ -11,7 +11,7 @@ uv tool install git+https://github.com/llascari/rfdude_circuit_toolkit       # o
 rfsolve --version
 rfsolve formats                                                    # what can be read and written here
 rfsolve convert my_design.wsg --to qucs,ltspice,kicad-sch
-rfsolve window                                                     # the same with the mouse
+rf-start                                                           # all of it with the mouse: choose a design, click the job
 ```
 
 This also installs [the usual jobs by name](howto.md#the-usual-jobs-by-name): `rf-solve`, `rf-translate` and so on.
@@ -47,7 +47,7 @@ python3 rfsolve-offline.py /media/usb --solvers       # 1.9 GB, a few minutes. I
 Then, on the other computer: `bash /media/usb/rfsolve-…-with-solvers/install.sh`. It needs 3.7 GB there.
 
 - **With it:** mom25d, Fieldforge, EMerge, circuitRF and the reader of KiCad boards are installed. Hertzon lies in `files/`, to be installed by hand.
-- **Not with it:** [KiCad](#kicad), which every solver needs to read a board, [openEMS](#openems) and [Qucs-RFlayout](#qucs-rflayout). They belong to the system or are built on it. Get KiCad there first, in the way your administrator installs programs.
+- **Not with it:** [KiCad](#kicad), which every solver needs to read a board, [openEMS](#openems) and [Qucs-RFlayout](#qucs-rflayout). They belong to the system or are built on it. Get KiCad there first, in the way your administrator installs programs. It also brings the system libraries that EMerge needs (`libGLU.so.1` and some of X11); `install.sh --check` names one that is missing.
 - **Why the solvers are not a download here:** each has a licence of its own, and comes from its own authors. The script takes the versions that were tested.
 - **Checked:** the installer compares every file with its checksum, so a bad copy is noticed. `SHA256SUMS` of the release does the same for the downloads. The same command again goes on after a broken download.
 - **Newer version:** the same way again. To remove it, delete `~/.local/share/rfsolve` and `rfsolve` and `rf-*` in `~/.local/bin`.

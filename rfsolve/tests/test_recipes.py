@@ -13,6 +13,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import needs
 import test_window
 from needs import INSTALLED, KICAD, MOM25D, PATIENCE, QUCS, SHELL
 
@@ -302,7 +303,8 @@ class Form(test_window.Base):
         w.text["file"].set(board)
         w.process = None
         self.wait(w)
-        self.assertIsNotNone(w.image)
+        if needs.READER:                                                                    # without KiCad nobody can read its board, and the window says so
+            self.assertIsNotNone(w.image)
         self.assertEqual(str(w.buttons["sizes"].cget("state")), "disabled")                 # a board has no named sizes
         self.assertEqual(str(w.buttons["browse"].cget("state")), "normal" if browse.folders(board) else "disabled")
         with mock.patch.object(start_window.subprocess, "Popen") as p:

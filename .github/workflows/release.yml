@@ -69,6 +69,8 @@ jobs:
         with:
           persist-credentials: false
       - run: mkdir ../usb && python3 rfsolve/extra/offline.py ../usb --solvers
+      - name: The system libraries that KiCad would bring
+        run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends libglu1-mesa libgl1 libxft2 libxinerama1 libxcursor1
       - name: Install it without the internet
         env:
           HTTP_PROXY: http://127.0.0.1:9
