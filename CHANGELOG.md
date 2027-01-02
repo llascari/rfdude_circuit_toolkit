@@ -2,7 +2,19 @@
 
 What changed for the user, newest first. The rules for versions: [docs/releases.md](docs/releases.md).
 
-## 0.2.0, not released yet
+## 0.2.0, 2027-01-02
+
+Put in another value for a part without solving again, tolerances without jumps, and a mesh that follows slanted copper.
+
+**What to solve again**
+
+- **Every board with a through-hole connector at a port, in the planar solvers:** its port may have been shorted, and the result wrong altogether.
+- **A board with a part without a value** (a diode, for example), in mom25d: it was a short circuit there.
+- **Whatever you compare with a new result of mom25d.** With triangles \|dS\| changes by up to 0.03 on most circuits here (largest over the band, normal mesh, linear, no unit), by 0.05 to 0.06 on narrow filters, and by more on the [K-band diplexer](circuits/diplexer-kband/README.md). `--mesh grid` gives the old mesh. Cases of studies and sweeps, and copper that was kept, are solved again by themselves.
+
+Nothing has to be converted again.
+
+**New, and corrected**
 
 - **Another value for a part, at once:** `rf-solve my_filter.kicad_pcb --part C1=4.7pF`. mom25d solves the copper once, keeps it beside the result, and adds the parts afterwards, so a new value takes no new solution. `open`, `short`, and another kind of part (`C1=10ohm`) work too. EMerge and openEMS take the same option and solve again. [How](docs/howto.md#try-other-values-of-the-parts).
 - **The S-parameter file of a maker in place of a value:** `--part C1=c_maker.s2p`, or a field `S-parameters` on the part in KiCad. `.s1p` and `.s2p`, for parts with two pads, with mom25d; the other solvers are skipped with the reason. [Step by step, and what is left out](docs/parts.md).
@@ -18,8 +30,6 @@ What changed for the user, newest first. The rules for versions: [docs/releases.
 - **Corrected:** a part with two pads and no value of R, L or C, such as a diode, was a short circuit in mom25d. It is open now, as in EMerge and openEMS, and a warning names it. `--part D1=0.3pF` gives it a value.
 - **Corrected: connectors with a pin through the board.** The plated hole of a signal pin was taken for a connection to ground, in all solvers but EMerge and openEMS, and the line that mom25d puts behind a port could touch the ground pads beside the pin. Both shorted the port: a band-pass filter showed −70 dB where it passes. Holes whose net is not on the ground layer are left out now, and so is copper in the way of that line; a warning and a note say so.
 - **Corrected:** a report gave the number of triangles of mom25d as its unknowns.
-
-**What to solve again:** every board with a through-hole connector at a port, for it may have been wrong altogether; and everything that you compare with a new result of mom25d. With triangles \|dS\| changes by up to 0.03 on most circuits here (normal mesh, linear, no unit), more on slanted copper and on narrow filters. Studies solve their cases again by themselves. Boards with parts in mom25d. Results move a little, because mom25d finds the impedance of the port lines in another way when it has ports at the parts: \|dS\| up to 0.002 (linear, no unit) on [`lc-lowpass`](circuits/lc-lowpass/README.md), nothing in a metal box. Cases of a tolerance study or sweep of such a board are solved again by themselves. A board with a part without a value can change completely.
 
 ## 0.1.0, 2027-01-01
 

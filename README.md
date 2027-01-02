@@ -45,7 +45,7 @@ Lance is not an EM or circuit expert by any means, but has been using Sonnet and
 
 ## What you can rely on
 
-The first release is [0.1.0](CHANGELOG.md). This is the state of each part:
+The newest release is [0.2.0](CHANGELOG.md). This is the state of each part:
 
 | Part | State |
 | --- | --- |

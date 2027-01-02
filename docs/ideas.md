@@ -11,9 +11,9 @@ Work to pick up later, for us or for anybody who wants to help: [how to contribu
 
 ## Next, in this order
 
-Chosen by the maintainer on 2027-01-01 for 0.2.0. All else on this page waits.
+Chosen by the maintainer on 2027-01-01 for 0.2.0, and in it. What comes next is not chosen yet.
 
-1. **Parts after the field solver:** change a value, or take a maker's file, without solving again. [What works and the steps](parts.md#steps); steps 1 to 5 are built; 6 and 7 are proposals.
+1. **Done, 2027-01-01. Parts after the field solver:** change a value, or take a maker's file, without solving again. [What works and the steps](parts.md#steps); steps 1 to 5 are built; 6 and 7 are proposals.
 2. **Done, 2027-01-01. Small cells only where they are needed** in mom25d: [triangles](solver-notes.md#triangles-or-the-grid-in-mom25d).
 3. **Done, 2027-01-01. A Python script of the whole job** (the maintainer's idea): `rf-script`, and a button in the windows. [How](howto.md#the-whole-job-as-a-python-script). One ticks the steps; collecting what was done in `rf-start` was left out, as the simpler way does the same.
 4. **Done, 2027-01-01. Sweeps without small jumps:** one triangle mesh that [moves with the copper](solver-notes.md#triangles-or-the-grid-in-mom25d).

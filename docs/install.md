@@ -18,7 +18,7 @@ This also installs [the usual jobs by name](howto.md#the-usual-jobs-by-name): `r
 
 This needs [git](https://git-scm.com/downloads). No administrator rights. To remove it: `uv tool uninstall rfsolve`. It is not on PyPI yet, so `pip install rfsolve` does not find it.
 
-**This takes the newest state, not a release**; `rfsolve --version` names the commit. For a release, add its name: `…/rfdude_circuit_toolkit@v0.1.0`. [All releases](https://github.com/llascari/rfdude_circuit_toolkit/releases).
+**This takes the newest state, not a release**; `rfsolve --version` names the commit. For a release, add its name: `…/rfdude_circuit_toolkit@v0.2.0`. [All releases](https://github.com/llascari/rfdude_circuit_toolkit/releases).
 
 **Once a day `rfsolve` asks GitHub if there is a new version**, only at a terminal or in the window. It sends nothing about you or your files, and installs nothing. `rfsolve update --off` stops it.
 

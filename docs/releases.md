@@ -7,7 +7,7 @@ Decided by the maintainer on 2026-12-29, and built step by step. It has to be th
 | Thing | State |
 | --- | --- |
 | Neutral netlist, [`.rfnet`](rfnet.md): schematics | version 1, with rules 1 to 3 below, a [schema](schemas/rfnet-1.schema.json) and a sample in the tests |
-| Version, `rfsolve --version`, [`CHANGELOG.md`](../CHANGELOG.md) | built. The first release is 0.1.0, of 2027-01-01. In every report and written `.rfnet`; not shown in the windows yet |
+| Version, `rfsolve --version`, [`CHANGELOG.md`](../CHANGELOG.md) | built. The newest release is 0.2.0, of 2027-01-02; the first was 0.1.0, of 2027-01-01. In every report and written `.rfnet`; not shown in the windows yet |
 | Looking for a new version | built, on by default; the tests use a made-up server. Tried with the real release 0.1.0 on 2027-01-01: an older copy found it |
 | `circuit.toml`, `study.toml`, `sweep.toml`, job files of `convert` | version 1 each, with rules 1 to 3 below, a [schema](schemas/) and a sample in the tests. One reader for all: [`settings_file.py`](../rfsolve/core/settings_file.py) |
 | Layouts | one record in the middle, [`Layout`](../rfsolve/core/formats/records.py), but only in memory. No neutral file |
