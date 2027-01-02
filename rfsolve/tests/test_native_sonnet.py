@@ -148,7 +148,7 @@ class Private(unittest.TestCase):
     @unittest.skipUnless(shutil.which("pdftotext"), "needs pdftotext")
     def test_no_report_in_the_repository_has_results_of_commercial_programs(self):
         for f in (CORE.parents[1] / "circuits").glob("*/report.pdf"):
-            self.assertNotIn("this report holds results of", " ".join(subprocess.run(["pdftotext", f, "-"], capture_output=True, text=True).stdout.split()), f)
+            self.assertNotIn("this report holds results of", " ".join(subprocess.run(["pdftotext", "-enc", "UTF-8", f, "-"], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.split()), f)
 
 
 class Commands(Case):
