@@ -71,4 +71,4 @@ Open `filter.sonx` in Sonnet and run it. The layers, ports, reference planes, me
 
 ## What does not go over yet
 
-R, L and C components, edge vias, openings in the ground, two layers of lines and stripline. `rfsolve` says so and does not leave them out in silence. Old `.son` files: open them in Sonnet and save as `.sonx`. All limits: [from Sonnet](../rfsolve/README.md#start-from-a-sonnet-project), [to Sonnet](../rfsolve/README.md#to-sonnet).
+R, L and C from a Sonnet project (the way to Sonnet [works](parts.md#with-sonnet)), edge vias, openings in the ground, two layers of lines and stripline. `rfsolve` says so and does not leave them out in silence. Old `.son` files: open them in Sonnet and save as `.sonx`. All limits: [from Sonnet](../rfsolve/README.md#start-from-a-sonnet-project), [to Sonnet](../rfsolve/README.md#to-sonnet).

@@ -8,6 +8,7 @@ Dimension parameters (variables with a GeoVar) are only given their new value: e
 import hashlib
 import io
 import math
+import os
 import re
 import shlex
 from pathlib import Path
@@ -32,7 +33,7 @@ for f in %s; do
     d=${f%%/*}
     [ -n "$(find "$d" -maxdepth 1 -name '*.s[0-9]*p' -newer "$f")" ] && continue
     echo "$d"
-    (cd "$d" && em "${f##*/}") || echo "FAILED: $f"
+    (cd "$d" && { soncmd -clean "${f##*/}" 2>/dev/null; em "${f##*/}"; }) || echo "FAILED: $f"
 done
 """
 
@@ -367,17 +368,36 @@ class Native:
 
 # ---- the copies and their results
 
+def beside(native):
+    """{name: content} of the files that components of the project read, such as the S-parameters of a capacitor. A copy needs them too."""
+    out = {}
+    for e in (f for c in deep(native.p.geo, "Component") for f in children(c, "File")):
+        name = (e.text or "").strip()
+        if not name or Path(name).is_absolute():                            # that one is found from everywhere
+            continue
+        f = native.path.parent / name
+        if ".." in Path(name).parts or not f.is_file():
+            raise SystemExit("%s: a component reads %s, and %s. Put the file beside the project" % (native.path.name, name, "there is no such file" if not f.is_file() else "that is outside of the folder of the project"))
+        out[name] = f.read_bytes()
+    return out
+
+
 def collect(native, texts, out):
     """Write the copies, each in a folder of its own with the name of the original, and take the results that are there: {case: Touchstone file}."""
     folder, files = out / "sonnet", {}
     folder.mkdir(parents=True, exist_ok=True)
+    more = beside(native)
     for case, data in texts.items():
         here = folder / case
         here.mkdir(exist_ok=True)
-        file, key, mark = here / native.path.name, here / "key", hashlib.sha256(data).hexdigest()
+        file, key, mark = here / native.path.name, here / "key", hashlib.sha256(data + b"".join(more[n] for n in sorted(more))).hexdigest()
         if not file.exists() or (key.read_text() if key.exists() else hashlib.sha256(file.read_bytes()).hexdigest()) != mark:
             file.write_bytes(data)
         key.write_text(mark)
+        for n, content in more.items():                                     # older than the project, so that nobody takes one for a result
+            (here / n).parent.mkdir(parents=True, exist_ok=True)
+            (here / n).write_bytes(content)
+            os.utime(here / n, ns=(file.stat().st_mtime_ns - 10 ** 9,) * 2)
         got = [f for f in here.glob("*.s%dp" % native.nports) if f.stat().st_mtime_ns >= file.stat().st_mtime_ns]
         if len(got) > 1:
             raise SystemExit("%s holds more than one result: %s. Keep the one that counts." % (here, ", ".join(sorted(f.name for f in got))))

@@ -200,7 +200,7 @@ Lines, steps, tees and coupled lines have circuit models. What has none gets a n
 
 ### Solve a board with R, L and C
 
-Draw the parts in KiCad with their values. mom25d, EMerge and openEMS take them, the others are skipped; `--no-parts` solves the copper alone. [Rules](../rfsolve/README.md#rules-for-a-board), [example](../circuits/lc-lowpass/README.md).
+Draw the parts in KiCad with their values. mom25d, EMerge, openEMS and [Sonnet](parts.md#with-sonnet) take them, the others are skipped; `--no-parts` solves the copper alone. [Rules](../rfsolve/README.md#rules-for-a-board), [example](../circuits/lc-lowpass/README.md).
 
 ### Try other values of the parts
 

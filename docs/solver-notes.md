@@ -415,6 +415,9 @@ So give `--threads 4`, and on a Core Ultra try 2 as well. The cause is not measu
 
 ## Traps
 
+- **Sonnet accepts a component that it does not understand.** A project written by a program, with a wrong word for the kind of a component or of its terminal width, gives only a `Project File Warning`; em then solves something else and ends with status 0 (em 19.54.2026, 2027-01-02).
+  **What to do:** read the output of `em -v` for that warning. `rfsolve` takes it as a failure.
+- **Sonnet does not solve a project twice in the same folder:** `Project must be cleaned before it can be analyzed` (em 19.54.2026). Run `soncmd -clean my_filter.sonx` first; it takes away the saved data of that project, not the `.s2p` beside it. `rfsolve` does this for its own copies.
 - **openEMS must run long enough.** Stopping when the energy is down by 40 dB (1e-4) left a ripple of several dB in everything below −40 dB. `rfsolve`
   waits for 60 dB, for twice the time; `--quality fast` does not.
 - **Qucs-S stops its DC solution early.** With its usual `reltol` of 0.001 the node voltages looked right, but the capacitances of a transistor were those of an earlier step: \|S21\| of an oscillator at 1.1 GHz

@@ -1,13 +1,20 @@
 """A prepared board -> Sonnet project (.sonx, the XML format since version 19.5). Sonnet itself is not needed.
 
+R, L and C become Sonnet's own components (https://www.sonnetsoftware.com/support/doc_19.54/Topics/Components/Components.htm): em solves the copper with calibrated ports
+at the pads, and joins the part by circuit theory. A part that is only an R, L or C is an Ideal Component. One with the inductance and loss of its package, or with the file of a
+maker, is a Data File Component: a Touchstone file beside the project, so any model can stand there.
+The words in the file were found with em 19.54 on 2027-01-02. It takes an unknown word with a warning, or with none, and solves something else: see `solve_sonnet`.
+
 The schema is public: https://www.sonnetsoftware.com/schema/project/sonnet_project_file-1.0.xsd. The settings are those of a careful user: cells
 that follow the copper, edge mesh, ABS frequency sweep, ground and metal lid of real copper and never lossless, results moved to the port pads.
 """
 import math
+import re
 import time
+from html import escape
 
 import numpy as np
-from shapely.geometry import Polygon, box
+from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
 
 import design
@@ -22,11 +29,52 @@ def grid(values, lo, hi, fixed=None, near=0.002):
     return max(c for c, e in zip(sizes, worst) if e < max(near, 1.15 * min(worst)))
 
 
+IDEAL = {"R": ("RES", "OH", 1), "L": ("IND", "NH", 1e9), "C": ("CAP", "PF", 1e12)}
+
+OURS = "! A part between two ports, for the Sonnet project beside it. Written by rfsolve\n"
+
+
+def series(e, freqs):
+    """A part between two ports of 50 ohm, as Touchstone text. From its reflection at one port, which mom25d uses: every solver gets the same part."""
+    import part_values
+    g = part_values.reflection(e, freqs)
+    a, b = (1 + g) / (3 - g), 2 * (1 - g) / (3 - g)
+    return OURS + "# GHz S RI R 50\n" + "".join("%.9g %s\n" % (f / 1e9, " ".join("%.10g %.10g" % (x.real, x.imag) for x in (p, q, q, p))) for f, p, q in zip(freqs, a, b))
+
+
+def component(e, n, metal, cell, band, at, name):
+    """(a part as a component of Sonnet, {file: its text}). metal: the copper on the cells, seen from the corner of the box like the pads of e; at: a point as the file wants it."""
+    import part_values
+    import solverenv
+    k = "xy".index(e["ny"])
+    a, b = sorted(p[k] for p in e["pads"])
+    mid = (e["pads"][0][1 - k] + e["pads"][1][1 - k]) / 2
+    point = lambda u: (u, mid) if k == 0 else (mid, u)
+    gaps = [g for g in getattr(LineString([point(a), point(b)]).difference(metal), "geoms", [LineString([point(a), point(b)]).difference(metal)]) if g.length > 1e-6]
+    if len(gaps) != 1 or min(abs(c[k] - v) for c in gaps[0].coords for v in (a, b)) < 1e-6:
+        raise SystemExit("%s: Sonnet needs copper under both pads and one gap between them. Here %s" % (e["ref"], "the pads are joined" if not gaps else "there is none under a pad, or more than one gap"))
+    ends = sorted(c[k] for c in gaps[0].coords)
+    wide = max(1, round(abs(e["stop"][1 - k] - e["start"][1 - k]) / cell[1 - k])) * cell[1 - k]
+    has, files = solverenv.components(e, True) if not e.get("file") and not e.get("open") else {}, {}
+    if len(has) == 1 and all(has.values()):
+        kind, unit, scale = IDEAL[next(iter(has))]
+        head, inside = 'Type="%s" Name="%s" Id="%d" Units="%s"' % (kind, escape(e["ref"]), n, unit), "<Value>%.9g</Value>" % (next(iter(has.values())) * scale)
+    else:
+        file = "%s_%s.s2p" % (name, re.sub(r"[^\w.-]", "_", e["ref"]))
+        files[file] = series(e, np.linspace(band[0] * 1e9, band[1] * 1e9, 1001))
+        head, inside = 'Type="DATAFILE" Name="%s" Id="%d"' % (escape(e["ref"]), n), "<File>%s</File>" % escape(file)
+    # its ground floats: a part in series has none
+    corner = [at(*((u, mid + s * wide / 2) if k == 0 else (mid + s * wide / 2, u))) for u, s in zip(ends, (-1, 1))]
+    sides = ("LEFT", "RIGHT") if k == 0 else ("BOTTOM", "TOP")
+    pins = "".join('<Pin Type="STANDARD" Number="%d" PortNum="%%d" LevelNum="0" Orientation="%s"><TerminalWidth Type="CUST" Width="%.6g"/><Center>%s</Center></Pin>' % (i, side, 1000 * wide, at(*point(u)))
+                   for i, (side, u) in enumerate(zip(sides, ends), 1))
+    return ('<Component %s>%s<LabelPos>%s</LabelPos><SymbolBox>%s %s</SymbolBox><ShowPhysical On="FALSE"/><GndRef>FLOAT</GndRef>%s</Component>\n' % (head, inside, corner[0], *corner, pins), files)
+
+
 def text(d, band, points=201, cells=8, margin=None, air=None, smooth=False, thick=False, name="board", like=()):
     """(the project as text, facts about it). d: a design from `design.load`; band: (start, stop) in GHz.
-    like: other states of the same board, the nominal one first. All get the same cells and walls, on which the copper of all of them fits as well as it can."""
-    if d.parts:
-        raise SystemExit("The board has parts (%s). Only copper can go to Sonnet: --no-parts leaves them out." % ", ".join(d.parts))
+    like: other states of the same board, the nominal one first. All get the same cells and walls, on which the copper of all of them fits as well as it can.
+    The facts hold `files`, {name: text}: what belongs beside the project, for the parts of the board. Their names begin with `name`."""
     one = like[0] if like else d
     w = design.narrow(one)
     x0, y0, x1, y1 = one.bounds
@@ -88,6 +136,14 @@ def text(d, band, points=201, cells=8, margin=None, air=None, smooth=False, thic
                                   'Capacitance="0"/><Center>%s</Center></Port>' % (n, n, k, at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)))
         out.append('<PlanarPolygon MacroID="polygon%d" Id="%d"><Points>%s</Points>%s</PlanarPolygon>' % (
             i, i, " ".join(at(*q) for q in c), "<Objects>%s</Objects>" % "".join(inside) if inside else ""))
+    if d.parts and any("pads" not in e for e in d.model["lumped_elements"]):
+        raise SystemExit("The board has parts (%s). In a conversion only copper goes to Sonnet: leave them out, or use `rfsolve to-sonnet` on the KiCad board, which takes them." % ", ".join(d.parts))
+    parts, beside = [], {}
+    for n, e in enumerate(d.model.get("lumped_elements", []), 1):
+        here = dict(e, pads=[(x - wx0, y - wy0) for x, y in e["pads"]])
+        one, files = component(here, n, unary_union(metal), (dx, dy), band, at, name)
+        parts.append(one % (len(ports) + 2 * n - 1, len(ports) + 2 * n))
+        beside.update(files)
     if len(placed) != len(ports):
         raise SystemExit("Port %s found no edge of its own width at the wall." % ", ".join(str(n) for n in range(1, len(ports) + 1) if n not in placed))
     r8 = math.sqrt(math.pi / (8 * math.sin(math.pi / 4))) # corner of an octagon with the area of the round hole, for a drill of 2
@@ -120,11 +176,11 @@ def text(d, band, points=201, cells=8, margin=None, air=None, smooth=False, thic
         '<Level MacroID="lev0" MaterialName="Air" Number="0"><DielectricMaterialModel Thickness="%s"/><Objects><PlanarTechLayer MacroID="tl" Name="Copper" MaterialName="Copper"><ColorPattern Color="#c07030" Pattern="ltgrey"/>' % um(air),
         model, '<RoughnessModel BottomRoughness="%g" RoughnessOn="TRUE" TopRoughness="0"/>' % rough if rough else '<RoughnessModel RoughnessOn="FALSE"/>',
         '<PlanarMeshing EnableMesh="TRUE" FillType="RECTANGULAR"/><SubsectionMeshing XMin="1" XMax="100" YMin="1" YMax="100" EdgeMeshed="TRUE" DiagonalEdges="FALSE" '
-        'AnisotropicType="X_AND_Y"/><GLGMeshing GLG="FALSE"/><Objects>\n', "\n".join(out), '</Objects></PlanarTechLayer></Objects></Level>\n',
+        'AnisotropicType="X_AND_Y"/><GLGMeshing GLG="FALSE"/><Objects>\n', "\n".join(out), '</Objects></PlanarTechLayer>', *parts, '</Objects></Level>\n',
         *['<Level MacroID="lev%d" MaterialName="Board%d" Number="%d"><DielectricMaterialModel Thickness="%s"/></Level>\n' % (i + 1, i, i + 1, um(l["t"])) for i, l in enumerate(d.diel)],
         vias, '</Geometry>\n<Sweeps SweepVariables="FALSE"><Set MacroID="s" On="TRUE"><Frequencies><Sweep MacroID="fs" Type="SWEEP" On="TRUE" Adaptive="TRUE" '
         'Start="%.9g" Stop="%.9g" Step="%.9g"/></Frequencies></Set></Sweeps>\n' % (*band, (band[1] - band[0]) / (points - 1)),
         '<OutputFiles Folder="."><Files><File MacroID="o" Type="TOUCH" Name="$BASENAME.s%dp" UseInterpolatedData="TRUE" IncludeComments="FALSE" Precision="15" '
         'Parameter="S" Format="RI"><Terminations Type="STD" Single="TRUE"><Port Rp="50" Xp="0" Lp="0" Cp="0"/></Terminations></File></Files></OutputFiles>\n'
         '</SonnetProject>\n' % len(d.ports)])
-    return s, dict(cell=(dx, dy), cells=(nx, ny), moved=moved, off=off, box=(X, Y), cover=air, open=not d.box, planes=sides, short={k: l for k, l in short.items() if l > 1e-6}, across=w / max(dx, dy))
+    return s, dict(cell=(dx, dy), cells=(nx, ny), moved=moved, off=off, box=(X, Y), cover=air, open=not d.box, planes=sides, short={k: l for k, l in short.items() if l > 1e-6}, across=w / max(dx, dy), files=beside)

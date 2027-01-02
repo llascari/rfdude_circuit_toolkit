@@ -144,7 +144,10 @@ Another program can [call the translator with a neutral netlist](rfnet.md). To m
 
 ## Sonnet projects: what is left
 
-- **R, L and C with Sonnet:** a board with parts is skipped; `--no-parts` solves its copper. To do: write the parts into the project, or solve the copper with ports at the pads and add the parts afterwards, as mom25d does. Then a search for values of parts works too, with one solution.
+- **R, L and C with Sonnet, one solution for many values:** parts go over as [components](parts.md#with-sonnet), and each value is a full solution. With ports at the pads in place of the components, one solution would do for all values, as with mom25d.
+- **Components of a Sonnet project in the other solvers:** `from-sonnet` leaves them out and says so.
+- **Parts in `convert --to sonnet`:** refused, and the message names `to-sonnet`, which takes them. A converted layout does not keep the package and the pads of a part exactly enough.
+- **A part with a package as an R-L-C netlist in Sonnet,** in place of its `.s2p` file, so that its values can be edited there. Not tried yet.
 
 `rfsolve` [reads](../rfsolve/README.md#start-from-a-sonnet-project) and [writes](../rfsolve/README.md#to-sonnet) `.sonx`. Not yet:
 

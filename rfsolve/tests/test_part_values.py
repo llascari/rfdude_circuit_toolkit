@@ -200,7 +200,7 @@ class Field(unittest.TestCase):
                 by, d = self.parts(text=text, name=name, value=value)
                 self.assertEqual((pv.words(by["C1"]), pv.words(by["L1"])), ("c.s2p", "8.2 nH"))
                 self.assertFalse(any("No value" in w for w in d.warnings))
-                self.assertTrue(any("takes S-parameter files (C1)" in w for w in d.warnings))
+                self.assertTrue(any("take S-parameter files (C1)" in w for w in d.warnings))
 
     def test_the_option_goes_before_the_field_and_its_file_need_not_be_there(self):
         by, _ = self.parts(text="gone.s2p", values=["C1=4.7pF"])

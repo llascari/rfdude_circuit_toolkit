@@ -106,11 +106,22 @@ A file holds all that lay between the calibration planes of the maker. Look at t
 | | Value, `open`, `short` | S-parameter file | Another value |
 | --- | --- | --- | --- |
 | mom25d | added to the solved copper | yes | at once |
+| Sonnet, [if you have it](../README.md#if-you-have-sonnet) | [a component of Sonnet](#with-sonnet) | yes | solved again |
 | EMerge, openEMS | R, L and C in the field | skipped, with the reason | solved again |
 | Fieldforge, circuitRF, Hertzon | skipped, unless all parts are `open` or `--no-parts` is given | skipped | |
 
 To check a board with files by another method, give the parts values that are close, `--part C1=3.6pF`, and run `rf-compare`: that checks the copper, and the files are then the only thing that one solver alone has.
 A [translation](translate.md) to another program writes the value of the part and says so; a part with a file and no value that can be read is left out, with a message.
+
+### With Sonnet
+
+Each part becomes a component of the project, with Sonnet's own calibrated ports at the two pads. You can open the project and change it there.
+
+- **One ideal value** (R, L or C) is an ideal component, so its value can be edited in Sonnet.
+- **A part with a package, or with the file of its maker,** is a Data File component. Its file stands beside the project, for example `board_C1.s2p`, and belongs to it: copy both. Any model between two pads can take its place, for example a capacitor as R, L and C in series: replace the file, and solve again.
+- **The ground of a part floats,** so only the impedance from pad to pad counts, as in the other solvers.
+- **The gap between the pads is not in the result twice:** Sonnet takes away what its ports add, and the part is exactly its value or file. mom25d puts the part into a copper bridge over the gap, and the inductance of that bridge comes on top. Which of the two fits a real part depends on how the inductance of its package, or its file, was measured.
+- **Needed:** copper under both pads and one open gap between them. Otherwise `rfsolve` stops and names the part.
 
 ## Many values, and tolerances
 
@@ -128,7 +139,7 @@ Or with the mouse: `rf-tolerances --window` has a row for each R, L and C of the
 - **Values** need their unit: `3.3,3.9,4.7pF`, or start, stop and step. Tolerances are a percentage or a value: `5%`, `0.2pF`. Parts of the board with a file have no tolerance.
 - **Together with sizes:** in a sweep of a Qucs-S schematic or FreeCAD model, a name that is no size is looked for among the parts of its board. `--grid` solves every combination.
 - **Each design of a sweep is saved** as a circuit folder, `designs/C1-4.7pF/`: the board as it is, and the value under `[parts]` in its `circuit.toml`. So it can be solved with other solvers as it is.
-- **The other solvers** that take R, L and C work too, with a full solution for each case. Files are for mom25d only.
+- **The other solvers** that take R, L and C work too, with a full solution for each case. Files are for mom25d and Sonnet.
 
 To keep a value without a change of the board:
 

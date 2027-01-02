@@ -190,6 +190,8 @@ def losses(layout, key, allow=()):
             continue
         names = ", ".join(p.name for p in layout.parts) if k == "parts" else "%d" % len(layout.vias) if k == "vias" else solder_mask(layout.mask) if k == "mask" else ""
         what = "%s%s: %s cannot hold %s" % (k, " (%s)" % names if names else "", FORMATS[key].name, "them" if THINGS[k] and k != "mask" else "it")
+        if (key, k) == ("sonnet", "parts"):
+            what = what.replace("Sonnet cannot hold them", "they do not go over in a conversion. `rfsolve to-sonnet` on a KiCad board takes them along")
         if THINGS[k] and k not in allow:
             raise Refused(("%s. Without it this is another circuit. --allow %s leaves it out." if k == "mask" else "%s. Without them it is another circuit. --allow %s leaves them out.") % (what, k))
         if k == "mask":

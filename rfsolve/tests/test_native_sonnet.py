@@ -1,5 +1,6 @@
 """Tolerances and sweeps of a Sonnet project in its own format. Sonnet is not needed: a small project is written here, and made-up results stand for what it would save."""
 import difflib
+import math
 import os
 import re
 import shutil
@@ -196,6 +197,14 @@ import pathlib, re, sys
 if sys.argv[1] == "-version":
     print("Version: 19.0.1"); sys.exit()
 file = pathlib.Path(sys.argv[-1]); t = file.read_text()
+saved = file.parent / "sondata" / file.stem
+if saved.exists():
+    sys.exit("Project must be cleaned before it can be analyzed.")
+saved.mkdir(parents=True)
+if "<Value>13</Value>" in t:
+    print("Project File Warning.\nLine 7: Component: Value elment is missing.\n")
+for name in re.findall("<File>(.*?)</File>", t):
+    (file.parent / name).read_text()
 stub = re.search(r'Name="stub"[^>]*Value="([\d.]+)"', t)
 y = [float(v) for p in re.findall(r"<PlanarPolygon.*?</PlanarPolygon>", t, re.S) for v in re.findall(r"\([-\d.]+,([-\d.]+)\)", p)]
 edge = 7.5 - round(float(stub[1]), 1) if stub else 1e4 / (max(y) - min(y)) ** 0.75
@@ -205,6 +214,8 @@ m = [1 / (1 + (x / edge) ** 10) ** 0.5 for x in f]
 file.with_suffix(".s2p").write_text("# GHz S MA R 50\n" + "\n".join("%.9g 0 0 %.9g 0 %.9g 0 0 0" % (x, v, v) for x, v in zip(f, m)))
 """, encoding="utf-8")
         (self.dir / "bin/em").chmod(0o755)
+        (self.dir / "bin/soncmd").write_text("#!%s\n" % sys.executable + "import pathlib, shutil, sys\nassert sys.argv[1] == '-clean'\nshutil.rmtree(pathlib.Path('sondata') / pathlib.Path(sys.argv[2]).stem)\n", encoding="utf-8")
+        (self.dir / "bin/soncmd").chmod(0o755)
         p = mock.patch.dict(os.environ, PATH="%s%s%s" % (self.dir / "bin", os.pathsep, os.environ["PATH"]), SONNET_DIR="")
         p.start(), self.addCleanup(p.stop)
 
@@ -248,6 +259,92 @@ file.with_suffix(".s2p").write_text("# GHz S MA R 50\n" + "\n".join("%.9g 0 0 %.
         with mock.patch.dict(os.environ, PATH="/usr/bin:/bin"):
             said = self.rfsolve("run", board, "--solvers", "sonnet", "--quality", "fast", "--band", "0.5:6", ok=False)
         self.assertIn("no Sonnet on this computer", said)
+
+    def low_pass(self):
+        """The low-pass with three parts, in the folder of the test."""
+        (self.dir / "lc.kicad_pcb").write_bytes((CORE.parents[1] / "circuits/lc-lowpass/lc_lowpass.kicad_pcb").read_bytes())
+        return self.dir / "lc.kicad_pcb"
+
+    @SHELL
+    @KICAD
+    def test_parts_are_components_of_sonnet(self):
+        import skrf
+        self.em()
+        board, more = self.low_pass(), ("--solvers", "sonnet", "--quality", "fast", "--band", "0.5:4", "--points", "21")
+        self.assertRegex(self.rfsolve("run", board, *more), r"Sonnet \(MoM in a box\)")
+        here = self.dir / "lc_results/sonnet"
+        text = (here / "board.sonx").read_text(encoding="utf-8")
+        self.assertEqual(sorted(re.findall(r'<Component Type="DATAFILE" Name="(\w+)"', text)), ["C1", "L1", "L2"])
+        self.assertEqual(sorted(int(n) for n in re.findall(r'PortNum="(\d+)"', text)), [3, 4, 5, 6, 7, 8])
+        self.assertEqual(text.count('Orientation="BOTTOM"'), 1)                      # only C1 stands across the line
+        n = skrf.Network(str(here / "board_C1.s2p"))                                # 3.6 pF, its loss and 0.25 nH in series, between two ports of 50 ohm
+        w = 2 * math.pi * n.f
+        z = 100 * n.s[:, 0, 0] / n.s[:, 1, 0]
+        self.assertLess(max(abs(z.imag - (w * 0.25e-9 - 1 / (w * 3.6e-12)))), 0.01)
+        said = self.rfsolve("run", board, *more, "--part", "C1=" + str(here / "board_C1.s2p"), "--out", self.dir / "b")
+        self.assertNotIn("skipped: ", said)
+        again = skrf.Network(str(self.dir / "b/sonnet/board_C1.s2p"))
+        self.assertLess(abs(again.s - n.s).max(), 1e-4)                             # the file of a maker comes through as it was
+
+    @KICAD
+    def test_to_sonnet_does_not_replace_the_file_of_a_maker(self):
+        go = ("to-sonnet", self.low_pass(), "--band", "0.5:4", "--out", self.dir / "lc.sonx")
+        self.rfsolve(*go), self.rfsolve(*go, "--force")                              # its own files may be replaced
+        (self.dir / "lc_C1.s2p").write_text("# GHz S RI R 50\n")
+        self.assertIn("was not written by rfsolve", self.rfsolve(*go, "--force", ok=False))
+        self.assertEqual((self.dir / "lc_C1.s2p").read_text(), "# GHz S RI R 50\n")
+
+    @SHELL
+    @KICAD
+    def test_values_of_parts_are_swept_with_sonnet(self):
+        self.em()
+        go = ("sweep", self.low_pass(), "--band", "0.5:4", "--solver", "sonnet", "--quality", "fast", "--vary", "C1=3,4.2pF", "--no-mesh-check", "--solve")
+        self.assertIn("Report: ", self.rfsolve(*go))
+        here = self.dir / "lc_sweep/sonnet"
+        self.assertNotEqual((here / "C1-3pF_C1.s2p").read_text(), (here / "C1-4.2pF_C1.s2p").read_text())
+        self.assertNotIn("1/3", self.rfsolve(*go))                                  # all are solved
+        (here / "nominal_C1.s2p").unlink(), (here / "nominal.sonx").unlink()
+        self.assertRegex(self.rfsolve(*go), r"1/1  nominal +\d+ s")                  # solved again in the same folder
+
+    def test_an_ideal_part_keeps_its_value_in_the_project(self):
+        import write_sonnet
+        from shapely.geometry import box
+        str_ = lambda *p: str(p)
+        e = dict(ref="R1", ny="x", type="R", value=47.0, pads=[[1.0, 0.5], [3.0, 0.5]], start=[1.0, 0.2], stop=[3.0, 0.8])
+        text, files = write_sonnet.component(e, 1, box(0, 0, 1.5, 1).union(box(2.5, 0, 4, 1)), (0.1, 0.1), (1, 2), lambda x, y: "(%g,%g)" % (1000 * x, 1000 * y), "board")
+        self.assertIn('Type="RES"', text), self.assertIn("<Value>47</Value>", text), self.assertEqual(files, {})
+        self.assertIn("<Center>(1500,500)</Center>", text), self.assertIn("<Center>(2500,500)</Center>", text)
+        for other in (dict(e, open=True), dict(e, value=0.0)):                       # the old value of a part that is open does not come back
+            text, files = write_sonnet.component(other, 1, box(0, 0, 1.5, 1).union(box(2.5, 0, 4, 1)), (0.1, 0.1), (1, 2), str_, "board")
+            self.assertNotIn("<Value>", text)
+            self.assertEqual(files["board_R1.s2p"].splitlines()[2].split()[1:4], ["1", "0", "0"] if other.get("open") else ["0", "0", "1"])
+        for metal, words in ((box(0, 0, 4, 1), "joined"), (box(0, 0, 1.5, 1), "none under a pad")):
+            with self.assertRaisesRegex(SystemExit, words):
+                write_sonnet.component(e, 1, metal, (0.1, 0.1), (1, 2), str_, "board")
+
+    @SHELL
+    def test_a_warning_about_a_component_is_a_failure(self):
+        import sonnet_run
+        self.em()
+        file = self.project()
+        t = file.read_text(encoding="utf-8")
+        file.write_text(t.replace("</Objects>", "<Component><Value>13</Value></Component></Objects>", 1), encoding="utf-8")
+        self.assertIn("<Value>13", file.read_text(encoding="utf-8"))
+        self.assertIn("did not understand a component", self.rfsolve("study", file, "--tolerance", "er=0.1", "--solve", ok=False))
+
+    @SHELL
+    def test_the_files_of_components_go_along_with_the_copies(self):
+        self.em()
+        file, part = self.project(), self.dir / "cap.s2p"
+        t = file.read_text(encoding="utf-8")
+        file.write_text(t.replace("</Objects>", '<Component Type="DATAFILE" Name="C9"><File>cap.s2p</File></Component></Objects>', 1), encoding="utf-8")
+        go = ("study", file, "--tolerance", "er=0.1", "--solve")
+        self.assertIn("there is no such file", self.rfsolve(*go, ok=False))
+        part.write_text("# GHz S RI R 50\n1 0 0 1 0 1 0 0 0\n9 0 0 1 0 1 0 0 0\n")
+        self.assertIn("Report: ", self.rfsolve(*go))
+        self.assertNotIn("To solve", self.rfsolve(*go))
+        part.write_text("# GHz S RI R 50\n1 0 0 1 0 1 0 0 0\n8 0 0 1 0 1 0 0 0\n")
+        self.assertIn("To solve: nominal, er-low, er-high", self.rfsolve(*go))       # another part: all once more, in the same folders
 
     @SHELL
     @QUCS

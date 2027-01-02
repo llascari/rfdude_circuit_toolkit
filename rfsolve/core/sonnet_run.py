@@ -5,6 +5,7 @@ One case after the other. The run tells about itself as every other one (live.py
 import os
 import re
 import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -37,6 +38,19 @@ def result(file, alone):
     return found[0] if found else None
 
 
+def clean(em, file):
+    """Sonnet's own command takes away what em saved inside sondata/ for an earlier state of this project. Without it em refuses: "Project must be cleaned". The .sNp beside the project stays."""
+    tool = Path(em).with_name("soncmd" + Path(em).suffix)
+    if (file.parent / "sondata" / file.stem).exists() and tool.exists():
+        subprocess.run([str(tool), "-clean", file.name], cwd=file.parent, stdin=subprocess.DEVNULL, capture_output=True, timeout=120)
+
+
+def misread(log):
+    """Why a result does not count although em ended well, or None: it warns about a component that it did not understand, and solves the board with something else there."""
+    said = re.search(r"^\s*Line \d+:.*(?:Component|Width attribute).*", log.read_text(errors="replace"), re.M) if log.exists() else None
+    return "Sonnet did not understand a component of the project, and solved something else: " + " ".join(said[0].split())[:200] if said else None
+
+
 def solve(jobs, alone, out, s, todo, there, a, tell):
     """jobs: {case: project}. Returns ({case: its Touchstone file}, {case: why there is none})."""
     import study
@@ -52,12 +66,16 @@ def solve(jobs, alone, out, s, todo, there, a, tell):
             if run.wanted():
                 raise stop()
             run.write(now=case, since=t, failed=failed, took=took)
+            clean(em, file)
             p = limits.run([em, "-v", file.name], *(getattr(a, k, None) for k in ("memory", "minutes")), cwd=file.parent, log=file.with_name(file.stem + ".em.txt"), stop=lambda: run.wanted() == "now")
             if p.returncode == limits.STOPPED:
                 raise stop()
             got = result(file, alone)
             if p.returncode:
                 failed[case] = ((p.stderr.strip() or p.stdout.strip()).splitlines() or ["em ended with status %d" % p.returncode])[-1][:300]
+            elif why := misread(file.with_name(file.stem + ".em.txt")):
+                failed[case] = why
+                got and got.unlink()
             elif not got:
                 failed[case] = "em ended well, but saved no Touchstone file beside the project"
             else:

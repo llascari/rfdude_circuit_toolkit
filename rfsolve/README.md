@@ -339,7 +339,7 @@ It takes what `run` takes: a KiCad board, a circuit folder or a circuitRF layout
 - The ground and a metal lid are real copper too, never lossless.
 - Ports are at the walls, with reference planes at the pads. Two ports on one side must end at the same distance from the wall, because Sonnet has one plane for each side.
   A pad very close to the wall gets no plane, and a NOTE says so: Sonnet refuses it.
-- A board with R, L or C is refused; `--no-parts` leaves them out.
+- R, L and C become [components of Sonnet](../docs/parts.md#with-sonnet); `--no-parts` leaves them out. A part with a package or a file of its maker has a `.s2p` beside the project, which belongs to it.
 
 ## With Hertzon
 

@@ -261,7 +261,7 @@ def parts(model):
     for e in every:
         o.append("| %s | %s | %s |" % (e["ref"], part_values.words(e), "in the file" if e.get("file") and not e.get("open") else e.get("package") or "not known") + " %s |" % e.get("drawn", "the same") * other)
     o += [""] * bool(part_values.with_files(model))
-    o += ["- %s: `%s`, %d frequencies from %.4g to %.4g GHz%s. Only mom25d takes it." % (e["ref"], e["file"]["name"], len(e["file"]["ghz"]), e["file"]["ghz"][0], e["file"]["ghz"][-1], "".join("; " + n for n in e["file"]["notes"])) for e in part_values.with_files(model)]
+    o += ["- %s: `%s`, %d frequencies from %.4g to %.4g GHz%s. Only mom25d and Sonnet take it." % (e["ref"], e["file"]["name"], len(e["file"]["ghz"]), e["file"]["ghz"][0], e["file"]["ghz"][-1], "".join("; " + n for n in e["file"]["notes"])) for e in part_values.with_files(model)]
     return o + ["", "With a value, R and C have the inductance of the package in series, L and C a loss (0.1 and 0.03 ohm). In mom25d the parts are added to the solved copper with circuit theory; in EMerge and openEMS they are in the field."]
 
 

@@ -17,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 HOME = Path(os.environ.get("RFSOLVE_HOME", "~/.local/share/rfsolve")).expanduser()
 BOXED = ("mom25d", "fieldforge", "hertzon-fem", "sonnet")          # these can put the board in a closed metal box
 SOLVERS = ("openems", "emerge", "mom25d", "fieldforge", "circuitrf", "hertzon", "hertzon-fem", "sonnet")
-WITH_PARTS = ("openems", "emerge", "mom25d")             # these take R, L and C
+WITH_PARTS = ("openems", "emerge", "mom25d", "sonnet")             # these take R, L and C
 ON_REQUEST = ("hertzon-fem", "sonnet")                   # not part of --solvers all: slow, or with somebody's licence
 sys.path[:0] = [str(HERE)]
 from formats import gaps  # noqa: E402
@@ -75,8 +75,8 @@ def one(name, board_json, out, freqs, quality, threads=None):
     t = time.time()
     if d.parts and name not in WITH_PARTS:
         raise SystemExit("skipped: the board has R/L/C parts. --no-parts solves the copper alone")
-    if name != "mom25d" and (by := part_values.with_files(d.model)):
-        raise SystemExit("skipped: an S-parameter file stands for %s, and only mom25d takes one. A value does for all: --part %s=..." % (", ".join(e["ref"] for e in by), by[0]["ref"]))
+    if name not in ("mom25d", "sonnet") and (by := part_values.with_files(d.model)):
+        raise SystemExit("skipped: an S-parameter file stands for %s, and only mom25d and Sonnet take one. A value does for all: --part %s=..." % (", ".join(e["ref"] for e in by), by[0]["ref"]))
     if d.vias and (name == "fieldforge" or name.startswith("hertzon")):
         raise SystemExit("skipped: the board has vias, which are not connected to this solver yet")
     if name in ("fieldforge", "hertzon-fem") and design.shorted_port(d):
@@ -527,8 +527,14 @@ def cmd_to_sonnet(a):
         raise SystemExit("%s exists. --force writes it again." % out)
     with tempfile.TemporaryDirectory(prefix="rfsolve-sonnet-") as t:
         d = read(src, Path(t), a.ports, a.roughness, a.metal, not a.no_parts, values=getattr(a, "values", ()))
-    s, i = write_sonnet.text(d, (f[0] / 1e9, f[-1] / 1e9), a.points, a.cells, a.margin, a.air, thick=a.thick)
+    s, i = write_sonnet.text(d, (f[0] / 1e9, f[-1] / 1e9), a.points, a.cells, a.margin, a.air, thick=a.thick, name=out.stem)
+    for f in i["files"]:
+        if (out.parent / f).exists() and not (out.parent / f).read_text(encoding="utf-8", errors="replace").startswith(write_sonnet.OURS):
+            raise SystemExit("%s is there and was not written by rfsolve. It would be replaced: give --out another name" % (out.parent / f))
     out.write_text(s, encoding="utf-8")
+    for f, t in i["files"].items():
+        (out.parent / f).write_text(t, encoding="utf-8")
+        print("%s belongs beside it: a part with its package, or the file of its maker" % f)
     print("%s: box %.6g x %.6g mm, %s %.4g mm above the board, %d x %d cells of %.4g x %.4g mm, %.1f across the narrow lines; copper moved up to %.2g mm to the grid" % (
         out.name, *i["box"], "open top" if i["open"] else "cover", i["cover"], *i["cells"], *i["cell"], i["across"], i["moved"]))
     if i["short"]:

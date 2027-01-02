@@ -475,11 +475,13 @@ def for_sonnet(s, todo, boards, d, out, tell, like=None):
     a, b = (float(x) for x in s["band"].split(":"))
     mark = lambda t: hashlib.sha256(re.sub("<Date>.*?</Date>", "", t).encode()).hexdigest()       # what is solved, whatever wrote it
     for name, _ in todo:
-        text, i = write_sonnet.text(boards[name], (a, b), s["points"], cells, like=every)
+        text, i = write_sonnet.text(boards[name], (a, b), s["points"], cells, like=every, name=name)
         file, same = folder / (name + ".sonx"), folder / (name + ".key")
-        key = mark(text)
+        key = mark(text + "".join(i["files"][f] for f in sorted(i["files"])))
         was = None if not file.exists() else same.read_text() if same.exists() else mark(file.read_text(encoding="utf-8", errors="replace"))      # projects copied without their .key
         if was != key:
+            for f, t in i["files"].items():
+                (folder / f).write_text(t, encoding="utf-8")
             file.write_text(text, encoding="utf-8")
         same.write_text(key)
         got = [f for f in folder.glob(name + ".s*p") if f.stat().st_mtime >= file.stat().st_mtime]
