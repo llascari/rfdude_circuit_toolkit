@@ -19,7 +19,7 @@ class Windows(test_window.Base):
         return w
 
     def circuit(self, name):
-        shutil.copytree(CIRCUITS / name, self.dir / name, ignore=shutil.ignore_patterns("*_results", "*_study", "*_sweep", "native", "source"))
+        shutil.copytree(CIRCUITS / name, self.dir / name, ignore=shutil.ignore_patterns("*.lck", "*_results", "*_study", "*_sweep", "native", "source"))
         return self.dir / name
 
     @KICAD

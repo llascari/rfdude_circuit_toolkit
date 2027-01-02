@@ -238,7 +238,7 @@ class Form(test_window.Base):
         w = self.open("solve")
         self.wait(w)
         self.assertIn("Choose a design", w.instead)
-        shutil.copytree(CIRCUITS / "open-stub", self.dir / "stub", ignore=shutil.ignore_patterns("native", "report.pdf"))
+        shutil.copytree(CIRCUITS / "open-stub", self.dir / "stub", ignore=shutil.ignore_patterns("*.lck", "native", "report.pdf"))
         before = sorted(self.dir.rglob("*"))
         w.text["file"].set(str(self.dir / "stub"))
         self.wait(w)
@@ -337,7 +337,7 @@ class Form(test_window.Base):
 
     @KICAD
     def test_look_runs_both_commands_and_finds_the_picture(self):
-        shutil.copytree(CIRCUITS / "open-stub", self.dir / "open stub")
+        shutil.copytree(CIRCUITS / "open-stub", self.dir / "open stub", ignore=shutil.ignore_patterns("*.lck"))
         here = os.getcwd()
         os.chdir(self.dir), self.addCleanup(os.chdir, here)
         w = self.open("look", file=str(self.dir / "open stub"))
@@ -352,7 +352,7 @@ class Form(test_window.Base):
 
     @MOM25D
     def test_solve_ends_with_a_report_and_stop_stops(self):
-        shutil.copytree(CIRCUITS / "open-stub", self.dir / "stub", ignore=shutil.ignore_patterns("report.pdf", "native"))
+        shutil.copytree(CIRCUITS / "open-stub", self.dir / "stub", ignore=shutil.ignore_patterns("*.lck", "report.pdf", "native"))
         w = self.open("solve", file=str(self.dir / "stub"))
         w.extra.set("--quality fast --points 11")
         w.buttons["go"].invoke()

@@ -306,6 +306,7 @@ file.with_suffix(".s2p").write_text("# GHz S MA R 50\n" + "\n".join("%.9g 0 0 %.
         (here / "nominal_C1.s2p").unlink(), (here / "nominal.sonx").unlink()
         self.assertRegex(self.rfsolve(*go), r"1/1  nominal +\d+ s")                  # solved again in the same folder
 
+    @KICAD
     def test_an_ideal_part_keeps_its_value_in_the_project(self):
         import write_sonnet
         from shapely.geometry import box

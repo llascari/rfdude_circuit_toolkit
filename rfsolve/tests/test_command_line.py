@@ -113,7 +113,7 @@ class Shown(test_window.Base):
 
     @KICAD
     def test_the_window_for_tolerances_and_sizes(self):
-        shutil.copytree(CIRCUITS / "shorted-stubs", self.dir / "stubs", ignore=shutil.ignore_patterns("*_results", "*_study", "*_sweep", "native", "source"))
+        shutil.copytree(CIRCUITS / "shorted-stubs", self.dir / "stubs", ignore=shutil.ignore_patterns("*.lck", "*_results", "*_study", "*_sweep", "native", "source"))
         for kind, read in (("study", study_settings), ("sweep", sweep_settings)):
             w = study_window.Window(self.root, self.dir / "stubs", mode=kind)
             self.wait(w)

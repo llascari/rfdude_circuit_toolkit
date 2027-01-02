@@ -65,7 +65,7 @@ class Base(unittest.TestCase):
     def study(self, seconds=0.5, *more):
         """A study of two parameters: nominal, four limits, the mesh check."""
         if not (self.dir / "stub").exists():
-            shutil.copytree(CIRCUITS / "open-stub", self.dir / "stub", ignore=shutil.ignore_patterns("native", "report.pdf", "*_study", "*_sweep", "*_results"))
+            shutil.copytree(CIRCUITS / "open-stub", self.dir / "stub", ignore=shutil.ignore_patterns("*.lck", "native", "report.pdf", "*_study", "*_sweep", "*_results"))
         self.out = self.dir / "stub/open_stub_study"
         return self.start("study", "stub", "--tolerance", "height=5%", "--tolerance", "er=0.05", *more, seconds=seconds)
 
@@ -176,7 +176,7 @@ class Runs(Base):
 @QUCS
 class Sweeps(Base):
     def test_a_variant_becomes_a_new_design(self):
-        shutil.copytree(CIRCUITS / "shorted-stubs", self.dir / "stubs", ignore=shutil.ignore_patterns("*_study", "*_sweep", "*_results", "native", "report.pdf"))
+        shutil.copytree(CIRCUITS / "shorted-stubs", self.dir / "stubs", ignore=shutil.ignore_patterns("*.lck", "*_study", "*_sweep", "*_results", "native", "report.pdf"))
         p = self.start("sweep", "stubs", "--vary", "Ls=8,8.4mm", "--only", "Ls", "--band", "0.5:6", "--no-mesh-check", seconds=0.1)
         said = p.communicate(timeout=90 * PATIENCE)[0]
         self.assertEqual(p.returncode, 0, said)

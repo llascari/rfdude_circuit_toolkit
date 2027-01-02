@@ -44,8 +44,6 @@ def series(e, freqs):
 
 def component(e, n, metal, cell, band, at, name):
     """(a part as a component of Sonnet, {file: its text}). metal: the copper on the cells, seen from the corner of the box like the pads of e; at: a point as the file wants it."""
-    import part_values
-    import solverenv
     k = "xy".index(e["ny"])
     a, b = sorted(p[k] for p in e["pads"])
     mid = (e["pads"][0][1 - k] + e["pads"][1][1 - k]) / 2
@@ -55,7 +53,10 @@ def component(e, n, metal, cell, band, at, name):
         raise SystemExit("%s: Sonnet needs copper under both pads and one gap between them. Here %s" % (e["ref"], "the pads are joined" if not gaps else "there is none under a pad, or more than one gap"))
     ends = sorted(c[k] for c in gaps[0].coords)
     wide = max(1, round(abs(e["stop"][1 - k] - e["start"][1 - k]) / cell[1 - k])) * cell[1 - k]
-    has, files = solverenv.components(e, True) if not e.get("file") and not e.get("open") else {}, {}
+    has, files = {}, {}
+    if not e.get("file") and not e.get("open"):
+        import solverenv                                     # of RFsim, not in the small installation
+        has = solverenv.components(e, True)
     if len(has) == 1 and all(has.values()):
         kind, unit, scale = IDEAL[next(iter(has))]
         head, inside = 'Type="%s" Name="%s" Id="%d" Units="%s"' % (kind, escape(e["ref"]), n, unit), "<Value>%.9g</Value>" % (next(iter(has.values())) * scale)

@@ -296,7 +296,7 @@ class Board(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "skipped: on the grid of Fieldforge .* behind port P2, closer than half the board height"):
             solve_fieldforge.solve(line(0.26), np.array([1e9, 2e9]), self.dir, "fast")
         near = self.dir / "near"                                            # a circuit whose walls are 0.01 mm behind its ports
-        shutil.copytree(ROOT.parent / "circuits/open-stub", near, ignore=shutil.ignore_patterns("*results*"))
+        shutil.copytree(ROOT.parent / "circuits/open-stub", near, ignore=shutil.ignore_patterns("*.lck", "*results*"))
         ports = main.read(near / "open_stub.kicad_pcb", self.dir / "walls", None).ports
         x = [p["x"] for p in ports]
         (near / "circuit.toml").write_text((near / "circuit.toml").read_text() + "\n[box]\nwalls = [%r, %r, %r, %r]\ncover = 5\n" % (min(x) - 0.01, ports[0]["y"] - 30, max(x) + 0.01, ports[0]["y"] + 30))
