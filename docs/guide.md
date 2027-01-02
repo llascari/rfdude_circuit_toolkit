@@ -10,7 +10,7 @@ rf-start                       # also in the menu of the desktop: "rfsolve: star
 
 ![The start window with a design, its copper and the jobs](images/window-start.png)
 
-1. **Choose a design:** a file of KiCad, Sonnet, Genesys, Qucs-S, circuitRF or LTspice, a DXF, or a [circuit folder](../circuits/README.md). To practise, take `circuits/shorted-stubs`. The pictures on this page are made with it and with the examples.
+1. **Choose a design:** a file of KiCad, Sonnet, Genesys, Qucs-S, circuitRF or LTspice, a DXF, or a [circuit folder](../circuits/README.md). To practise, take `circuits/shorted-stubs`. The pictures on this page are made with it and with the examples. **Last used** lists the ten designs that you last clicked a job for. The list stays on this computer, and **Forget all** in it clears it.
 2. **Look at it.** The copper appears on the right, with the stackup and the impedance at each port below it: exactly what the solvers will get. Nothing is solved yet.
 3. **Click a job.** It opens in a window of its own, with the design filled in. A grey job cannot take this kind of file.
 

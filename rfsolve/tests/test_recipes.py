@@ -352,6 +352,37 @@ class Form(test_window.Base):
         self.assertEqual(w.command("translate")[3:], ["--form", "--height", "20mil", "--er", "3.66"])
         self.wait(w)
 
+    def test_the_start_window_knows_the_designs_used_last(self):
+        made = [self.dir / ("%d.dxf" % i) for i in range(12)]
+        for f in made:
+            f.write_text("")
+        w = start_window.Window(self.root)
+        self.assertEqual(str(w.buttons["last"].cget("state")), "disabled")
+        labels = lambda: [w.menu.entrycget(i, "label") for i in range(w.menu.index("end") + 1) if w.menu.type(i) == "command"]
+        with mock.patch.object(start_window.subprocess, "Popen") as p:
+            p.return_value.poll.return_value = None
+            w.text["file"].set(str(self.dir / "none.dxf")), w.start("look")                      # no design: nothing to keep
+            self.assertEqual(start_window.last(), [])
+            for f in (*made, made[5]):
+                w.text["file"].set(str(f)), w.start("look")
+        self.assertEqual(start_window.last(), [str(made[i]) for i in (5, 11, 10, 9, 8, 7, 6, 4, 3, 2)])
+        self.assertEqual(str(w.buttons["last"].cget("state")), "normal")
+        made[11].unlink()
+        w.fill()
+        self.assertEqual((len(labels()), labels()[-1]), (10, "Forget all"))                      # nine that are there
+        self.assertTrue(labels()[1].startswith("10.dxf   in "))
+        w.menu.invoke(1)
+        self.assertEqual(w.text["file"].get(), str(made[10]))
+        with mock.patch("tkinter.filedialog.askopenfilename", return_value="") as ask:
+            w.buttons["browse"].configure(state="normal")
+            w.browse()
+            self.assertEqual(ask.call_args[1]["initialdir"], str(self.dir))
+        w.menu.invoke("end")
+        self.assertEqual((start_window.last(), str(w.buttons["last"].cget("state"))), ([], "disabled"))
+        start_window.LAST.write_text("{broken")
+        self.assertEqual(start_window.last(), [])
+        w.started.clear(), w.close_preview()
+
     def test_the_start_window_starts_programs_and_says_why_one_did_not_open(self):
         w = start_window.Window(self.root)
         with mock.patch.object(w, "command", return_value=["do", "nothing"]):

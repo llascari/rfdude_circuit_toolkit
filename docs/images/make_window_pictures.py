@@ -235,8 +235,10 @@ def drawn(root, w, limit=120):
 
 def start(root):
     import start_window
+    start_window.LAST = Path.cwd() / "last-designs.json"                     # not the designs of the person who works here
     circuit("shorted-stubs")
     root.geometry("1240x700+0+0")
+    start_window.remember("shorted-stubs")
     w = start_window.Window(root, "shorted-stubs")
     root.update()
     drawn(root, w)

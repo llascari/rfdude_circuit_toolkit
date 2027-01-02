@@ -18,7 +18,7 @@ Chosen by the maintainer on 2027-01-01 for 0.2.0, and in it. What comes next is 
 3. **Done, 2027-01-01. A Python script of the whole job** (the maintainer's idea): `rf-script`, and a button in the windows. [How](howto.md#the-whole-job-as-a-python-script). One ticks the steps; collecting what was done in `rf-start` was left out, as the simpler way does the same.
 4. **Done, 2027-01-01. Sweeps without small jumps:** one triangle mesh that [moves with the copper](solver-notes.md#triangles-or-the-grid-in-mom25d).
 
-Put off on the same day: the windows and KiCad boards on Windows; designs used last in `rf-start`; two runs side by side in the browser.
+Put off on the same day: the windows and KiCad boards on Windows; two runs side by side in the browser.
 
 The published circuits are by L. Lascari, on <https://www.rfdude.com/pubs> and
 <https://www.rfdude.com/downloads>.

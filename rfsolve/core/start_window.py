@@ -2,6 +2,7 @@
 
 The jobs are those of recipes.RECIPES. Each runs as a program of its own, so that it goes on when this window is closed.
 """
+import json
 import os
 import shlex
 import subprocess
@@ -12,9 +13,39 @@ from pathlib import Path
 import form_window
 import recipes
 from form_window import GREY, RED
+from versions import HOME
 
 HERE = Path(__file__).resolve().parent
 JOBS = [n for n in recipes.RECIPES if n not in ("window", "start")]                               # rf-window is the window of rf-translate
+
+LAST, KEEP = HOME / "last-designs.json", 10                                                       # only on this computer
+
+
+def last():
+    """The designs used last, newest first. One that is not there now, such as on a USB drive, stays in the file."""
+    try:
+        found = json.loads(LAST.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    return [f for f in found if isinstance(f, str)] if isinstance(found, list) else []
+
+
+def remember(file):
+    """No error if it cannot be written: the list is only a help."""
+    file = str(Path(file).resolve())
+    new = LAST.with_name("%s.%d" % (LAST.name, os.getpid()))
+    try:
+        LAST.parent.mkdir(parents=True, exist_ok=True)
+        new.write_text(json.dumps([file, *(f for f in last() if f != file)][:KEEP], indent=1), encoding="utf-8")
+        os.replace(new, LAST)
+    except OSError:
+        new.unlink(missing_ok=True)
+
+
+def named(file):
+    """A design as the menu shows it: its name first, then where it is."""
+    f, home = Path(file), Path.home()
+    return "%s   in %s" % (f.name, Path("~") / f.parent.relative_to(home) if f.parent.is_relative_to(home) else f.parent)
 
 
 class Window(form_window.Previewed):
@@ -40,6 +71,10 @@ class Window(form_window.Previewed):
         for key, label, do in (("browse", "File …", self.browse), ("folder", "Circuit folder …", self.browse_folder)):
             self.buttons[key] = ttk.Button(b, text=label, command=do)
             self.buttons[key].pack(side="left", padx=(0, 4))
+        self.buttons["last"] = ttk.Menubutton(b, text="Last used")
+        self.buttons["last"].pack(side="left")
+        self.menu = tk.Menu(self.buttons["last"], tearoff=False, postcommand=self.fill)
+        self.buttons["last"].configure(menu=self.menu, state="normal" if last() else "disabled")
         ttk.Label(f, text="2. Click what to do with it", font=("TkDefaultFont", 11, "bold")).grid(row=20, column=0, columnspan=3, sticky="w", pady=(16, 4))
         jobs = ttk.Frame(f)
         jobs.grid(row=21, column=0, columnspan=3, sticky="nsew")
@@ -59,7 +94,34 @@ class Window(form_window.Previewed):
             self.buttons[k].pack_forget()
         self.edited()
 
-    browse, browse_folder = form_window.Window.browse, form_window.Window.browse_folder
+    def choose(self, ask, **more):
+        """The dialog begins at the chosen design, or at the one used last."""
+        at = next((Path(f).parent for f in (self.known().get("file"), *last()) if f and Path(f).exists()), None)
+        f = ask(parent=self.root, **({"initialdir": str(at.resolve())} if at else {}), **more)
+        if f:
+            self.text["file"].set(f)
+
+    def browse(self):
+        from tkinter import filedialog
+        self.choose(filedialog.askopenfilename, filetypes=[("All files", "*")])
+
+    def browse_folder(self):
+        from tkinter import filedialog
+        self.choose(filedialog.askdirectory)
+
+    def fill(self):
+        """The menu, new each time it opens: another start window may have added to it."""
+        self.menu.delete(0, "end")
+        for f in last():
+            if Path(f).exists():
+                self.menu.add_command(label=named(f), command=lambda f=f: self.text["file"].set(f))
+        if self.menu.index("end") is not None:
+            self.menu.add_separator()
+        self.menu.add_command(label="Forget all", command=self.forget)
+
+    def forget(self):
+        LAST.unlink(missing_ok=True)
+        self.buttons["last"].configure(state="disabled")
 
     def say(self, text, wrong=False):
         self.status.configure(text=text, foreground=RED if wrong else GREY)
@@ -98,6 +160,9 @@ class Window(form_window.Previewed):
     def start(self, name, form=False):
         c, file = self.command(name, form), self.known().get("file")
         folder = (Path(file) if Path(file).is_dir() else Path(file).resolve().parent) if file else Path.cwd()       # where files without a path go: started from a menu, here is the home folder
+        if file and not recipes.wrong(self.recipe, recipes.DESIGN, file, self.known()):
+            remember(file)
+            self.buttons["last"].configure(state="normal" if last() else "disabled")
         said = tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace")
         self.started.append((name, subprocess.Popen([sys.executable, str(HERE / "main.py"), *c], cwd=folder, stdin=subprocess.DEVNULL, stdout=said, stderr=said, env=dict(os.environ, PYTHONUTF8="1"), start_new_session=True), said))
         self.say("Opening: rfsolve %s" % shlex.join(c))

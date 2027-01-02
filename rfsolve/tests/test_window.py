@@ -59,6 +59,9 @@ class Base(unittest.TestCase):
         t = tempfile.TemporaryDirectory()
         self.addCleanup(t.cleanup)
         self.dir = Path(t.name).resolve()
+        import start_window
+        p = mock.patch.object(start_window, "LAST", self.dir / "used/last-designs.json")           # never the list of the person who works here
+        p.start(), self.addCleanup(p.stop)
         self.root = tk.Tk()
         self.root.geometry("1400x900+0+0")
         self.addCleanup(self.root.destroy)
