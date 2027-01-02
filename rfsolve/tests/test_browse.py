@@ -224,7 +224,7 @@ import pathlib, sys, time
 file = pathlib.Path(sys.argv[-1]); case = file.resolve().parent.name
 print("em", case, flush=True)
 for i in range(10):
-    time.sleep(%%s / 10)
+    time.sleep((min(%%s, 1) if case == "nominal" else %%s) / 10)
 if case == %%r:
     print("No licence was found", file=sys.stderr); sys.exit(1)
 best = {"er-low": -1.5, "er-high": -1.2}.get(case, -1)
@@ -249,7 +249,7 @@ class Em(test_window.Base):
         p.start(), self.addCleanup(p.stop)
 
     def em(self, seconds, broken=""):
-        (self.dir / "bin/em").write_text(EM % (seconds, broken))
+        (self.dir / "bin/em").write_text(EM % (seconds, seconds, broken))
         (self.dir / "bin/em").chmod(0o755)
 
     def go(self, *more):
@@ -298,7 +298,7 @@ class Em(test_window.Base):
 
     def test_the_button_in_the_browser(self):
         self.go()
-        self.em(1)
+        self.em(120)                                                                        # the first case is quick, the next one works until it is stopped: on a slow computer too
         with mock.patch.object(browse_window, "LOOK", 100):
             w = browse_window.Window(self.root, self.out)
             self.assertIn("WAITING FOR SONNET", w.badge.cget("text"))
