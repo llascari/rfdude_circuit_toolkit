@@ -2,6 +2,10 @@
 
 What changed for the user, newest first. The rules for versions: [docs/releases.md](docs/releases.md).
 
+## 0.3.0, not released yet
+
+Nothing yet.
+
 ## 0.2.0, 2027-01-02
 
 Put in another value for a part without solving again, tolerances without jumps, and a mesh that follows slanted copper.
