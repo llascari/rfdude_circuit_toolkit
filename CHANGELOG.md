@@ -6,6 +6,7 @@ What changed for the user, newest first. The rules for versions: [docs/releases.
 
 - **Find the size for a wanted band edge:** `rf-target my_filter.sch 4:8 L1=7:9mm "S21 -3 dB falling = 5.6"`, or `rfsolve sweep --goal`. It solves the ends of the range and a few values between them, and the report has the answer on top. For named sizes of a schematic or a FreeCAD model, and for R, L and C of a board. [How](docs/howto.md#find-the-size-for-a-wanted-band-edge). After an update from Git, `install.sh` makes the new command; until then `rfsolve do target` is the same.
 - **EMerge 3.1.1** is the tested version; `rfsolve/install.sh` gets it. On eight circuits it gives the same results as 3.1.0, in 4 to 14 % less time. Nothing has to be solved again. [More](docs/updates.md#moved).
+- **`rfsolve trial` no longer blames a new version for an old error.** A value of others that the version before missed by as much does not give LOOK any more; the report names it. [The answers](docs/updates.md).
 
 ## 0.2.0, 2027-01-02
 

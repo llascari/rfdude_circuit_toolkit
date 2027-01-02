@@ -1901,6 +1901,29 @@ class Versions(unittest.TestCase):
         self.assertEqual([verdict(r) for r in ([row(), row(ds=None, why="timeout")], [row(ds=None, why="no", worked=False)])], ["BROKEN"] * 2)
         self.assertEqual(verdict([row(), row(ds=None, why="memory", worked=False)]), "good")           # the old one could not do it either
 
+    def test_a_value_that_was_missed_before_too_does_not_count_against_the_new_version(self):
+        from trial import no_further
+        v = lambda off, inside=False: [("text", off, inside)]
+        for before, now, want in ((v(1.8), v(1.8), True), (v(1.8), v(-1.2), True), (v(1.8), v(1.84), True), (v(1.8), v(1.9), False), (v(-1.8), v(2.5), False),
+                                  (v(0.9, True), v(1.1), False), (None, v(1.8), False), (None, v(0.1, True), True),
+                                  (v(None), v(None), True), (v(None), v(3.0), True), (v(1.8), v(None), False)):
+            self.assertEqual(no_further(before, now), want, (before, now))
+        self.assertFalse(no_further(v(1.8) + v(0.1, True), v(1.8) + v(1.1)))    # each value by itself
+
+    def test_a_trial_names_the_values_that_both_versions_miss(self):
+        import trial
+        import truth
+        net = types.SimpleNamespace(s=np.zeros((2, 2, 2)), f=np.arange(2))
+        for now, want in ((1.8, "good"), (2.4, "LOOK")):
+            off = iter((1.8, now))
+            with tempfile.TemporaryDirectory() as t, mock.patch.object(trial, "PLACE", Path(t)), mock.patch.object(trial, "numbers", return_value={}), \
+                    mock.patch.object(trial, "new_home", return_value=types.SimpleNamespace(stdout="", stderr="")), \
+                    mock.patch.object(trial, "solve", side_effect=lambda home, *_: (net, "EMerge 1" if home == Path("real") else "EMerge 2", 3.0)), \
+                    mock.patch.object(truth, "values", side_effect=lambda *_: [("S21 -3 dB: 5.6 GHz", next(off), False)]), contextlib.redirect_stdout(io.StringIO()):
+                found, lines = trial.one("EMerge", "2", "", types.SimpleNamespace(circuits="patch-gerber", minutes=1), Path("real"))
+            self.assertEqual(found, want)
+            self.assertEqual("- patch-gerber, emerge: S21 -3 dB: 5.6 GHz" in lines, want == "good")
+
     def test_a_trial_stops_at_the_first_failure_of_the_new_one(self):
         import trial
         import versions

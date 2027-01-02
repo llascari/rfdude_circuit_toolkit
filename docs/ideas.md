@@ -64,8 +64,6 @@ Version, changelog, look for updates, the package and the rules for `.rfnet` and
 
 [Built](updates.md) on 2026-12-31: results name their versions, and `rfsolve trial` compares a new release with the tested one. Left: openEMS, KiCad, Qucs-S and Qucs-RFlayout, which are written down but not tried.
 
-**The verdict of `rfsolve trial`:** a result outside the limits of the values of others gives LOOK, also when the version before had exactly the same number. So EMerge cannot be "good" on `patch-gerber` or `lowpass-sheen` (seen with 3.1.1). It should say LOOK only when the new version is further away.
-
 ## Palace, a 3D finite element solver for chips (not installed)
 
 [Palace](https://github.com/awslabs/palace) (Apache-2.0, from AWS) is a 3D finite element solver for computational electromagnetics, the one that V. Mühlhaus uses with [gds2palace](related-repos.md) for chip layouts in GDSII. Checked on 2026-12-30 from its public repository and on the lab computers:

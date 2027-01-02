@@ -21,6 +21,7 @@ SOLVED = {"circuitRF": ("circuitrf",), "Hertzon": ("hertzon",), "EMerge": ("emer
 OURS = {"circuitRF": ("share/circuitRF", "bin/circuitrf", "bin/circuitRF"), "Hertzon": ("share/hertzon", "bin/hertzon", "bin/hertzon-cli"), "EMerge": ("share/rfsolve/emerge",),
         "mom25d": ("share/rfsolve/main",), "Fieldforge": ("share/rfsolve/main",), "RFsim": ("share/rfsolve/rfsim",)}     # what a new one replaces, below ~/.local
 SMALL = 0.005                                                            # |dS| that needs no explanation: docs/updates.md
+SAME = 0.05                                                              # % in frequency: errors against the values of others are printed with one digit
 
 
 def numbers(name, new):
@@ -91,8 +92,21 @@ def solve(home, circuit, solver, to, minutes):
     return skrf.Network(str(f)), r["version"], r["seconds"]
 
 
+def no_further(before, now):
+    """Is each value of others met inside its limit, or missed by no more than the version before missed it? before, now: truth.values(); before is None without a result."""
+    for i, (_, off, inside) in enumerate(now):
+        if inside:
+            continue
+        if before is None or before[i][2]:                               # the version before was inside, or nobody knows
+            return False
+        was = before[i][1]
+        if was is not None and (off is None or abs(off) > abs(was) + SAME):
+            return False
+    return True
+
+
 def verdict(rows):
-    """"good", "LOOK" or "BROKEN" from [(circuit, solver, |dS| or None, outside values fine or None, new one's reason or None, old one worked)]."""
+    """"good", "LOOK" or "BROKEN" from [(circuit, solver, |dS| or None, values of others no further away or None, new one's reason or None, old one worked)]."""
     if any(why and "skipped: " not in why and worked for *_, why, worked in rows) or not any(r[4] is None for r in rows):
         return "BROKEN"
     if any(r[3] is False or (r[2] is not None and r[2] > SMALL) for r in rows) or any(r[4] is None and r[2] is None and r[3] is None for r in rows):
@@ -110,12 +124,12 @@ def one(name, new, day, a, real):
     except (OSError, ValueError, KeyError, RuntimeError, subprocess.TimeoutExpired) as e:
         return "BROKEN", ["not installed: %s" % e]
     rows, o = [], ["| Circuit | Solver | Largest \\|dS\\|, linear, no unit | Time, before and now | Frequency error against values of others, before | now |", "| --- | --- | --- | --- | --- | --- |"]
-    made = [set(), set()]
+    made, missed = [set(), set()], []
     for circuit in a.circuits.split(",") if a.circuits else CIRCUITS:
         for solver in SOLVED[name]:
             pair = [solve(h, circuit, solver, home / "results" / ("%s-%s" % (circuit, w)), a.minutes) for w, h in (("before", real), ("now", home))]
             points = every[circuit].get("truth", {}).get("point", []) if circuit in every else []
-            fine, text, ds = None, [], None
+            fine, text, ds, seen = None, [], None, [None, None]
             for i, r in enumerate(pair):
                 if isinstance(r, str):
                     text.append(r.replace("|", "\\|")[:90])
@@ -123,8 +137,10 @@ def one(name, new, day, a, real):
                 made[i].add(r[1])
                 v = truth.values(r[0], points)
                 text.append(", ".join("%+.1f %%" % x[1] if x[1] is not None else "none" for x in v) or "-")
+                seen[i] = v
                 if i and v:
-                    fine = all(x[2] for x in v)
+                    fine = no_further(seen[0], v)
+                    missed += ["%s, %s: %s" % (circuit, solver, x[0]) for x in v if not x[2]] if fine else []
             if not any(isinstance(r, str) for r in pair):
                 was, now = pair[0][0], pair[1][0]
                 ds = float(np.abs(was.s - now.s).max()) if was.s.shape == now.s.shape and np.allclose(was.f, now.f) else 9.0
@@ -138,6 +154,8 @@ def one(name, new, day, a, real):
             continue
         o += ["", "The other circuits were not solved."]
         break
+    if missed:
+        o += ["", "Outside the limits of the values of others, but the version before was no nearer, so this does not count against the new one:", "", *["- " + x for x in missed]]
     found = verdict(rows)
     if made[1] and not any(versions.same(new, v.split(" ", 1)[1].split(", ")[0]) or new in v for v in made[1]):
         found, o = "BROKEN", o + ["", "The new version was not used: %s. The end of the installation: %s" % ("; ".join(made[1]), " / ".join((p.stdout + p.stderr).strip().splitlines()[-3:]))]
@@ -207,7 +225,7 @@ def run(a):
         bad += [] if t["verdict"] == "good" else ["FAILED trial of %s %s: %s" % (name, new, t["verdict"])]
     if a.look:
         return print("Nothing newer." if not todo else "To try them: rfsolve trial")
-    o += ["**good**: every result within |dS| %g of the one before (|dS| = |S_new − S_before|, complex, linear, no unit; the S-parameter and the frequency that differ most), and the values of others within their limits. Take it with `rfsolve trial NAME --take`.".replace("|dS|", "\\|dS\\|") % SMALL,
+    o += ["**good**: every result within |dS| %g of the one before (|dS| = |S_new − S_before|, complex, linear, no unit; the S-parameter and the frequency that differ most), and each value of others within its limit or no further away than before. Take it with `rfsolve trial NAME --take`.".replace("|dS|", "\\|dS\\|") % SMALL,
           "**LOOK**: it works, but gives other numbers. Read its release notes, and see which one is nearer to the values of others.", "**BROKEN**: it does not install, or fails where the one before worked."]
     if silent:
         o += ["", "No answer about: " + ", ".join(silent)]
