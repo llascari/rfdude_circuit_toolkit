@@ -14,9 +14,9 @@ Work to pick up later, for us or for anybody who wants to help: [how to contribu
 Chosen by the maintainer on 2027-01-01 for 0.2.0. All else on this page waits.
 
 1. **Parts after the field solver:** change a value, or take a maker's file, without solving again. [What works and the steps](parts.md#steps); steps 1 to 5 are built; 6 and 7 are proposals.
-2. **Small cells only where they are needed** in mom25d. [Why](#edges-on-the-grid-of-mom25d).
+2. **Done, 2027-01-01. Small cells only where they are needed** in mom25d: [triangles](solver-notes.md#triangles-or-the-grid-in-mom25d).
 3. **Done, 2027-01-01. A Python script of the whole job** (the maintainer's idea): `rf-script`, and a button in the windows. [How](howto.md#the-whole-job-as-a-python-script). One ticks the steps; collecting what was done in `rf-start` was left out, as the simpler way does the same.
-4. **Sweeps without small jumps:** one grid that follows the size that changes. [Why](#edges-on-the-grid-of-mom25d).
+4. **Sweeps without small jumps:** one triangle mesh that moves with the size that changes. [Why](#edges-on-the-grid-of-mom25d).
 
 Put off on the same day: the windows and KiCad boards on Windows; a search for the size that gives a wanted band edge, which needs number 4; designs used last in `rf-start`; two runs side by side in the browser.
 
@@ -88,9 +88,7 @@ From the comparison of 2026-12-28 ([findings](solver-notes.md#traps)):
 
 ## Edges on the grid of mom25d
 
-- **Small cells only where they are needed.** The thinnest slanted or curved copper sets the cells of the whole board, also of the 100 mm feed lines. On [`bandpass-9th-kicad`](../circuits/bandpass-9th-kicad/README.md) thin tracks in the ground areas make 478,000 unknowns (normal, 0.1 to 2 GHz); with cells of 1 mm it would be 56,000. Left: leave out copper that hardly matters, or a finer grid only at it. It changes results, so compare first.
-
-Every run has [exact copper edges](solver-notes.md#traps) since 2026-12-29. Left: `rfsolve sweep` still makes a new grid for each value, so a line more or less can show as a small jump. Only studies with etching have a [following grid](../GLOSSARY.md#solvers). It needs the same edges in all cases, which a changed length gives and a new part does not.
+Single runs have [triangles](solver-notes.md#triangles-or-the-grid-in-mom25d). Left: `rfsolve sweep` still makes a new grid for each value, so a line more or less can show as a small jump. Only studies with etching have a [following grid](../GLOSSARY.md#solvers). mom25d can move one triangle mesh with the copper (`mesh(kind="tri", like=...)`), which was the smoothest of all in a first try; not for boards with parts. It needs the same edges in all cases, which a changed length gives and a new part does not.
 
 ## Parameter sweeps and tolerance analysis
 

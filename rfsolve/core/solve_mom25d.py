@@ -108,6 +108,29 @@ def etched(d, lay, freqs, quality):
     return mesh
 
 
+def on_grid(d):
+    """Is the copper cut on mom25d's rectangular grid, and not into triangles? The grid draws slanted and round copper as a staircase. But a new triangle mesh for each
+    length made the curves of a study eight times rougher than the grid does, so a study whose copper moves takes the grid (docs/solver-notes.md)."""
+    like = d.model.get("mesh_of") or {}
+    return bool(os.environ.get("RFSOLVE_GRID") or like.get("grid") or like.get("etching") or d.model.get("etch"))
+
+
+def triangles(lay, cells):
+    """mom25d's triangle mesh. Its finer model of a hole left a triangle without area where a hole was nearly as wide as its track, and the solver then stopped with
+    "matrix is singular": such a hole gets the plain model (1 to 8 % off in its inductance, says mom25d, instead of 1 %)."""
+    while True:
+        mesh = lay.mesh(**cells)
+        side = np.linalg.norm(mesh.verts - np.roll(mesh.verts, 1, axis=1), axis=2).max(1)
+        bad = mesh.verts[2 * mesh.area < 1e-5 * side ** 2].mean(1)
+        if not len(bad):
+            return mesh
+        near = [v for v in lay.vias if v.wall and np.hypot(*(bad - v.xy).T).min() < 1.5 * v.drill]
+        if not near:
+            raise SystemExit("mom25d made a triangle without area at x = %.3f, y = %.3f mm. --mesh grid solves the board on its rectangular grid" % tuple(bad[0] * 1e3))
+        for v in near:
+            v.wall = False
+
+
 def reach(lay, bounds):
     """mom25d takes grid lines only from copper edges along x and y, and its grid ends at the last one: a stub with a round end was cut off, all of it, without a word.
     Where the copper goes further, a rectangle without area gives the grid its limit."""
@@ -118,6 +141,9 @@ def reach(lay, bounds):
         u, v = (t if abs(t - t0) > 2e-6 and far(t, t0) == t else t0 for t, t0 in ((u, u0), (v, v0)))
         if (u, v) != (u0, v0):
             lay.add_rect(u, v, u, v)
+
+
+FINE_HOLES = 50                    # up to so many, the copper round each hole is resolved: 60 to 140 unknowns more for each
 
 
 def layout(d, freqs, quality):
@@ -139,32 +165,34 @@ def layout(d, freqs, quality):
     for p in getattr(copper, "geoms", [copper]):
         lay.add_polygon(affinity.scale(p, mm, mm, origin=(0, 0)))
     like = d.model.get("mesh_of") or {}                # a study: cells of the nominal board in all cases
+    grid = on_grid(d)
     wmin, high = like.get("w") or min(p["w"] for p in d.ports), like.get("h") or d.h
     lam = 299.792458 / (freqs[-1] / 1e9) / np.sqrt(like.get("er") or max(l["er"] for l in d.diel))
     q = {"fast": 1.6, "normal": 1.0, "fine": 0.6}[quality] * like.get("cells", 1.0)
     usual = min(lam / 20, max(wmin, high))
     cell = q * usual
     # mom25d fits the waves 4 h or 1.5 w away from both ends, and its gap is w from the end. Smaller cells must not shorten this line: the fit goes wrong at long wavelengths
-    feed = lambda w: max(8 * d.h, 4 * w) + 10 * max(usual, cell)
+    h = high if abs(d.h / high - 1) < 0.25 else d.h      # a study of the height: the same line, so the same triangles, in all cases
+    feed = lambda w: max(8 * h, 4 * w) + 10 * max(usual, cell)
     # and long waves need a longer line: 0.2 of the longest one, but no more than 100 mm, which is enough at 0.1 GHz (docs/solver-notes.md)
     long = min(0.2 * lam * freqs[-1] / max(freqs[0], 1.0), 100.0)
-    curve = design.curve_width(d.copper)
-    pad = design.curve_width(d.copper, 2.5)
+    curve, pad = (design.curve_width(d.copper), design.curve_width(d.copper, 2.5)) if grid else (None, None)      # triangles follow a curve by themselves
     for w, steps in (curve, 3), (pad, 1):              # a curve is a staircase of cells: a line must stay some cells wide, or it falls apart, and coarse steps give a wide round pad another size
         if w:
             cell = min(cell, q * min(w / steps, max(d.h / 2, w / 20)))
     for p, (x, y, _) in zip(d.ports, to_wall):
         lay.add_box_port(p["name"], (x * mm, y * mm), p["w"] * mm)
     for p in d.ports if not d.box else ():
-        length = max(10 * d.h, 4 * p["w"], feed(p["w"]), long)
+        length = max(10 * h, 4 * p["w"], feed(p["w"]), long)
         s = "+" if -(p["d"][0] + p["d"][1]) > 0 else "-"
         lay.add_port(p["name"], (p["x"] * mm, p["y"] * mm), s + ("x" if p["d"][0] else "y"), p["w"] * mm, length * mm)
-    follow = 0 < len(d.vias) <= 20                     # each hole costs three grid lines in x and in y through the whole board
-    if len(d.vias) > 20:
+    follow = grid and 0 < len(d.vias) <= 20                     # each hole costs three grid lines in x and in y through the whole board
+    if grid and len(d.vias) > 20:
         print("NOTE: with %d holes the grid of mom25d does not follow them: each sits in the nearest cell. Do not trust small moves of a hole here." % len(d.vias))
-    reach(lay, affinity.scale(copper, mm, mm, origin=(0, 0)).bounds)
+    if grid:
+        reach(lay, affinity.scale(copper, mm, mm, origin=(0, 0)).bounds)
     for v in d.vias:
-        lay.add_via(v["x"] * mm, v["y"] * mm, drill=v["drill"] * mm, pad=v.get("diameter", 2 * v["drill"]) * mm)
+        lay.add_via(v["x"] * mm, v["y"] * mm, drill=v["drill"] * mm, pad=v.get("diameter", 2 * v["drill"]) * mm, wall=not grid and len(d.vias) <= FINE_HOLES)
         for k in (-0.5, 0, 0.5) if follow else ():                       # its current enters whole cells: grid lines at the hole, from rectangles without area. Without them the hole jumps to the next cell
             x, y = (v["x"] + k * v["drill"]) * mm, (v["y"] + k * v["drill"]) * mm
             lay.add_rect(x, y, x, y)
@@ -174,24 +202,27 @@ def layout(d, freqs, quality):
         a, b = ([c[i] if i == k else mid[i] for i in (0, 1)] for c in (a, b))
         lay.add_gap_port(e["ref"], [v * mm for v in a], [v * mm for v in b], abs(e["stop"][1 - k] - e["start"][1 - k]) * mm)
     edge = q * min(0.12 * wmin, 0.3 * high)
+    if not grid:
+        return lay, stack, to_wall, dict(max_cell=cell * mm, edge_cell=edge * mm, kind="tri")
     # left alone, mom25d moves an edge of the copper to a grid line closer than a quarter cell. Here every edge gets its own, if none is within 2 um
     return lay, stack, to_wall, dict(max_cell=cell * mm, edge_cell=edge * mm, snap=2e-6)
 
 
-LARGE, MOST = 30000, 100000        # unknowns. On 2027-01-01 every other circuit here had fewer than 50,000, at each quality
+LARGE, MOST = 30000, 100000        # unknowns. On 2027-01-01 every circuit here had fewer than 50,000 with triangles, at each quality
 
 
-def sized(n, cell):
+def sized(n, cell, grid=False):
     """Says how large the job is before it begins: a large one says nothing for minutes, and takes all memory. Above MOST it is not begun, unless --large asks for it."""
     print("mesh: %s unknowns, cells up to %.3g mm" % (format(n, ","), cell), flush=True)
     if n > MOST and not os.environ.get("RFSOLVE_LARGE"):
-        raise SystemExit("too large for a quick solve: %s unknowns; %s is the limit. Cells of %.3g mm come from the thinnest slanted or curved copper, and go over the whole board. --quality fast needs fewer, and so does a band that starts higher. "
-                         "--large solves it all the same: many minutes to hours, and tens of GB" % (format(n, ","), format(MOST, ","), cell))
+        raise SystemExit("too large for a quick solve: %s unknowns; %s is the limit. %s--quality fast needs fewer, and so does a band that starts higher. "
+                         "--large solves it all the same: many minutes to hours, and tens of GB" % (format(n, ","), format(MOST, ","),
+                            "On the grid, cells of %.3g mm come from the thinnest slanted or curved copper, and go over the whole board; triangles (without --mesh grid) need far fewer. " % cell if grid else ""))
     if n > LARGE:
         print("NOTE: this is a large one. It can take many minutes, and the first frequency comes late", flush=True)
 
 
-METHOD = 1                         # goes up when our own input for mom25d changes its results: a copper that was kept is solved again
+METHOD = 2                         # goes up when our own input for mom25d changes its results: a copper that was kept is solved again. 2: triangles, 2027-01-01
 
 
 def solve(d, freqs, out, quality):
@@ -201,7 +232,7 @@ def solve(d, freqs, out, quality):
         return copper(d, freqs, quality)
     part_values.covers(d.model, freqs)                 # before the long work
     import versions
-    folder, key = out and out.parent, part_values.key(d, freqs, quality, versions.of("mom25d"), METHOD)
+    folder, key = out and out.parent, part_values.key(d, freqs, quality, versions.of("mom25d"), [METHOD, "grid" if on_grid(d) else "triangles"])
     found = part_values.kept(folder, key) if folder else None
     if found:
         s, info = found
@@ -217,15 +248,16 @@ def copper(d, freqs, quality):
     """S in 50 ohm at the ports of the board, and after them at the ports across the parts."""
     from mom25d import Solver
     lay, stack, to_wall, cells = layout(d, freqs, quality)
-    mesh = etched(d, lay, freqs, quality) if (d.model.get("mesh_of") or {}).get("etching") else lay.mesh(**cells)
-    sized(int(getattr(mesh, "n_basis", 0)), cells["max_cell"] * 1e3)
+    grid = on_grid(d)
+    mesh = etched(d, lay, freqs, quality) if (d.model.get("mesh_of") or {}).get("etching") else lay.mesh(**cells) if grid else triangles(lay, cells)
+    sized(int(mesh.n_basis), cells["max_cell"] * 1e3, grid)
+    about = {"mesh": "grid" if grid else "triangles", "unknowns": int(mesh.n_basis)}
     res = Solver(mesh, stack, verbose=True).sweep(freqs, adaptive=True)          # its lines are the log that somebody can follow
     s50 = np.array(res.renormalize(50))
     if d.box:                                          # back from the walls to the pads
         ee, z0 = design.er_eff_z0(min(p["w"] for p in d.ports), d.h, design.er_mix(d))
         turn = np.exp(2j * np.pi * np.outer(freqs, [t[2] for t in to_wall] + [0.0] * (s50.shape[1] - len(to_wall))) * np.sqrt(ee) / 299.792458e9)
-        return s50 * turn[:, :, None] * turn[:, None, :], {"to_wall_mm": [round(t[2], 3) for t in to_wall]}
+        return s50 * turn[:, :, None] * turn[:, None, :], dict(about, to_wall_mm=[round(t[2], 3) for t in to_wall])
     z = np.real(np.asarray(res.z0_line))
     e = np.real(np.asarray(res.eeff))
-    return np.asarray(s50), {"unknowns": int(getattr(mesh, "n_rwg", 0) or len(getattr(mesh, "tris", []))),
-                             "z0": float(z[len(z) // 2].flat[0]), "eeff": float(e[len(e) // 2].flat[0])}
+    return np.asarray(s50), dict(about, z0=float(z[len(z) // 2].flat[0]), eeff=float(e[len(e) // 2].flat[0]))

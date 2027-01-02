@@ -83,6 +83,37 @@ filter, 0.08 on the measured stub, 0.12 on the 5.8 GHz filter and 0.3 on the dip
 
 Use mom25d while you draw, and a second planar solver before you order a board. A 3D solver is a second opinion for planar circuits: [which one when](howto.md#choose-a-solver). A design with parts (R, L, C) works in mom25d, EMerge and openEMS.
 
+## Triangles or the grid in mom25d
+
+mom25d 0.3.1 can cut copper into a rectangular grid or into triangles. `rfsolve` took the grid until 2027-01-01 and takes triangles since then; `--mesh grid` gives the old one. Solved on that day, all 24 circuits here, open boards, 41 frequencies, parts as ports in 50 ohm.
+
+**Slanted copper is where they differ, and the triangles are right.** A line of 1.112 mm on 0.508 mm of εr 3.66 goes to the side at 45 degrees. The two corners are always the same, so its electrical length less that of a straight line as long as its middle must not depend on the slanted part. In mm, at 5 GHz:
+
+| Slanted part | Grid, normal | Grid, fine | Triangles, normal | Triangles, fine |
+| --- | --- | --- | --- | --- |
+| 4.2 mm | −0.06 | −0.08 | −0.16 | −0.17 |
+| 8.5 mm | +0.08 | +0.03 | −0.14 | −0.15 |
+| 17 mm | +0.35 | +0.23 | −0.16 | −0.17 |
+
+A stub that ends in a round pad of 4.4 mm has its notch at 3.250 GHz with triangles of three sizes, and at 3.200 GHz on the grid (normal).
+
+**How far the two are apart.** Largest \|dS\| of all ports and frequencies, linear, no unit:
+
+| Circuit | Grid, normal to fine | Triangles, normal to fine | Triangles, fine to cells 0.6 times as large | Triangles to grid, both fine |
+| --- | --- | --- | --- | --- |
+| `diplexer-kband`, without its box | 0.646 | 0.063 | 0.032 | 0.310 |
+| `filter-29ghz` | 0.167 | 0.087 | 0.073 | 0.058 |
+| `coupled-line-filter` | 0.051 | 0.059 | 0.024 | 0.052 |
+| `shorted-stubs` | 0.057 | 0.015 | 0.011 | 0.023 |
+| `lowpass-gerber` | 0.040 | 0.020 | 0.004 | 0.007 |
+| the other 16 that the grid could solve at both qualities | up to 0.021 | up to 0.022 | up to 0.019 (15 of them) | up to 0.014 |
+
+- **On the diplexer most of it is phase,** and the grid had not settled there. The triangles settle, but that is the same method with another mesh, and no proof by another one. In its metal box it is the same (11 frequencies, 18 to 33 GHz): normal to fine 0.643 on the grid and 0.060 with triangles, 0.351 between the two fine ones.
+- **Unknowns and time** (`normal`, 4 threads, lab computers of different speed): `filter-29ghz` 2557 → 1267, 89 → 17 s; `lc-lowpass` 8405 → 3067, 76 → 16 s; `line-50ohm` 1415 → 1429, 15 → 27 s. `bandpass-9th-kicad` had 478,000 unknowns on the grid, which nobody tried, and has 7284 now. Boards of straight lines gain nothing.
+- **A study whose copper moves keeps the grid.** An open stub from 8.5 to 9.5 mm in steps of 0.1 mm, S21 at 4.5 GHz, largest \|dS\| from a smooth curve (third order): grid 0.0001, a new triangle mesh for each length 0.0008, one triangle mesh moved with the copper 0.00005. One step moves S21 by 0.028. So steps of a few micrometres would drown in new triangles.
+- **Holes:** a hole of 0.3 mm at the end of a line has 0.015 nH more with triangles and mom25d's plain model of a hole than on the grid, and 0.006 nH more with its finer one (`wall=True`), which `rfsolve` takes for boards with up to 50 holes.
+- **A trap in that finer model:** where a hole is nearly as wide as its track (0.4 mm, in the ground areas of `bandpass-9th-kicad`, fine) it leaves a triangle without area, and the solver stops with `matrix is singular`. *How to notice it in your own script:* `min(mesh.area)` is 0. `rfsolve` looks for it and gives such a hole the plain model.
+
 ## Roughness of the copper
 
 mom25d wants the roughness as Rz, peak to valley. Rogers gives RMS values, and the usual conversion is Rz = 3.5 x RMS. Checked with a 50 ohm line on a

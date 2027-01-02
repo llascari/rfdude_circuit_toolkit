@@ -246,7 +246,7 @@ def copper(d, path):
 
 def mesh(info):
     """What a solver says about its mesh."""
-    words = [("unknowns", "%s unknowns"), ("cells", "%s cells"), ("cell_mm", "cells of %s mm"), ("cells_across_port", "%s cells across the port")]
+    words = [("mesh", "%s"), ("unknowns", "%s unknowns"), ("cells", "%s cells"), ("cell_mm", "cells of %s mm"), ("cells_across_port", "%s cells across the port")]
     return ", ".join(w % info[k] for k, w in words if info.get(k)) or "-"
 
 

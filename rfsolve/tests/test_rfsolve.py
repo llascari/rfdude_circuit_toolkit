@@ -723,9 +723,11 @@ class Board(unittest.TestCase):
                     solve_mom25d.solve(d, np.array([start, 6e9]), None, quality)
             return port.call_args.args[4], mesh.call_args.kwargs["max_cell"]
         usual, cell = length("normal")
-        for case in (("fine",), ("normal", 0.3), ("fine", 0.3)):              # the last two: a curved line makes the cells small too
-            self.assertLess(length(*case)[1], cell)
-            self.assertAlmostEqual(length(*case)[0], usual, 9)                  # shorter, the open stub gave out 1.43 times the power at 0.5 GHz
+        for grid in ("", "1"):
+            for case in (("fine",), ("normal", 0.3), ("fine", 0.3)):          # the last two: on the grid, a curved line makes the cells small too
+                with self.subTest(grid=grid, case=case), mock.patch.dict(os.environ, RFSOLVE_GRID=grid):
+                    self.assertEqual(length(*case)[1] < cell, bool(grid) or case[0] == "fine")
+                    self.assertAlmostEqual(length(*case)[0], usual, 9)          # shorter, the open stub gave out 1.43 times the power at 0.5 GHz
         self.assertGreater(length("fast")[0], usual)
         wave = lambda f: 0.2 * 299792458 / f / max(l["er"] for l in d.diel) ** 0.5
         self.assertAlmostEqual(length("normal", start=0.5e9)[0], wave(0.5e9), 9)    # long waves need a longer line, up to 100 mm
@@ -778,8 +780,40 @@ class Board(unittest.TestCase):
         line = box(min(p["x"], q["x"]), y - w / 2, max(p["x"], q["x"]), y + w / 2)
         for up in (1, -1):
             d.copper = MultiPolygon([line.union(box(x - w / 2, min(y, y + 8 * up), x + w / 2, max(y, y + 8 * up))).union(Point(x, y + 8 * up).buffer(2))])
-            s, _ = solve_mom25d.solve(d, np.linspace(2e9, 5e9, 31), None, "fast")
-            self.assertLess(abs(s[:, 1, 0]).min(), 0.1)
+            for grid in ("", "1"):
+                with self.subTest(up=up, grid=grid), mock.patch.dict(os.environ, RFSOLVE_GRID=grid):
+                    s, i = solve_mom25d.solve(d, np.linspace(2e9, 5e9, 31), None, "fast")
+                    self.assertEqual(i["mesh"], "grid" if grid else "triangles")
+                    self.assertLess(abs(s[:, 1, 0]).min(), 0.1)
+
+    @MOM25D
+    def test_a_slanted_line_is_as_long_as_it_is_drawn(self):
+        """Two corners and 4.2 or 17 mm at 45 degrees between them: the corners are the same, so the electrical length must grow as the line does. On the grid it grew by 0.4 mm too much."""
+        w, f, off, beta = 1.112, np.array([5e9]), [], None
+        for side in (3, 12):
+            line = LineString([(0, 0), (10, 0), (10 + side, side), (20 + side, side)])
+            d = design.of_layout(records.Layout("x", [records.Signal(line.buffer(w / 2, cap_style=2, join_style=2), 0.035, [records.Dielectric(0.508, 3.66, 0.004)])],
+                                                [records.Port(0, 0, w), records.Port(20 + side, side, w)]))
+            s, i = solve_mom25d.solve(d, f, None, "normal")
+            beta = beta or 2 * np.pi * f[0] * i["eeff"] ** 0.5 / 299.792458e9       # one wave speed for both: each run finds its own within 0.2 %
+            turn = -np.angle(s[0, 1, 0]) - beta * line.length
+            off.append((turn + np.pi) % (2 * np.pi) / beta - np.pi / beta)
+        self.assertLess(abs(off[1] - off[0]), 0.06, off)
+
+    @MOM25D
+    def test_a_hole_nearly_as_wide_as_its_track_gives_no_triangle_without_area(self):
+        """bandpass-9th-kicad, fine: mom25d's finer model of a hole left one, and the solver said "matrix is singular"."""
+        class Mesh:
+            def __init__(self, flat):
+                self.verts = np.array([[[0, 0], [1e-4, 0], [0, 0 if flat else 1e-4]]])
+                self.area = np.array([0.0 if flat else 5e-9])
+        hole, far = types.SimpleNamespace(wall=True, xy=(0, 0), drill=3e-4), types.SimpleNamespace(wall=True, xy=(5e-3, 0), drill=3e-4)
+        lay = types.SimpleNamespace(vias=[hole, far], mesh=lambda **c: Mesh(hole.wall))
+        self.assertGreater(solve_mom25d.triangles(lay, {}).area[0], 0)
+        self.assertEqual((hole.wall, far.wall), (False, True))
+        lay.mesh = lambda **c: Mesh(True)
+        with self.assertRaisesRegex(SystemExit, "--mesh grid"):
+            solve_mom25d.triangles(lay, {})
 
     @KICAD
     def test_mom25d_keeps_the_size_of_a_round_pad(self):
@@ -792,6 +826,11 @@ class Board(unittest.TestCase):
         exact = c.intersection(box(x - 5, y + 6.5, x + 5, y + 20)).area
         for quality in ("fast", "normal"):
             lay, _, _, cells = solve_mom25d.layout(d, np.linspace(2e9, 5e9, 31), quality)
+            m = solve_mom25d.triangles(lay, cells)
+            pad = m.area[m.verts.mean(1)[:, 1] * 1e3 > y + 6.5].sum() * 1e6
+            self.assertAlmostEqual(pad / exact, 1, delta=0.08, msg=quality)   # the edge correction of mom25d makes copper a little larger
+            with mock.patch.dict(os.environ, RFSOLVE_GRID="1"):
+                lay, _, _, cells = solve_mom25d.layout(d, np.linspace(2e9, 5e9, 31), quality)
             m = lay.mesh(**cells)
             u, v = np.meshgrid((m.xg[1:] + m.xg[:-1]) / 2, (m.yg[1:] + m.yg[:-1]) / 2)
             got = np.outer(np.diff(m.yg), np.diff(m.xg))[lay.contains(u, v) & (v * 1e3 > y + 6.5)].sum() * 1e6

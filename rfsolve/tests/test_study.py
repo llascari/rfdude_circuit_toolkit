@@ -117,6 +117,16 @@ class Study(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "another circuit"):
                 study.prepared(study.changed(d.model, {"etch": etch}, d))
 
+    def test_only_a_study_whose_copper_stays_gets_triangles(self):
+        """A new triangle mesh for each length made the curves eight times rougher than the grid does."""
+        on = lambda *names: dict(tolerance={n: dict(plus_minus="1", on=n != "etch") for n in names})
+        for names, grid in ((("er", "height", "copper", "tand", "C1"), False), (("er", "etch"), True), (("shift",), True), (("drill",), True), (("scatter",), True)):
+            self.assertEqual(study.moves(on(*names), None), grid, names)        # etch counts although it is switched off
+        board = dict(polygons={"F.Cu": [[[0, 0], [1, 0], [1, 1]]]}, vias=[dict(x=0, y=0, r=0.1, z1=0.5)], ports=[], dielectric_layers=[1])
+        for change, grid in (({}, False), (dict(dielectric_layers=[2]), False), (dict(vias=[dict(x=0, y=0, r=0.1, z1=0.6)]), False),
+                             (dict(vias=[dict(x=0.1, y=0, r=0.1, z1=0.5)]), True), (dict(polygons={"F.Cu": [[[0, 0], [2, 0], [1, 1]]]}), True)):
+            self.assertEqual(study.moves(on(), {"nominal": json.dumps(board), "a": json.dumps(dict(board, **change))}), grid, change)
+
     @KICAD
     def test_the_grid_of_mom25d_follows_the_etched_copper(self):
         """The usual grid moves edges by up to a quarter of a cell, which is more than etching does, and may get a line more: both looked like an effect."""

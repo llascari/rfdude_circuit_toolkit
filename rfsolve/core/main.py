@@ -126,7 +126,7 @@ def fleet(names, out, args, freqs):
     (box / "rfsolve").chmod(0o755)                              # an installed package has lost it
     shutil.copy(out / "board.json", box / "board.json")
     (box / "jobs.txt").write_text("".join("./rfsolve one %s board.json \"$FLEET_OUT\" --band %s --points %d --quality %s%s\n" %
-                                          (n, args.band, args.points, args.quality, " --large" * bool(getattr(args, "large", False))) for n in names))
+                                          (n, args.band, args.points, args.quality, " --large" * bool(getattr(args, "large", False)) + " --mesh grid" * (getattr(args, "mesh", None) == "grid")) for n in names))
     git = lambda *a: subprocess.run(["git", "-c", "user.name=rfsolve", "-c", "user.email=rfsolve@localhost", *a], cwd=box, check=True,
                                     capture_output=True)
     git("init", "-q"), git("add", "-A"), git("commit", "-qm", "board")
@@ -318,7 +318,7 @@ def cmd_run(a):
         for n in names:
             print("  Log of %s while it runs: %s" % (n, out / "solver.log"), flush=True)
             p = limits.run([sys.executable, str(HERE / "main.py"), "one", n, str(out / "board.json"), str(out), "--band", a.band, "--points",
-                            str(a.points), "--quality", a.quality] + (["--threads", str(a.threads)] if a.threads else []) + ["--large"] * bool(getattr(a, "large", False)), a.memory, a.minutes, a.threads, log=out / "solver.log")
+                            str(a.points), "--quality", a.quality] + (["--threads", str(a.threads)] if a.threads else []) + ["--large"] * bool(getattr(a, "large", False)) + ["--mesh", "grid"] * (getattr(a, "mesh", None) == "grid"), a.memory, a.minutes, a.threads, log=out / "solver.log")
             (out / n).mkdir(exist_ok=True)
             (out / n / "run.txt").write_text(p.stdout + p.stderr)
             print("  " + (p.stdout.strip().splitlines() or [""])[-1] if not p.returncode else "  %s %s" % (n, "skipped" if "skipped: " in p.stderr else "FAILED"), flush=True)
@@ -883,7 +883,8 @@ def parser():
     o.add_argument("out")
     o.add_argument("--threads", type=int, help="threads of the engine; none: the solver chooses by the size of the model")
     o.add_argument("--large", action="store_true", help="begin also a board that is too large for a quick solve")
-    o.set_defaults(f=lambda a: (a.large and os.environ.update(RFSOLVE_LARGE="1"), one(a.solver, a.board, a.out, band(a.band, a.points), a.quality, a.threads)))
+    o.add_argument("--mesh", choices=("triangles", "grid"), default="triangles", help="of mom25d")
+    o.set_defaults(f=lambda a: (a.large and os.environ.update(RFSOLVE_LARGE="1"), a.mesh == "grid" and os.environ.update(RFSOLVE_GRID="1"), one(a.solver, a.board, a.out, band(a.band, a.points), a.quality, a.threads)))
     for q in (p, o):
         q.add_argument("--band", required=q is o, metavar="START:STOP", help="GHz (a circuit folder has its own)")
         q.add_argument("--points", type=int, default=201)
@@ -1131,6 +1132,7 @@ def parser():
             sub.choices[n].add_argument("--so-far", action="store_true", help=argparse.SUPPRESS)
         if n != "check":
             sub.choices[n].add_argument("--large", action="store_true", help="begin also a board that is too large for a quick solve with mom25d: many minutes to hours, and tens of GB")
+            sub.choices[n].add_argument("--mesh", choices=("triangles", "grid"), default="triangles", help="of mom25d: triangles that follow the copper, or its rectangular grid, as before version 0.2.0%s" % (". A study whose copper moves always takes the grid" if n != "run" else ""))
         sub.choices[n].add_argument("--show", action="store_true", help="open the picture" if n == "check" else "open the picture of the copper before, and the report at the end" if n == "run" else "open the report at the end")
     return ap, sub.choices
 
