@@ -178,6 +178,9 @@ class Results:
             return Column(m[1], unit, True), 1 / sweep.LENGTH[unit]
         if h in study.VARY:
             return Column(h, study.VARY[h][1], True), 1
+        m = re.fullmatch(r"(\S+) \(([GMkmunpf]?(?:ohm|H|F))\)", h)
+        if m:                                                                               # R, L or C of the board
+            return Column(m[1], m[2], True), 1
         m = re.fullmatch(r"(margin .+), dB", h)
         if m:
             return Column(m[1], "dB", False, (re.search(r"S\d\d", h) or [""])[0]), 1
@@ -339,10 +342,14 @@ class Live(Results):
                 got = sweep.measured({n: x for n, x in nets.items() if n != "mesh"}, [c for c in cases if c[0] != "mesh"], what, names, self.s)
         else:
             base = json.loads((self.out / "nominal.json").read_text(encoding="utf-8"))
-            given = list(study.VARY)
+            try:
+                parts = json.loads((self.out / "parts.json").read_text(encoding="utf-8"))
+            except (OSError, ValueError):                                                     # a study of an older version
+                parts = {}
+            given = [n for n in study.VARY if n not in parts] + list(parts)
             start = lambda c: ["%.6g" % (base[k] + c.get(k, 0)) for k in given]
             got = {n: study.measure(x, what) for n, x in nets.items()} if what else {}
-        self.fill(["case", *given, *("%s (%s)" % (k, v[4]) for k, v in what.items())], [[n, *start(c), *("" if (v := got.get(n, {}).get(k)) is None else "%.6g" % v for k in what)] for n, c in cases])
+        self.fill(["case", *("%s (%s)" % (n, parts[n][2]) if self.kind == "study" and n in parts else n for n in given), *("%s (%s)" % (k, v[4]) for k, v in what.items())], [[n, *start(c), *("" if (v := got.get(n, {}).get(k)) is None else "%.6g" % v for k in what)] for n, c in cases])
         self.odd = [n for n, x in nets.items() if self._power(x) > 1.02]
 
     @staticmethod

@@ -102,6 +102,30 @@ class Windows(test_window.Base):
         time.sleep(0.02), sch.write_text(sch.read_text())                                          # drawn anew: the old result is not shown for it
         self.assertIsNone(w.result())
 
+    @KICAD
+    def test_parts_of_a_board_in_both_modes(self):
+        here = self.circuit("lc-lowpass")
+        (here / "study.toml").write_text('[tolerance]\nheight = "5%"\n"C*" = "2%"\n')
+        w = self.open(here)
+        self.wait(w)
+        self.assertEqual({n for n, v in w.on.items() if v.get()}, {"height", "C1"})
+        self.assertEqual((w.nominal["C1"].cget("text"), w.amount["C1"].get(), w.amount["L1"].get(), w.wrong.cget("text")), ("3.6 pF", "2%", "5%", ""))
+        self.assertIn("6 cases", w.cost.cget("text"))
+        w.amount["C1"].set("2 nH")
+        self.assertIn("no tolerance of a value in pF", w.wrong.cget("text"))
+        w.amount["C1"].set("0.1pF")
+        self.assertEqual(w.wrong.cget("text"), "")
+        w.switches["sweep"].invoke()
+        self.wait(w)
+        self.assertEqual((w.mode, w.size_values["C1"].get(), w.wrong.cget("text")), ("sweep", "3.24, 3.96 pF", ""))
+        self.assertIsNotNone(w.image, w.log.get("1.0", "end"))
+        w.switches["study"].invoke()
+        self.wait(w)
+        self.assertEqual((w.amount["C1"].get(), w.on["C1"].get()), ("0.1pF", True))
+        w.open(self.circuit("open-stub"))                                                         # a board without parts has no rows for them
+        self.wait(w)
+        self.assertNotIn("C1", w.on)
+
     def test_a_design_without_names_has_only_tolerances(self):
         w = self.open(self.circuit("open-stub"), "sweep")
         self.wait(w)

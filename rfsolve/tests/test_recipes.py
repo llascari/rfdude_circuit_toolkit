@@ -305,7 +305,7 @@ class Form(test_window.Base):
         self.wait(w)
         if needs.READER:                                                                    # without KiCad nobody can read its board, and the window says so
             self.assertIsNotNone(w.image)
-        self.assertEqual(str(w.buttons["sizes"].cget("state")), "disabled")                 # a board has no named sizes
+        self.assertEqual(str(w.buttons["sizes"].cget("state")), "disabled")                 # this board has no parts, and so no names
         self.assertEqual(str(w.buttons["browse"].cget("state")), "normal" if browse.folders(board) else "disabled")
         with mock.patch.object(start_window.subprocess, "Popen") as p:
             p.return_value.poll.return_value = None

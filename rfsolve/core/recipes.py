@@ -13,6 +13,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+import part_values
 from formats import table
 from formats.records import Question
 
@@ -150,11 +151,11 @@ RECIPES = {
     "schematic": Recipe("A schematic from a layout, for a circuit simulator", (DESIGN, Ask("to", "Schematic for: " + ", ".join(DRAWN), "(%s)(,(%s))*" % (("|".join(DRAWN),) * 2), usual="qucs", option="--to", choices=tuple(DRAWN)), *FLAT),
                         lambda g: [["convert", g["file"], *(["--to", g["to"]] if g.get("to") else []), *drawing(g)]]),
     "tolerances": Recipe("What the limits of the board maker do to the design, with an estimated yield",
-                         (DESIGN, THE_BAND, Ask("tolerance", "Limits, plus and minus (ask the board maker)", r"[a-z]\w*=\S+", example=LIMITS, option="--tolerance", many=True, needed=lambda g: not (Path(g.get("file", "")) / "study.toml").exists()), *FLAT),
+                         (DESIGN, THE_BAND, Ask("tolerance", "Limits, plus and minus (ask the board maker)", r"[^\W\d][\w*?]*=\S+", example=LIMITS, option="--tolerance", many=True, needed=lambda g: not (Path(g.get("file", "")) / "study.toml").exists()), *FLAT),
                          lambda g: [["study", g["file"], *band(g), *split("tolerance", "--tolerance")(g), *drawing(g)]], "study"),
-    "sizes": Recipe("Try other values for named sizes of a schematic, a FreeCAD model or a Sonnet project",
-                    (DESIGN, THE_BAND, Ask("vary", "Sizes to try, NAME=START:STOP:STEP or NAME=A,B,C with a unit", r"[^\W\d]\w*=\S+", example="W1=0.8:1.2:0.1mm", option="--vary", many=True, needed=lambda g: not (Path(g.get("file", "")) / "sweep.toml").exists())),
-                    lambda g: [["sweep", g["file"], *band(g), *split("vary", "--vary")(g)]], "sweep", (".sch", ".FCStd", ".sonx")),
+    "sizes": Recipe("Try other values for named sizes of a schematic, a FreeCAD model or a Sonnet project, or for R, L and C of a board",
+                    (DESIGN, THE_BAND, Ask("vary", "Sizes or parts to try, NAME=START:STOP:STEP or NAME=A,B,C with a unit", r"[^\W\d]\w*=\S+", example="W1=0.8:1.2:0.1mm", option="--vary", many=True, needed=lambda g: not (Path(g.get("file", "")) / "sweep.toml").exists())),
+                    lambda g: [["sweep", g["file"], *band(g), *split("vary", "--vary")(g)]], "sweep", (".sch", ".FCStd", ".sonx", ".kicad_pcb")),
     "browse": Recipe("Follow a tolerance run or sweep, look through its cases, and go on with one", (Ask("file", "Results folder, or the design beside it", needed=lambda g: False),), lambda g: [["browse", *([g["file"]] if g.get("file") else [])]], "browse"),
     "new": Recipe("A starter board for KiCad: a 50 ohm line with two ports, ground and stackup",
                   (Ask("name", "Name of the new board"), Ask("er", "Dielectric constant", NUMBER, usual="4.5", option="--er"), Ask("height", "Dielectric height in mm", NUMBER, usual="1.53", option="--height"),
@@ -185,6 +186,8 @@ def wrong(r, a, value, g):
             return ""
         if r.takes and not f.is_dir() and f.suffix.lower() not in [t.lower() for t in r.takes]:
             return "%s: this takes %s or a circuit folder. Another program's schematic first: rf-translate %s qucs" % (f.name, ", ".join(r.takes), value)
+        if r.takes and f.suffix.lower() == ".kicad_pcb" and f.is_file() and not part_values.on_board(f):
+            return "%s: a board without R, L or C has nothing with a name that could get other values. Sizes need a schematic or a FreeCAD model" % f.name
         if not r.takes and not table.kind(f):
             return "%s is no design that can be read. Known files: rfsolve formats. Gerber, GDSII, STEP, SVG and PDF need one step before: docs/other-formats.md" % f.name
     elif not all(re.fullmatch(a.pattern, v) for v in (value.split() if a.many else [value])):

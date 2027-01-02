@@ -47,6 +47,7 @@ An outline has no parameters, so the names must come from somewhere:
 | Source | State |
 | --- | --- |
 | A schematic with names and formulas (Qucs-S, Genesys, circuitRF, neutral netlist) | works now: `rfsolve sweep`, from Qucs-S. Others are translated to Qucs-S first. Example: [`shorted-stubs`](../circuits/shorted-stubs/README.md) |
+| R, L and C of a KiCad board | works now: `rfsolve sweep` on the board, [the copper is solved once](parts.md#many-values-and-tolerances). Tolerances of parts too |
 | Variables of a Hertzon project | works now: `rfsolve vary` |
 | Variables and dimension parameters of a Sonnet project | works now: `rfsolve sweep`, [on copies of the project](../rfsolve/README.md#a-sonnet-project-in-its-own-format) |
 | Board values: height, εr | as in the tolerance mode, for every layout |

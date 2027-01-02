@@ -166,7 +166,12 @@ def with_numbers(text, given=None):
     return COMPONENT.sub(line, text) if names else text
 
 
+def scale(v):
+    """The prefix that suits a positive value, and its factor: ("n", 1e-9)."""
+    return next(((p, float("1e%d" % e)) for p, e in (("G", 9), ("M", 6), ("k", 3), ("", 0), ("m", -3), ("u", -6), ("n", -9), ("p", -12)) if v >= 10.0 ** e * 0.9999999), ("f", 1e-15))
+
+
 def scaled(v, unit, digits=9):
     """A positive value for people: 8.2 nH."""
-    p, factor = next(((p, 10.0 ** e) for p, e in (("G", 9), ("M", 6), ("k", 3), ("", 0), ("m", -3), ("u", -6), ("n", -9), ("p", -12)) if v >= 10.0 ** e * 0.9999999), ("f", 1e-15))
+    p, factor = scale(v)
     return "%.*g %s%s" % (digits, v / factor, p, unit)

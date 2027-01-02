@@ -52,6 +52,13 @@
   "source": {
    "type": "string"
   },
+  "parts": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string"
+   },
+   "description": "other values for R, L and C than the board has: C1 = \"4.7pF\", or open, short, or an S-parameter file beside this file"
+  },
   "licence": {
    "type": "string"
   },

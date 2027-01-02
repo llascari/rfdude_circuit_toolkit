@@ -366,7 +366,7 @@ rfsolve study ../circuits/diplexer-kband --list                              # o
 
 It solves the nominal board and each parameter at both limits, and writes a report with the curves, a picture of the changed copper and the sensitivities: how far each band edge moves, in all and per unit.
 
-- **Parameters:** `height`, `er`, `etch`, `tand`, `copper`, and for [holes](#holes-and-random-boards) `shift`, `drill`, `scatter`. In a `study.toml`, `on = false` switches one off. `etch` is the change of the line width: each edge moves half of it, gaps change the opposite way, and the ports stay where they are.
+- **Parameters:** `height`, `er`, `etch`, `tand`, `copper`, for [holes](#holes-and-random-boards) `shift`, `drill`, `scatter`, and [R, L and C](../docs/parts.md#many-values-and-tolerances) of the board by their names: `C1=5%`, or `C*=5%` for all. In a `study.toml`, `on = false` switches one off. `etch` is the change of the line width: each edge moves half of it, gaps change the opposite way, and the ports stay where they are.
 - **Which edges:** `--levels 3,10,20` follows the edges that many dB below the best nominal value, at the same height in dB in every case.
 - **Mesh check:** the nominal board is solved once more with cells 7 % smaller. A shift that is not clearly larger than that is marked and is not a result. It changes the cells of the nominal board only.
 - **Etching with mom25d:** as soon as a study lists etching, its cases, the nominal one too, get a [following grid](../GLOSSARY.md#solvers). Without it a grid line or cell more or less [looks like an effect](../docs/solver-notes.md#traps). The nominal curve of such a study can differ a little from that of `rfsolve run`, and adding etching later solves all cases again. A case takes up to twice as long.
@@ -431,10 +431,11 @@ The report shows the changed copper, the curves, and each band edge over the val
 - **One name at a time** is usual, which is the fastest. `--grid` solves every combination.
 - Repeated runs, `--only`, `--levels`, `--quality`, the mesh check, `--fleet` and the dated reports work as for [tolerances](#what-tolerances-do). Settings are in a `sweep.toml` beside the `circuit.toml`, or `--settings`.
 - **Only the schematic counts.** What was changed by hand on the KiCad board is not in the cases. Moving a finished layout is [later work](../docs/sweeps.md#steps).
+- **R, L and C of a board:** `rfsolve sweep my_filter.kicad_pcb --band 0.1:4 --vary C1=3.3,3.9,4.7pF`. The copper stays, so no schematic is needed. [More](../docs/parts.md#many-values-and-tolerances).
 - **A FreeCAD model** with named sizes works the same way: `rfsolve sweep stub.FCStd --band 1:6 --vary ls=6,8,10mm`. FreeCAD redraws it for each case. [What the model must hold](../docs/other-formats.md#freecad).
 - Schematics of other programs: translate them first with [`rfsolve convert --to qucs`](#translate-layouts-into-other-programs).
 
-**In a window:** `rfsolve sweep --window`. It is the window for tolerances with its second mode, **Sizes of the schematic**. **[Guide with pictures](../docs/guide.md#other-sizes-of-a-schematic).**
+**In a window:** `rfsolve sweep --window`. It is the window for tolerances with its second mode, **Sizes and parts**. **[Guide with pictures](../docs/guide.md#other-sizes-of-a-schematic).**
 
 ### A Sonnet project in its own format
 

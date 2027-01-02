@@ -16,6 +16,7 @@ UNITS = {"ohm": "R", "h": "L", "f": "C"}
 NAMES = {"R": "ohm", "L": "H", "C": "F"}
 PREFIX = {"f": 1e-15, "p": 1e-12, "n": 1e-9, "u": 1e-6, "m": 1e-3, "": 1.0, "k": 1e3, "M": 1e6, "G": 1e9}
 MOST = {"L": 1e-3, "C": 1e-3}                               # H, F: more than that on a microwave board is a forgotten unit
+FILE = re.compile(r"\.s\d+p$", re.I)
 LOSS = {"L": 0.1, "C": 0.03}                                # ohm: what RFsim gives a part of this kind (board_reader._ESR_OHM), for a part that becomes another kind
 
 
@@ -82,6 +83,11 @@ def touchstone(path, ref):
     return dict(name=path.name, ghz=[float(x) / 1e9 for x in f], g=[[float(x) for x in g.real], [float(x) for x in g.imag]], ports=int(s.shape[1]), notes=notes)
 
 
+def of_folder(settings, folder):
+    """[parts] of a circuit.toml, as `--part` has them. A file is beside it."""
+    return ["%s=%s" % (n, Path(folder) / v if FILE.search(v) else v) for n, v in settings.get("parts", {}).items()]
+
+
 def from_fields(model, folder):
     """Read the files that the parts of a KiCad board name in their field. A name without a folder is beside the board."""
     for e in model.get("lumped_elements", []):
@@ -116,6 +122,17 @@ def words(e):
     return scaled(e["value"], NAMES[e["type"]], 4)
 
 
+def as_typed(v, kind):
+    """4.7pF, or with an exponent if that would lose a digit."""
+    t = scaled(v, NAMES[kind], 12).replace(" ", "") if v else "0ohm"
+    return t if abs(value(t, kind)[1] - v) <= 1e-12 * v else "%r%s" % (v, NAMES[kind])
+
+
+def exact(e):
+    """Its value as `--part` takes it, with every digit."""
+    return "open" if e.get("open") else as_typed(e["value"], e["type"])
+
+
 def put(model, given):
     """Other values in a prepared board. given: ['C1=4.7pF', 'R3=open', 'L1=maker_file.s2p'] with files as seen from the working folder. An open part goes to a list of its own, so that no solver sees it; mom25d still has a port there."""
     every = {e["ref"]: e for e in [*model.get("lumped_elements", []), *model.get("open_parts", [])]}
@@ -126,7 +143,7 @@ def put(model, given):
         if ref not in every:
             raise SystemExit("--part %s: the board has no such part with two pads. It has: %s" % (text, ", ".join(sorted(every)) or "none"))
         e = every[ref]
-        file = touchstone(os.path.expanduser(new), ref) if re.search(r"\.s\d+p$", new, re.I) else None
+        file = touchstone(os.path.expanduser(new), ref) if FILE.search(new) else None
         if "drawn" not in e:
             e["drawn"] = words(e)
         for k in ("open", "file", "field"):
@@ -152,6 +169,31 @@ def put(model, given):
 def every(model):
     """All parts in an order that does not change: KiCad gives them in another one each time."""
     return sorted([*model.get("lumped_elements", []), *model.get("open_parts", [])], key=lambda e: (e["ref"], *e["pads"][0]))
+
+
+def on_board(file):
+    """Does a KiCad board have R, L or C? A quick look: to read it properly takes seconds."""
+    return bool(re.search(r'"Reference"\s+"[RLC]\d', Path(file).read_text(encoding="utf-8", errors="replace")))
+
+
+def copper_of(model):
+    """What is left of a prepared board without the values of its parts: two boards with the same text share their copper."""
+    return json.dumps(dict(model, open_parts=[], lumped_elements=[{k: e[k] for k in ("ref", "ny", "pads", "start", "stop") if k in e} for e in every(model)]), sort_keys=True)
+
+
+def again(model, folder):
+    """(Hz, S of the board) from the copper that is kept in this folder, and the parts of this model. None if there is no copper. That it is the copper of this board, the caller knows."""
+    import skrf
+    try:
+        about = json.loads((folder / "copper.json").read_text(encoding="utf-8"))
+        n = skrf.Network(str(folder / about["file"]))
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    parts = every(model)
+    if about["ports"][len(about["ports"]) - len(parts):] != [e["ref"] for e in parts]:
+        return None
+    covers(model, n.f)
+    return n.f, join(n.s, [reflection(e, n.f) for e in parts])
 
 
 def reflection(e, freqs):

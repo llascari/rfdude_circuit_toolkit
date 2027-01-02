@@ -22,6 +22,7 @@ ON_REQUEST = ("hertzon-fem",)                            # not part of --solvers
 sys.path[:0] = [str(HERE)]
 from formats import gaps  # noqa: E402
 from formats.kicad import draw_board, prepared as read, system_python  # noqa: E402
+import part_values  # noqa: E402
 import system  # noqa: E402
 
 
@@ -43,7 +44,6 @@ def describe(d):
         ee, z = design.er_eff_z0(p["w"], d.h, er)
         print("  %s at (%.3f, %.3f) mm, line %.3f mm wide: about %.1f ohm, eps_eff %.2f" % (p["name"], p["x"], -p["y"], p["w"], z, ee))
     print("  %d vias, %d copper areas, %.1f x %.1f mm" % (len(d.vias), len(d.copper.geoms), d.bounds[2] - d.bounds[0], d.bounds[3] - d.bounds[1]))
-    import part_values
     for e in part_values.with_files(d.model):
         print("  %s is %s, %.4g to %.4g GHz%s" % (e["ref"], e["file"]["name"], e["file"]["ghz"][0], e["file"]["ghz"][-1], "".join("; " + n.replace("**", "") for n in e["file"]["notes"])))
     for w in d.warnings:
@@ -75,7 +75,6 @@ def one(name, board_json, out, freqs, quality, threads=None):
     t = time.time()
     if d.parts and name not in WITH_PARTS:
         raise SystemExit("skipped: the board has R/L/C parts. --no-parts solves the copper alone")
-    import part_values
     if name != "mom25d" and (by := part_values.with_files(d.model)):
         raise SystemExit("skipped: an S-parameter file stands for %s, and only mom25d takes one. A value does for all: --part %s=..." % (", ".join(e["ref"] for e in by), by[0]["ref"]))
     if d.vias and (name == "fieldforge" or name.startswith("hertzon")):
@@ -221,7 +220,7 @@ def circuit(a):
         a.measured = not a.reference and bool(c.get("measured"))            # so that the plot can say what it is
         a.reference = a.reference or [str(folder / f) for f in [c.get("measured")] if f]
     a.ports = a.ports or c.get("ports")
-    a.roughness = c.get("roughness")
+    a.roughness, a.values = c.get("roughness"), part_values.of_folder(c, folder)
     if "box" in c and not getattr(a, "box", False):
         print("NOTE: this circuit has a metal box. It is left out here; `run`, `to-sonnet` and `to-hertzon` take it along with --box.")
     if getattr(a, "box", False):
@@ -279,12 +278,12 @@ def cmd_run(a):
         print("NOTE: %s is newer than %s. The solvers use the board; --redraw makes it again from the schematic." % (sch.name, board.name))
     src = board
     out = Path(a.out).resolve() if a.out else results_folder(src, a)
-    values = getattr(a, "part", None) or []
-    if values and a.no_parts:
+    typed = getattr(a, "part", None) or []
+    values = [] if a.no_parts else getattr(a, "values", []) + typed
+    if typed and a.no_parts:
         raise SystemExit("--part gives a part a value, and --no-parts leaves all parts out. Only one of them.")
     d = read(src, out, a.ports, a.roughness, a.metal, not a.no_parts, a.close_gaps, values)
     describe(d)
-    import part_values
     part_values.covers(d.model, band(a.band, a.points))
     if values:
         print("  other values than drawn: " + ", ".join("%s %s (drawn: %s)" % (e["ref"], part_values.words(e), e["drawn"]) for e in part_values.every(d.model) if "drawn" in e))
@@ -347,7 +346,7 @@ def cmd_compare(a):
     out = results_folder(src, a)
     before = json.loads((out / "board.json").read_text()) if (out / "board.json").exists() else {}
     how = json.loads((out / "run.json").read_text()) if (out / "run.json").exists() else {}
-    parts = {k: before.get(k, []) for k in ("lumped_elements", "open_parts")} if how.get("part") else ()          # as they were solved: a file can be gone or changed since
+    parts = {k: before.get(k, []) for k in ("lumped_elements", "open_parts")} if how.get("part") or getattr(a, "values", None) and not how.get("no_parts") else ()          # as they were solved: a file can be gone or changed since
     compare(read(src, out, a.ports, a.roughness, a.metal, not how.get("no_parts"), before.get("close_gaps", 0.0), parts), out, src.stem, a.baseline, a.reference or [], how.get("failed", {}), src.with_suffix(".sch"),
             getattr(a, "measured", False), how, getattr(a, "sheets", None) or sheets(src.parent, {"board": src.name}), getattr(a, "about", None))
 
@@ -399,7 +398,7 @@ def cmd_check(a):
     with_board(a)
     src = Path(a.board).resolve()
     out = Path(a.out).resolve() if a.out else results_folder(src, a)
-    d = read(src, out, a.ports, a.roughness, a.metal)
+    d = read(src, out, a.ports, a.roughness, a.metal, values=getattr(a, "values", ()))
     describe(d)
     look(d, out, getattr(a, "show", False))
 
@@ -515,7 +514,7 @@ def cmd_to_sonnet(a):
     if out.exists() and not a.force:
         raise SystemExit("%s exists. --force writes it again." % out)
     with tempfile.TemporaryDirectory(prefix="rfsolve-sonnet-") as t:
-        d = read(src, Path(t), a.ports, a.roughness, a.metal, not a.no_parts)
+        d = read(src, Path(t), a.ports, a.roughness, a.metal, not a.no_parts, values=getattr(a, "values", ()))
     s, i = write_sonnet.text(d, (f[0] / 1e9, f[-1] / 1e9), a.points, a.cells, a.margin, a.air, thick=a.thick)
     out.write_text(s, encoding="utf-8")
     print("%s: box %.6g x %.6g mm, %s %.4g mm above the board, %d x %d cells of %.4g x %.4g mm, %.1f across the narrow lines; copper moved up to %.2g mm to the grid" % (
@@ -664,8 +663,9 @@ def cmd_study(a):
     src = Path(a.board).resolve().with_suffix(".kicad_pcb")
     out = Path(a.out).resolve() if a.out else getattr(a, "home", None) or (given if given.is_dir() else given.parent) / (src.stem + "_study")
     began = study.reports(out)
-    d = read(src, out, a.ports, a.roughness, a.metal, close=s["close_gaps"])
+    d = read(src, out, a.ports, a.roughness, a.metal, close=s["close_gaps"], values=getattr(a, "values", ()))
     describe(d)
+    study.with_parts(d.model, s)
     gaps.stop(d, s["allow_gaps"] or a.list, ("--close-gaps 0.05 (in study.toml: close_gaps = 0.05)", "--allow-gaps (allow_gaps = true)"))
     study.run(a, s, d, out, src.stem, "Sonnet, by its owner" if s["solver"] == "sonnet" else versions.of(s["solver"]), lambda *t: print(*t, flush=True))
     opened(a, *new_report(out, began))
@@ -694,15 +694,18 @@ def cmd_sweep(a):
         began = study.reports(out)
         sweep.run(a, s, given, out, "Sonnet, by its owner", lambda *t: print(*t, flush=True))
         return opened(a, *new_report(out, began))
-    sch = given if freecad.is_model(given) else Path(a.board).with_suffix(".sch")
+    board = Path(a.board)
+    sch = given if freecad.is_model(given) else board.with_suffix(".sch")
     if given.is_dir() and not sch.exists() and sch.with_suffix(".FCStd").exists():
         sch = sch.with_suffix(".FCStd")
-    if given.is_file() and given.suffix != ".sch" and not freecad.is_model(given) or not sch.exists():
-        raise SystemExit("A sweep needs a Qucs-S schematic (.sch), a FreeCAD model (.FCStd) or a Sonnet project (.sonx) with names. Another program's schematic can be translated first: rfsolve convert %s --to qucs" % given.name)
-    if not freecad.is_model(sch) and not sch.read_bytes().lstrip().startswith(b"<Qucs"):
-        raise SystemExit("%s is no Qucs-S schematic." % sch.name)
     file = a.settings or (given / "sweep.toml" if (given / "sweep.toml").exists() else None)
     many = lambda t: [x.strip() for x in t.split(",") if x.strip()] if t is not None else None
+    if sweep.is_board(board) and board.exists() and (sweep.is_board(given) or not sch.exists() or not {n.lower() for n in sweep.sizes_of(sch)} & {n.lower() for n, v in sweep.settings(file, vary=a.vary, only=many(a.only))["sweep"].items() if v["on"]}):
+        sch = board                                                         # only parts get other values: the copper stays as it is, also where somebody changed it after the schematic
+    elif given.is_file() and given.suffix != ".sch" and not freecad.is_model(given) or not sch.exists():
+        raise SystemExit("A sweep needs a KiCad board with R, L or C, or a Qucs-S schematic (.sch), a FreeCAD model (.FCStd) or a Sonnet project (.sonx) with names. Another program's schematic can be translated first: rfsolve convert %s --to qucs" % given.name)
+    if not freecad.is_model(sch) and not sweep.is_board(sch) and not sch.read_bytes().lstrip().startswith(b"<Qucs"):
+        raise SystemExit("%s is no Qucs-S schematic." % sch.name)
     try:
         levels = [float(x) for x in many(a.levels)] if a.levels else None
     except ValueError:
@@ -717,7 +720,12 @@ def cmd_sweep(a):
     band(s["band"], s["points"])
     out = Path(a.out).resolve() if a.out else sch.parent / (sch.stem + "_sweep")
     began = study.reports(out)
-    sweep.run(a, s, sch, out, versions.of(s["solver"]), lambda *t: print(*t, flush=True), a.roughness)
+    base = None
+    if sweep.is_board(sch):
+        base = read(board, out, a.ports, a.roughness, values=getattr(a, "values", ()))
+        describe(base)
+        gaps.stop(base, a.list)
+    sweep.run(a, s, sch, out, versions.of(s["solver"]), lambda *t: print(*t, flush=True), a.roughness, base)
     opened(a, *new_report(out, began))
 
 
@@ -741,7 +749,7 @@ def cmd_to_hertzon(a):
     if out.exists() and not a.force:
         raise SystemExit("%s exists. --force replaces it, with everything you changed in it." % out)
     with tempfile.TemporaryDirectory() as t:
-        d = read(src, Path(t), a.ports, a.roughness, a.metal, not a.no_parts)
+        d = read(src, Path(t), a.ports, a.roughness, a.metal, not a.no_parts, values=getattr(a, "values", ()))
     if d.parts:
         raise SystemExit("The board has parts (%s). Only copper can go to Hertzon: --no-parts leaves them out." % ", ".join(d.parts))
     describe(d)
@@ -958,11 +966,11 @@ def parser():
     v.add_argument("--minutes", type=int, help="time limit of one case (default on the fleet 60, here none)")
     v.add_argument("--out", help="results folder (default <project>_vary_results)")
     v.set_defaults(f=vary_project)
-    t = sub.add_parser("sweep", help="other values for named sizes of a Qucs-S schematic, a FreeCAD model or a Sonnet project: draw and solve each, and report the results over the value")
+    t = sub.add_parser("sweep", help="other values for named sizes of a Qucs-S schematic, a FreeCAD model or a Sonnet project, or for R, L and C of a board: solve each, and report the results over the value")
     t.add_argument("--window", action="store_true", help="the same in a window")
-    t.add_argument("schematic", nargs="?", help="a .sch, .FCStd or .sonx with names, or a circuit folder with one. A sweep.toml in the folder holds the settings")
+    t.add_argument("schematic", nargs="?", help="a .sch, .FCStd or .sonx with names, a .kicad_pcb with R, L or C, or a circuit folder with one. A sweep.toml in the folder holds the settings")
     t.add_argument("--settings", metavar="FILE", help="a sweep.toml at another place")
-    t.add_argument("--vary", action="append", metavar="NAME=VALUES", help="start:stop:step as W1=0.8:1.2:0.1mm, or a list as W1=0.8,1,1.3mm. Without a unit: as in the schematic, where a length is in m. Repeat it")
+    t.add_argument("--vary", action="append", metavar="NAME=VALUES", help="start:stop:step as W1=0.8:1.2:0.1mm, or a list as W1=0.8,1,1.3mm. R, L and C of the board by their names: C1=3.3,3.9,4.7pF, or files of their makers, C1=a.s2p,b.s2p. Without a unit: as in the schematic, where a length is in m. Repeat it")
     t.add_argument("--only", metavar="NAMES", help="switch the others off")
     t.add_argument("--grid", action=argparse.BooleanOptionalAction, help="every combination of the values. Usual: one name at a time, the others as in the schematic")
     t.add_argument("--levels", metavar="DB", help="follow the edges this many dB below the best nominal value (default 3,20)")
@@ -994,7 +1002,7 @@ def parser():
     t.add_argument("--allow-gaps", action=argparse.BooleanOptionalAction, help="solve the board as drawn, although a part or port is not connected")
     t.add_argument("--window", action="store_true", help="the same in a window: tick what varies, see what changes, start and stop")
     t.add_argument("--settings", metavar="FILE", help="a study.toml at another place")
-    t.add_argument("--tolerance", action="append", metavar="NAME=LIMIT", help="plus and minus this much: height=0.018mm, height=5%%, er=0.02, etch=0.025mm (width of the lines), tand=0.0005, copper=5um; shift=0.075mm (all holes together), drill=0.05mm (their diameter), scatter=0.05mm (each hole on its own, random). Repeat it")
+    t.add_argument("--tolerance", action="append", metavar="NAME=LIMIT", help="plus and minus this much: height=0.018mm, height=5%%, er=0.02, etch=0.025mm (width of the lines), tand=0.0005, copper=5um; shift=0.075mm (all holes together), drill=0.05mm (their diameter), C1=5%% or C*=5%% (R, L and C of the board), scatter=0.05mm (each hole on its own, random). Repeat it")
     t.add_argument("--random", type=int, metavar="N", help="also N boards on which everything that varies has a random value (default 0; 10 if scatter is on)")
     t.add_argument("--distribution", choices=["normal", "uniform"], help="of the random values: normal (default, the limits are 3 sigma) or uniform")
     t.add_argument("--seed", type=int, help="another number gives other random boards (default 1)")

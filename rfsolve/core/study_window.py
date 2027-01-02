@@ -2,6 +2,7 @@
 
 The settings of each run are in the output folder: `rfsolve study <design> --settings <that file>`, or `sweep`, repeats it without the window.
 """
+import fnmatch
 import json
 import os
 import queue
@@ -16,6 +17,7 @@ import command_line
 import freecad
 import guard
 import live
+import part_values
 import settings_file
 import study
 import sweep
@@ -28,12 +30,16 @@ BEGIN = {"height": ("5%", True), "er": ("0.05", True), "etch": ("0.025 mm", True
          "shift": ("0.075 mm", False), "drill": ("0.05 mm", False), "scatter": ("0.05 mm", False)}      # only to begin with: the board maker knows better
 PAGES = (("geometry", "What changes"), ("curves", "Curves"), ("sensitivity", "Sensitivity"), ("yield", "Yield"), ("results", "Results over the value"))
 MODES = (("study", "Tolerances", "What the limits of the board maker do to the design"),
-         ("sweep", "Sizes of the schematic", "Other values on purpose, for sizes that have a name in a Qucs-S schematic or a FreeCAD model"))
+         ("sweep", "Sizes and parts", "Other values on purpose, for sizes that have a name in a Qucs-S schematic or a FreeCAD model, or for R, L and C of a board"))
 ONLY = {"study": ("random", "distribution", "box", "corners", "sensitivity", "yield"), "sweep": ("grid", "results")}             # what the other mode does not have
 OPTIONS = (("box", "In the metal box of the circuit", "Only for a circuit folder whose circuit.toml has a [box]"),
            ("corners", "Also all limits at the same time", "Every combination of the lowest and highest values: the worst case, but many more cases"),
            ("grid", "Every combination of the values", "Usual is one name at a time, the others as they are: that is faster"),
            ("mesh_check", "Mesh check", "The nominal board once more with other cells. A shift smaller than that means nothing. Only mom25d"))
+
+
+def begin(n):
+    return BEGIN.get(n, ("5%", False))                                                      # R, L and C of the board: what most of them are sold with
 
 
 def lasts(seconds):
@@ -68,8 +74,18 @@ class Window:
         self.name = ttk.Label(bar, text="Open a circuit folder or a KiCad board.", foreground=GREY)
         self.name.grid(row=0, column=4, sticky="w", padx=8)
 
-        side = ttk.Frame(root, padding=(8, 4))
-        side.grid(row=1, column=0, sticky="ns")
+        left = ttk.Frame(root)                                                      # the settings, with a bar beside them on a screen that is too low for all
+        left.grid(row=1, column=0, sticky="ns")
+        left.rowconfigure(0, weight=1)
+        self.room = tk.Canvas(left, highlightthickness=0, bg=style.lookup("TFrame", "background"), yscrollincrement=20)
+        self.room.grid(row=0, column=0, sticky="ns")
+        self.room_bar = ttk.Scrollbar(left, command=self.room.yview)
+        self.room.configure(yscrollcommand=self.room_bar.set)
+        side = self.side = ttk.Frame(self.room, padding=(8, 4))
+        self.room.create_window(0, 0, window=side, anchor="nw")
+        side.bind("<Configure>", self.fits), self.room.bind("<Configure>", self.fits)
+        for event, way in (("<Button-4>", -2), ("<Button-5>", 2), ("<MouseWheel>", None)):
+            root.bind(event, lambda e, way=way: self.wheel(e, way), add="+")
         modes = ttk.Frame(side)
         modes.grid(row=0, column=0, sticky="w", pady=(0, 4))
         self.which, self.switches = tk.StringVar(root, value=mode), {}
@@ -97,6 +113,8 @@ class Window:
             self.entries[key].grid(row=i, column=2, sticky="ew", padx=(8, 0))
             Tip(self.entries[key], "For example %s" % ("0.02 or 2%" if not unit else "0.025 mm, 1 mil" + ("" if key in ("etch", "shift", "scatter") else " or 5%")))
             self.amount[key].trace_add("write", self.edited)
+        self.parts, self.more = ttk.LabelFrame(what, text="R, L and C of the board", padding=4), {}
+        study.known({})
         how = ttk.LabelFrame(side, text="How", padding=8)
         how.grid(row=2, column=0, sticky="ew", pady=(8, 0))
         how.columnconfigure(1, weight=1)
@@ -227,6 +245,22 @@ class Window:
         else:
             self.edited()
 
+    def fits(self, _=None):
+        w, h = self.side.winfo_reqwidth(), self.side.winfo_reqheight()
+        if (int(self.room.cget("width")), int(self.room.cget("height"))) != (w, h):
+            self.room.configure(width=w, height=h)
+        self.room.configure(scrollregion=(0, 0, w, h))
+        if 1 < self.room.winfo_height() < h - 2:
+            self.room_bar.grid(row=0, column=1, sticky="ns")
+        else:
+            self.room_bar.grid_remove()
+            self.room.yview_moveto(0)
+
+    def wheel(self, e, way):
+        """Over the settings, but not over a list that has a bar of its own."""
+        if self.room_bar.winfo_ismapped() and str(e.widget).startswith(str(self.room)) and not isinstance(e.widget, self.tk.Canvas):
+            self.room.yview_scroll(way or (-2 if e.delta > 0 else 2), "units")
+
     def list_names(self):
         """A row for each name of the schematic or model that changes the board."""
         tk, ttk = self.tk, __import__("tkinter.ttk").ttk
@@ -239,24 +273,62 @@ class Window:
         c.create_window(0, 0, window=rows, anchor="nw")
         for i, t in enumerate(("Now", "Values")):
             ttk.Label(rows, text=t, foreground=GREY).grid(row=0, column=1 + i, sticky="w", padx=(8, 0))
-        for i, (n, (formula, value, length)) in enumerate(self.names.items(), 1):
-            self.size_on[n], self.size_values[n] = tk.BooleanVar(self.root, value=i == 1), tk.StringVar(self.root, value=sweep.usual(value, length))
+        for i, (n, (formula, value, length, *kind)) in enumerate(self.names.items(), 1):
+            self.size_on[n], self.size_values[n] = tk.BooleanVar(self.root, value=i == 1), tk.StringVar(self.root, value=sweep.usual(value, length, *kind))
             box = ttk.Checkbutton(rows, text=n, variable=self.size_on[n], command=self.edited)
             box.grid(row=i, column=0, sticky="w", pady=1)
             Tip(box, "%s = %s in %s" % (n, formula, self.source.name))
-            ttk.Label(rows, text="%.4g mm" % (value * 1e3) if length else "%.4g" % value).grid(row=i, column=1, sticky="w", padx=(8, 0))
+            ttk.Label(rows, text="%.4g mm" % (value * 1e3) if length else formula if kind else "%.4g" % value).grid(row=i, column=1, sticky="w", padx=(8, 0))
             e = ttk.Entry(rows, textvariable=self.size_values[n], width=20)
             e.grid(row=i, column=2, sticky="ew", padx=(8, 0))
-            Tip(e, "A list, or start:stop:step. For example %s" % ("0.8, 1, 1.3 mm or 0.8:1.2:0.1 mm" if length else "3.5, 3.6 or 3.5:3.8:0.1"))
+            Tip(e, "A list, or start:stop:step. For example %s" % ("0.8, 1, 1.3 mm or 0.8:1.2:0.1 mm" if length else "%s, or files of its maker: a.s2p, b.s2p" % {"L": "6.8, 8.2, 10 nH", "C": "3.3, 3.9, 4.7 pF"}.get(kind[0], "47, 50, 56 ohm") if kind else "3.5, 3.6 or 3.5:3.8:0.1"))
             self.size_values[n].trace_add("write", self.edited)
             self.size_widgets += [box, e]
+        self.rolled(c, rows, self.sizes, 300)
+
+    def rolled(self, c, rows, frame, most):
+        """So high as its rows, with a bar beside it when they are too many."""
         rows.update_idletasks()
         w, h = rows.winfo_reqwidth(), rows.winfo_reqheight()
-        c.configure(width=w, height=min(h, 300), scrollregion=(0, 0, w, h))
-        if h > 300:
-            roll = ttk.Scrollbar(self.sizes, command=c.yview)
+        c.configure(width=w, height=min(h, most), scrollregion=(0, 0, w, h))
+        if h > most:
+            roll = __import__("tkinter.ttk").ttk.Scrollbar(frame, command=c.yview)
             roll.grid(row=0, column=1, sticky="ns")
             c.configure(yscrollcommand=roll.set)
+
+    def list_parts(self, parts):
+        """A row for each R, L and C of the board, as soon as the command has read it. parts: as in parts.json."""
+        if set(parts) == set(study.PART):
+            return
+        tk, ttk = self.tk, __import__("tkinter.ttk").ttk
+        typed = {**self.more, **{n: dict(plus_minus=self.amount[n].get(), on=self.on[n].get()) for n in study.PART}}
+        for n in study.PART:
+            for d in (self.on, self.amount, self.nominal, self.entries, self.boxes):
+                d.pop(n)
+        for w in self.parts.winfo_children():
+            w.destroy()
+        study.known(parts)
+        self.more = {}
+        if not parts:
+            return self.parts.grid_remove()
+        self.parts.grid(row=30, column=0, columnspan=3, sticky="ew", pady=(6, 0))
+        c = tk.Canvas(self.parts, highlightthickness=0, bg=ttk.Style(self.root).lookup("TFrame", "background"))
+        c.grid(row=0, column=0, sticky="nsew")
+        rows = ttk.Frame(c)
+        c.create_window(0, 0, window=rows, anchor="nw")
+        for i, n in enumerate(parts):
+            t = typed.get(n) or next((t for k, t in typed.items() if fnmatch.fnmatchcase(n, k)), dict(plus_minus=begin(n)[0], on=begin(n)[1]))
+            self.on[n], self.amount[n] = tk.BooleanVar(self.root, value=t["on"]), tk.StringVar(self.root, value=str(t["plus_minus"]))
+            self.boxes[n] = ttk.Checkbutton(rows, text=n, variable=self.on[n], command=self.edited)
+            self.boxes[n].grid(row=i, column=0, sticky="w")
+            Tip(self.boxes[n], "The value of %s. With mom25d the copper is not solved again for it." % n)
+            self.nominal[n] = ttk.Label(rows, text="", width=12)
+            self.nominal[n].grid(row=i, column=1, sticky="w", padx=(8, 0))
+            self.entries[n] = ttk.Entry(rows, textvariable=self.amount[n], width=11)
+            self.entries[n].grid(row=i, column=2, sticky="ew", padx=(8, 0))
+            Tip(self.entries[n], "For example 5%% or 0.2 %s" % parts[n][2])
+            self.amount[n].trace_add("write", self.edited)
+        self.rolled(c, rows, self.parts, 84)
 
     def say(self, text, wrong=False):
         self.status.configure(text=text, foreground=RED if wrong else "#0b0b0b")
@@ -294,6 +366,13 @@ class Window:
             source = p if freecad.is_model(p) else next((f for f in (board.with_suffix(e) for e in (".sch", ".FCStd")) if f.exists()), None)
             own = settings if mode == "sweep" and settings else p / "sweep.toml" if (p / "sweep.toml").exists() else None
             names = sweep.sizes_of(source, sweep.settings(own)["board"]) if source else {}
+            if not names and board.exists() and part_values.on_board(board):
+                self.say("Reading the parts of the board …"), self.root.update_idletasks()
+                try:
+                    names = sweep.parts_of(board, c)
+                    source = board if names else source
+                except SystemExit:                                                              # no KiCad: the command says it
+                    pass
             can = {m for m, ok in (("study", p.is_dir() or board.exists()), ("sweep", names)) if ok}
             if p == source and "study" in can and names:
                 mode = "sweep"
@@ -303,6 +382,7 @@ class Window:
                 {"study": study, "sweep": sweep}[mode].settings(settings)
         except (SystemExit, OSError) as e:
             return self.say(str(e), True)
+        self.list_parts({})
         self.design, self.circuit, self.board, self.source, self.names, self.can, self.kept, self.files = p, c, board, source, names, can, {}, {mode: settings}
         self.mode = mode if mode in can else next(iter(can))
         self.show_mode()
@@ -349,8 +429,9 @@ class Window:
                 self.size_values[n].set(str(by[n.lower()]["values"]))
         for n in study.PARAMETERS if self.mode == "study" else ():
             t = s["tolerance"].get(n)
-            self.on[n].set(t["on"] if t else BEGIN[n][1] and not own)
-            self.amount[n].set(str(t["plus_minus"]) if t else BEGIN[n][0])
+            self.on[n].set(t["on"] if t else begin(n)[1] and not own)
+            self.amount[n].set(str(t["plus_minus"]) if t else begin(n)[0])
+        self.more = {n: t for n, t in s["tolerance"].items() if n not in study.PARAMETERS}        # parts of a board that is not read yet
         for k in ("solver", "quality", "distribution", "random"):
             self.text[k].set(str(s[k]))
         self.seed, self.gaps = s["seed"], {k: s[k] for k in ("close_gaps", "allow_gaps") if k in s}      # not in the window; kept from the file
@@ -396,7 +477,8 @@ class Window:
                 s["tolerance"][n]["on"] = v.get()
                 if v.get() and study.amount(s["tolerance"][n]["plus_minus"], 0 if n in ("etch", "shift", "scatter") else 1.0, n) <= 0:
                     raise SystemExit("%s: a tolerance must be above 0. Switch it off instead." % study.PARAMETERS[n][0].capitalize())
-        if not any(v.get() for v in self.on.values()):
+        s["tolerance"].update(self.more)
+        if not any(v.get() for v in self.on.values()) and not any(t["on"] for t in self.more.values()):
             raise SystemExit("Switch on at least one parameter.")
         s["limits"], s["paths"] = self.limits, self.paths
         return s
@@ -614,6 +696,10 @@ class Window:
             now = json.loads((Path(self.out.get()) / "nominal.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return
+        try:
+            self.list_parts(json.loads((Path(self.out.get()) / "parts.json").read_text(encoding="utf-8")))
+        except (OSError, ValueError):
+            pass
         self.holes = bool(now.get("drill"))
         for n, label in self.nominal.items():
             label.configure(text="no holes" if n in study.HOLES and not self.holes else "%.4g %s" % (now[n], study.PARAMETERS[n][1]) if n in now and n != "etch" else "as drawn")

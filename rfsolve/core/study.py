@@ -5,6 +5,7 @@ Which parameters are on, what to look at and the limits of the design come from 
 """
 import copy
 import csv
+import fnmatch
 import hashlib
 import itertools
 import json
@@ -20,6 +21,8 @@ from pathlib import Path
 
 import limits
 from live import Run
+from formulas import scale
+import part_values
 import settings_file
 
 HERE = Path(__file__).resolve().parent
@@ -40,6 +43,7 @@ VARY = {**{n: v for n, v in PARAMETERS.items() if n not in ("shift", "scatter")}
 FROM_DRAWN = ("etch", "shift_x", "shift_y")                                  # these are 0 in the nominal board
 TRIALS = 10                                                                  # random boards, if only a scatter asks for them
 UNITS = {"": 1.0, "mm": 1.0, "um": 1e-3, "µm": 1e-3, "mil": 0.0254, "in": 25.4}
+PART = {}                                                                    # R, L and C of the board that is studied: {name: (kind, factor of its unit)}. `with_parts` fills it, and adds them to PARAMETERS and VARY
 COLOURS = {"height": "#2a78d6", "er": "#eda100", "etch": "#1baf7a", "tand": "#e34948", "copper": "#4a3aa7"}
 KEYS = {"solver": "mom25d", "quality": "normal", "band": None, "points": 201, "box": False, "corners": False, "mesh_check": True, "levels": [3.0, 20.0], "paths": [], "random": 0,
         "distribution": "normal", "seed": 1, "close_gaps": 0.0, "allow_gaps": False}
@@ -49,6 +53,12 @@ KEYS = {"solver": "mom25d", "quality": "normal", "band": None, "points": 201, "b
 
 def amount(text, nominal, name):
     """0.018, "0.018 mm", "1 mil" or "5%" as a number in the unit of the parameter."""
+    if name in PART and "%" not in str(text):
+        kind, factor = PART[name]
+        got, v = part_values.value(re.sub(r"^\s*(±|\+-|\+/-)", "", str(text)), kind)
+        if got != kind:
+            raise SystemExit("%s: %s is no tolerance of a value in %s. Examples: 5%%, 0.2%s" % (name, text, PARAMETERS[name][1], PARAMETERS[name][1].replace(" ", "")))
+        return v / factor
     m = re.fullmatch(r"\s*(?:±|\+-|\+/-)?\s*(\d+\.?\d*(?:e-?\d+)?|\.\d+)\s*(%|mm|um|µm|mil|in|)\s*", str(text), re.I)
     if not m or m[2] and m[2] != "%" and PARAMETERS[name][1] != "mm":
         raise SystemExit("%s: %s is no tolerance. Examples: 0.02, 5%%%s" % (name, text, ", 0.018mm, 1mil" if PARAMETERS[name][1] else ""))
@@ -76,8 +86,9 @@ def settings(file=None, **typed):
         s["tolerance"][n.strip()] = {"plus_minus": v.strip(), "on": True}
     s.update({k: v for k, v in typed.items() if v is not None})
     bad = set(s["tolerance"]) | set(only or [])
-    if bad - set(PARAMETERS):
-        raise SystemExit("Unknown parameter %s. Known: %s" % (", ".join(sorted(bad - set(PARAMETERS))), ", ".join(PARAMETERS)))
+    bad = sorted(n for n in bad - set(PARAMETERS) if not maybe_part(n))
+    if bad:
+        raise SystemExit("Unknown parameter %s. Known: %s, and R, L and C of the board by their names, as C1" % (", ".join(bad), ", ".join(PARAMETERS)))
     if only is not None:
         if set(only) - set(s["tolerance"]):
             raise SystemExit("--only %s: it has no tolerance yet. Add --tolerance %s=..." % ((sorted(set(only) - set(s["tolerance"]))[0],) * 2))
@@ -108,7 +119,7 @@ def as_toml(s):
     v = lambda x: json.dumps(x, ensure_ascii=False)
     o = ["# rfsolve study", *settings_file.head("study"), "", "[study]"] + ["%s = %s" % (k, v(s[k])) for k in KEYS if s[k] is not None]
     for n, t in s["tolerance"].items():
-        o += ["", "[tolerance.%s]" % n, "plus_minus = %s" % v(t["plus_minus"]), "on = %s" % v(t["on"])]
+        o += ["", "[tolerance.%s]" % (n if re.fullmatch(r"[\w-]+", n, re.A) else v(n)), "plus_minus = %s" % v(t["plus_minus"]), "on = %s" % v(t["on"])]
     for x in s["limits"]:
         o += ["", "[[limits]]"] + ["%s = %s" % (k, v(y)) for k, y in x.items()]
     return "\n".join(o) + "\n"
@@ -124,12 +135,45 @@ def also(names):
         PARAMETERS[n] = VARY[n] = (n, unit, None, None)
 
 
+def maybe_part(name):
+    """Can it be a part of a board that is not read yet? C1, or C* for all whose names begin with C. So a slip as `heigth` is still found at once."""
+    return bool(re.search(r"[\d*?]", name))
+
+
+def known(parts):
+    """These parts as parameters, {name: (R, L or C, factor of its unit, unit)}, as parts.json of a study has them. Those before go."""
+    also({})
+    PART.clear()
+    for n, (kind, factor, unit) in parts.items():
+        PART[n] = kind, factor
+        PARAMETERS[n] = VARY[n] = n, unit, 0.0, None
+
+
+def with_parts(model, s=None):
+    """R, L and C of this board as parameters, those of the board before go. s: settings, whose names are checked now; C* becomes all parts whose names fit."""
+    known({e["ref"]: (e["type"], scale(e["value"])[1], scale(e["value"])[0] + part_values.NAMES[e["type"]]) for e in part_values.every(model)
+           if e.get("type") and e.get("value") and not e.get("open") and not e.get("file")})
+    if s is None:
+        return
+    told = {}
+    for n, t in s["tolerance"].items():
+        fits = [n] if n in PARAMETERS else [k for k in PART if re.search(r"[*?]", n) and fnmatch.fnmatchcase(k, n)]
+        if not fits:
+            e = next((e for e in part_values.every(model) if e["ref"] == n), None)
+            raise SystemExit("%s: the board has no such part with a value. It has: %s" % (n, ", ".join(PART) or "none") if not e else
+                             "%s: it has %s, so there is nothing to vary" % (n, "the file " + e["file"]["name"] if e.get("file") and not e.get("open") else "no value above 0"))
+        for k in fits:
+            if k == n or k not in s["tolerance"]:                           # C1=2% counts more than C*=5%
+                told[k] = dict(t)
+    s["tolerance"] = told
+
+
 def nominal(d):
     import design
     if hasattr(d, "nominal"):                                               # a project in its own format
         return d.nominal
     return {"height": d.h, "er": design.er_mix(d), "etch": 0.0, "tand": max(l["tand"] for l in d.diel), "copper": d.cu_t, "shift_x": 0.0, "shift_y": 0.0,
-            "drill": min((v["drill"] for v in d.vias), default=0.0)}
+            "drill": min((v["drill"] for v in d.vias), default=0.0), **{e["ref"]: e["value"] / PART[e["ref"]][1] for e in part_values.every(d.model) if e["ref"] in PART}}
 
 
 def axes(s):
@@ -168,6 +212,8 @@ def amounts(s, d):
             low = PARAMETERS[n][2]
             if on[n] <= 0:
                 raise SystemExit("%s: a tolerance must be above 0. Switch it off instead." % n)
+            if n in PART and on[n] >= base[n]:
+                raise SystemExit("%s: %g %s minus %g leaves no part." % (n, base[n], PARAMETERS[n][1], on[n]))
             if low is not None and base[n] - on[n] < low - 1e-12:
                 raise SystemExit("%s: %g minus %g is below %g." % (n, base[n], on[n], low))
     if not on and not scatter:
@@ -233,6 +279,9 @@ def changed(model, change, d, cells=1.0, etching=False):
         x, y = change["scatter"][i] if "scatter" in change else (0.0, 0.0)
         v["x"], v["y"], v["r"] = v["x"] + x + change.get("shift_x", 0), v["y"] + y + change.get("shift_y", 0), v["r"] + change.get("drill", 0) / 2
         v["pad"] = 2 * v["r"]
+    for e in m.get("lumped_elements", []):
+        if e["ref"] in PART and e["ref"] in change:
+            e["value"] += change[e["ref"]] * PART[e["ref"]][1]
     if change.get("etch"):
         m["etch"] = change["etch"]
     return m
@@ -296,26 +345,28 @@ def solve(s, todo, model, d, out, version, a, tell=print, texts=None):
 
 def _solve(s, new, files, failed, folder, a, tell, band, live):
     import main
-    for name, _, text in new:
+    copper = {n: folder / n for n in files}                                 # where a case can have the copper of others
+    texts, new, later = {n: t for n, _, t in new}, *_shared(s, new, copper)
+    for name, _, text in new + later:
         here = folder / name
         shutil.rmtree(here, ignore_errors=True)
         here.mkdir()
         (here / "board.json").write_text(text)
-    new = [n[:2] for n in new]
+    new, later = [n[:2] for n in new], [(n[0], n[1]) for n in later]
     if files:
-        tell("%d of %d cases are there already" % (len(files), len(files) + len(new)))
+        tell("%d of %d cases are there already" % (len(files), len(files) + len(new) + len(later)))
     call = lambda board, to: ["one", s["solver"], str(board), str(to), "--band", band, "--points", str(s["points"]), "--quality", s["quality"], *["--large"] * bool(getattr(a, "large", False))]
     if a.fleet and new:
         failed.update(_fleet(s, new, folder, call, a, tell))
     for i, (name, key) in enumerate(new, 1):
         here, t = folder / name, time.time()
         if live.wanted() and not a.fleet:
-            raise SystemExit(stopped(len(files), len(files) + len(new) - i + 1 + len(failed)))
+            raise SystemExit(stopped(len(files), len(files) + len(new) + len(later) - i + 1 + len(failed)))
         if not a.fleet:
             live.write(now=name, since=t, failed=failed)
             p = limits.run([sys.executable, str(HERE / "main.py"), *call(here / "board.json", here)], *(getattr(a, k, None) for k in ("memory", "minutes", "threads")), log=here / "run.txt", stop=lambda: live.wanted() == "now")
             if p.returncode == limits.STOPPED:
-                raise SystemExit(stopped(len(files), len(files) + len(new) - i + 1 + len(failed)))
+                raise SystemExit(stopped(len(files), len(files) + len(new) + len(later) - i + 1 + len(failed)))
             if p.returncode:
                 failed[name] = (p.stderr.strip().splitlines() or ["no message"])[-1][:300]
         file = next(here.glob(s["solver"] + ".s*p"), None)
@@ -324,10 +375,55 @@ def _solve(s, new, files, failed, folder, a, tell, band, live):
             files[name] = file
         elif name not in failed:
             failed[name] = "no result"
-        tell("  %d/%d  %-24s %s" % (i, len(new), name, "FAILED: " + failed[name] if name in failed else "on the lab computers" if a.fleet else "%.0f s" % (time.time() - t)))
+        tell("  %d/%d  %-24s %s" % (i, len(new) + len(later), name, "FAILED: " + failed[name] if name in failed else "on the lab computers" if a.fleet else "%.0f s" % (time.time() - t)))
         if name == "nominal" and name in failed:
             raise SystemExit("The nominal case failed, so the others were not solved: %s" % failed[name])
+    for i, (name, key) in enumerate(later, len(new) + 1):
+        why = _only_parts(s, json.loads(texts[name]), folder, folder / name)
+        if why:
+            failed[name] = why
+        else:
+            (folder / name / "key").write_text(key)
+            files[name] = next((folder / name).glob(s["solver"] + ".s*p"))
+        tell("  %d/%d  %-24s %s" % (i, len(new) + len(later), name, "FAILED: " + why if why else "0 s, the copper is solved already"))
     return files, failed
+
+
+def _shared(s, new, there):
+    """(the cases to solve, those that only need other parts on copper that another case has). Only mom25d adds the parts after the copper."""
+    if s["solver"] != "mom25d":
+        return new, []
+    seen, first, later = set(), [], []
+    for n, folder in there.items():
+        if (folder / "copper.json").exists():
+            seen.add(part_values.copper_of(json.loads((folder / "board.json").read_text())))
+    for x in new:
+        model = json.loads(x[2])
+        text = part_values.copper_of(model) if part_values.every(model) else None
+        (later if text in seen else first).append(x)
+        seen |= {text} if text else set()
+    return first, later
+
+
+def _only_parts(s, model, folder, here):
+    """One case from the copper of another one. Returns why not, or None."""
+    import main
+    import skrf
+    sys.path.insert(0, str(main.HOME / "rfsim" / "plugins"))
+    text = part_values.copper_of(model)
+    for about in sorted(folder.glob("*/copper.json")):
+        other = about.parent
+        if (other / "key").exists() and part_values.copper_of(json.loads((other / "board.json").read_text())) == text:
+            try:
+                got = part_values.again(model, other)
+            except SystemExit as e:
+                return str(e)
+            if got:
+                said = json.loads((other / (s["solver"] + ".json")).read_text(encoding="utf-8"))
+                skrf.Network(f=got[0], s=got[1], z0=50, f_unit="hz").write_touchstone(s["solver"], dir=str(here))
+                (here / (s["solver"] + ".json")).write_text(json.dumps(dict(said, seconds=0.0, info=dict(said.get("info") or {}, copper_kept=True, copper_of=other.name))))
+                return None
+    return "the case with its copper was not solved"
 
 
 def made_by(files, solver, otherwise):
@@ -391,7 +487,7 @@ def _fleet(s, new, folder, call, a, tell):
         name = Path(r["command"].split()[3]).stem
         if r["status"] != "ok":
             failed[name] = r["status"]
-        for f in j.parent.rglob(s["solver"] + ".*"):
+        for f in [*j.parent.rglob(s["solver"] + ".*"), *j.parent.rglob("copper.*")]:
             if f.is_file() and f.suffix != ".log":
                 shutil.copy(f, folder / name / f.name)
     if failed or not any((box / "results").glob("*/result.json")):
@@ -548,6 +644,7 @@ def run(a, s, d, out, title, version, tell=print):
     if s["solver"] == "sonnet" and set(HOLES) & {n for n, t in s["tolerance"].items() if t["on"]}:
         tell("NOTE: Sonnet draws a hole with whole cells. A shift smaller than a cell can be lost or look too large.")
     (out / "nominal.json").write_text(json.dumps(nominal(d)), encoding="utf-8")
+    (out / "parts.json").write_text(json.dumps({n: (*PART[n], PARAMETERS[n][1]) for n in PART}), encoding="utf-8")
     (study_report.own_geometry if s.get("native") else study_report.geometry)(d, todo, boards, title, out / "geometry.png")
     tell("%d cases with %s, %s GHz: %s" % (len(todo), s["solver"], s["band"], ", ".join(n for n, _ in todo)))
     if a.list:
@@ -585,7 +682,7 @@ def run(a, s, d, out, title, version, tell=print):
         shutil.copy(out / f, here / f)
     with open(here / "results.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
-        w.writerow(["case", *VARY, *("%s (%s)" % (k, v[4]) for k, v in what.items()), *("margin %s, dB" % study_report.limit(x) for x in s["limits"])])
+        w.writerow(["case", *("%s (%s)" % (k, VARY[k][1]) if k in PART else k for k in VARY), *("%s (%s)" % (k, v[4]) for k, v in what.items()), *("margin %s, dB" % study_report.limit(x) for x in s["limits"])])
         for n, change in todo:
             if n in got:
                 w.writerow([n, *("%.6g" % (nominal(d)[k] + change.get(k, 0)) for k in VARY), *("" if v is None else "%.6g" % v for v in got[n].values()), *("%.3f" % v for v in met[n])])

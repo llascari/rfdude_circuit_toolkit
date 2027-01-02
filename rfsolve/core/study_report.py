@@ -108,8 +108,9 @@ def _ends(spec, fig, whole, d, etch, boards, strip, move, patch):
 def geometry(d, todo, boards, title, path):
     """The nominal copper, the changed copper on top of it (both ends of a strip, or where the gap is narrowest), the moved holes, and the board from the side."""
     from picture import patch
-    from study import single
+    from study import PART, single
     alone = single(todo)
+    varied = [n for n in PART if any(n in c for _, c in todo)]
     holes = [(n, k, v) for n, k, v in alone if k in ("shift_x", "shift_y", "drill")]
     scatter = [n for n, v in todo if "scatter" in v]
     etched = any(k == "etch" for _, k, _ in alone)
@@ -132,7 +133,8 @@ def geometry(d, todo, boards, title, path):
     x0, y0, x1, y1 = d.copper.bounds
     m = 0.06 * max(x1 - x0, y1 - y0)
     a.set(xlim=(x0 - m, x1 + m), ylim=(y0 - m, y1 + m))
-    _plain(a, "Nominal copper", "mm", "mm")
+    mark_parts(a, d, varied)
+    _plain(a, "Nominal copper" + (", and the parts that vary" if varied else ""), "mm", "mm")
     strip = free_strip(d) if etch else None
     if strip is not None:
         spec = b.get_subplotspec()
@@ -163,6 +165,16 @@ def geometry(d, todo, boards, title, path):
     fig.tight_layout()
     fig.savefig(path, dpi=110)
     plt.close(fig)
+
+
+def mark_parts(a, d, names):
+    """Where these parts are: a line between the two pads, and the name."""
+    import part_values
+    for e in part_values.every(d.model):
+        if e["ref"] in names:
+            x, y = zip(*(p[:2] for p in e["pads"]))
+            a.plot(x, y, color=HIGH, lw=3, marker="s", ms=4, zorder=4)
+            a.annotate(e["ref"], (sum(x) / 2, sum(y) / 2), xytext=(0, 7), textcoords="offset points", ha="center", fontsize=8, color=INK, zorder=5)
 
 
 def own_geometry(d, todo, boards, title, path):
@@ -277,7 +289,7 @@ def per(v, unit):
 
 def write(s, d, todo, nets, what, got, rows, met, failed, title, version, out, guess=None):
     import study_yield
-    from study import FROM_DRAWN, PARAMETERS, VARY, nominal, single as alone
+    from study import FROM_DRAWN, PARAMETERS, PART, VARY, nominal, single as alone
     base = nominal(d)
     curves(todo, nets, what, s, base, out / "curves.png")
     has_bars = bars(rows, out / "sensitivity.png")
@@ -329,9 +341,9 @@ def write(s, d, todo, nets, what, got, rows, met, failed, title, version, out, g
         o += ["- **Other mesh**: the nominal board once more, with cells %s. " % ("half as large" if s.get("native") else "7 % smaller") + ("Shifts in brackets are less than twice that: too small to rely on." if small else "No shift is less than twice that.")] if any(r["mesh"] is not None for r in rows) else []
         o += ["- **~**: the two limits do not shift by about the same amount to opposite sides, so there is no simple slope."] if bent else []
         o += ["- **At worst**: all shifts added up. **Likely**: the square root of the sum of their squares, for parameters that vary independently.", "", "Per unit:", "",
-              "| Result | %s |" % " | ".join("%s, per %s" % (VARY[n][0], {"height": "0.01 mm", "etch": "0.01 mm", "er": "0.01", "tand": "0.001", "copper": "0.01 mm"}.get(n, "0.01 mm" if VARY[n][1] else "0.01")) for n in names), "| --- |" + " --- |" * len(names)]
+              "| Result | %s |" % " | ".join("%s, per %s" % (VARY[n][0], {"height": "0.01 mm", "etch": "0.01 mm", "er": "0.01", "tand": "0.001", "copper": "0.01 mm"}.get(n, "1 % of its value" if n in PART else "0.01 mm" if VARY[n][1] else "0.01")) for n in names), "| --- |" + " --- |" * len(names)]
         for r in rows:
-            o.append("| %s | %s |" % (r["result"], " | ".join(per(v["slope"] * (0.001 if n == "tand" else 0.01), r["unit"]) if (v := r["parameters"].get(n, {})).get("slope") is not None else "-" for n in names)))
+            o.append("| %s | %s |" % (r["result"], " | ".join(per(v["slope"] * (0.001 if n == "tand" else 0.01 * (base[n] if n in PART else 1)), r["unit"]) if (v := r["parameters"].get(n, {})).get("slope") is not None else "-" for n in names)))
     if chance:
         import statistics
         o += ["", "## Random boards", "", "%d boards on which everything that varies has a random value, %s. Seed %d." % (

@@ -136,7 +136,7 @@ def read(path, answers):
             raise Refused("circuit.toml of %s must name its board, for example board = \"%s.kicad_pcb\"." % (path.name, path.name))
         path = path / c["board"]
     with tempfile.TemporaryDirectory(prefix="rfsolve-board-") as t:
-        d = prepared(path, Path(t), c.get("ports"), c.get("roughness"), c.get("box"), files=False)
+        d = prepared(path, Path(t), c.get("ports"), c.get("roughness"), c.get("box"), values=part_values.of_folder(c, path.parent), files=False)
     layout = layout_of(d, path.stem, tuple(float(x) for x in c["band"].split(":")) if "band" in c else None)
     warnings = [w for w in d.warnings if "R/L/C parts" not in w]
     told = [Message("part-file", LOST, "%s is given by %s and has no value that can be read. It is left out" % (e["ref"], e["field"])) if e.get("value") is None else

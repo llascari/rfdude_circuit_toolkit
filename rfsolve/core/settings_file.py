@@ -37,6 +37,7 @@ _limits = {"type": "array", "items": _table(("path", "from", "to"), path=_text, 
 ENTRIES = {
     "circuit": _table(("board",), title=_text, board=dict(_text, description="the board file, beside this file"), schematic=dict(_text, description="the schematic that is the master of the schematic formats, beside this file: a Qucs-S .sch or a circuitRF .csch"),
                       report_schematic=dict(_one_or_more, description="the schematic to draw in the report of a run, beside this file, or a list, if it is not the master: .sch, .csch or .kicad_sch"), band=dict(_text, description="START:STOP, GHz"), measured=_text, ports=dict(_text, description="names of the ports in the board, P1,P2,..."), source=_text,
+                      parts=dict(type="object", additionalProperties=_text, description="other values for R, L and C than the board has: C1 = \"4.7pF\", or open, short, or an S-parameter file beside this file"),
                       licence=_text, roughness=dict(_number, description="um"),
                       box=_table(("walls", "cover"), walls={"type": "array", "items": _number, "minItems": 4, "maxItems": 4, "description": "x0, y0, x1, y1 on the board, mm"},
                                  cover=dict(_number, description="air above the board, mm"), reference=_text),

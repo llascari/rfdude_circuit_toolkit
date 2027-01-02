@@ -13,11 +13,14 @@ Work to pick up later, for us or for anybody who wants to help: [how to contribu
 
 Chosen by the maintainer on 2027-01-01 for 0.2.0. All else on this page waits.
 
-1. **Parts after the field solver:** change a value, or take a maker's file, without solving again. [What works and the steps](parts.md#steps); 1, 2 and 5 of 5 are built.
+1. **Parts after the field solver:** change a value, or take a maker's file, without solving again. [What works and the steps](parts.md#steps); all but the table in the browser (step 4) is built.
 2. **Small cells only where they are needed** in mom25d. [Why](#edges-on-the-grid-of-mom25d).
-3. **Sweeps without small jumps:** one grid that follows the size that changes. [Why](#edges-on-the-grid-of-mom25d).
+3. **A Python script from the window** (the maintainer, 2027-01-01: "soon"). As each window shows its command, it also gives a short script with comments for the whole job: import, translate, solve, sizes and tolerances, report. To learn from, and to set up jobs.
+   It calls the commands, one for each step, and reads `results.csv` and the Touchstone files; not the inside of the program, which changes. It comes from the same place as the command ([`command_line.py`](../rfsolve/core/command_line.py)), so that both stay the same.
+   To decide: `rf-start` collects the steps that were done, or one ticks the steps. Its place in this order is a proposal.
+4. **Sweeps without small jumps:** one grid that follows the size that changes. [Why](#edges-on-the-grid-of-mom25d).
 
-Put off on the same day: the windows and KiCad boards on Windows; a search for the size that gives a wanted band edge, which needs number 3; designs used last in `rf-start`; two runs side by side in the browser.
+Put off on the same day: the windows and KiCad boards on Windows; a search for the size that gives a wanted band edge, which needs number 4; designs used last in `rf-start`; two runs side by side in the browser.
 
 The published circuits are by L. Lascari, on <https://www.rfdude.com/pubs> and
 <https://www.rfdude.com/downloads>.

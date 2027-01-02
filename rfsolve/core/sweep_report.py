@@ -1,5 +1,5 @@
 """Report of a parameter sweep: the copper at both ends of each sweep, the curves, and every result over the value."""
-from study_report import GRID, HIGH, INK, LOW, PAPER, SOFT, _figure, _outline, _plain, finish, per, shift  # noqa: F401
+from study_report import GRID, HIGH, INK, LOW, PAPER, SOFT, _figure, _outline, _plain, finish, mark_parts, per, shift  # noqa: F401
 
 SHADES = ["#b7d3f6", "#86b6ef", "#5598e7", "#2a78d6", "#1c5cab", "#104281", "#0d366b"]     # small to large
 
@@ -7,6 +7,8 @@ SHADES = ["#b7d3f6", "#86b6ef", "#5598e7", "#2a78d6", "#1c5cab", "#104281", "#0d
 def shown(v, s=None, name=None):
     """A value as it was typed: in the unit of its sweep, else in mm for what must be a length."""
     from sweep import LENGTH, values
+    if hasattr(v, "label"):
+        return v.label
     unit = values(s["sweep"][name]["values"])[1] if s and name in s["sweep"] else "mm"
     return "%.4g %s" % (v / LENGTH[unit], unit) if unit else "%.4g" % v
 
@@ -33,7 +35,12 @@ def geometry(todo, drawn, names, title, path, s):
     p1 = first(drawn["nominal"])
     # Qucs-RFlayout puts each board at its own place: lay port 1 on port 1
     laid = {c: translate(b.copper, p1["x"] - first(b)["x"], p1["y"] - first(b)["y"]) for c, b in drawn.items()}
-    groups = swept(todo, names, s) or {"every combination": [(0, todo[0][0]), (1, todo[-1][0])]}
+    groups = swept(todo, names, s)
+    there = [n for n in dict.fromkeys(k for _, c in todo for k in c) if len(names[n]) > 3]         # R, L and C: the copper stays, so all of them are in one picture
+    groups = {n: v for n, v in groups.items() if n not in there}
+    if there and not any(set(c) - set(there) for _, c in todo):
+        groups["The copper stays. The parts that change"] = [(0, "nominal"), (1, "nominal")]
+    groups = groups or {"every combination": [(0, todo[0][0]), (1, todo[-1][0])]}
     plt, fig, ax = _figure(1, len(groups), figsize=(max(7, 6.5 * len(groups)), 4.8), squeeze=False)
     for a, (n, line) in zip(ax[0], groups.items()):
         for p in drawn["nominal"].copper.geoms:
@@ -42,6 +49,7 @@ def geometry(todo, drawn, names, title, path, s):
         for (v, case), col in ((line[0], LOW), (line[-1], HIGH)):
             if case != "nominal":
                 _outline(a, laid[case], color=col, lw=1.4, label="%s = %s" % (n, shown(v, s, n)) if n in names else case)
+        mark_parts(a, drawn["nominal"], there)
         b = [laid[c].bounds for _, c in line] + [drawn["nominal"].copper.bounds]
         m = 0.05 * max(max(x[2] for x in b) - min(x[0] for x in b), max(x[3] for x in b) - min(x[1] for x in b))
         high = max(x[3] for x in b)
@@ -96,7 +104,10 @@ def over(todo, got, what, noise, names, s, out):
             a.plot(names[n][1] / LENGTH[unit], y0, "o", color=INK, ms=6.5, zorder=3)
             if r in noise:
                 a.axhspan(y0 - noise[r], y0 + noise[r], color="#d9d8d2", lw=0, zorder=0)
-            _plain(a, r, "%s, %s" % (n, unit) if unit else n, what[r][4])
+            _plain(a, r, "%s, %s" % (n, unit) if unit and unit != "file" else n, what[r][4])
+            if unit == "file":
+                a.set_xlim(-0.5, len(line) - 0.5)
+                a.set_xticks([v for v, _ in line], [v.label for v, _ in line], rotation=20, ha="right", fontsize=7)
         fig.tight_layout()
         fig.savefig(out / ("results_%s.png" % n), dpi=110)
         plt.close(fig)
@@ -106,28 +117,32 @@ def over(todo, got, what, noise, names, s, out):
 def designs(kept, names, s, title, out, source):
     """Where each design is, and how to go on with it."""
     on = list(dict.fromkeys(n for _, c in kept for n in c))
-    o = ["## Designs", "", "Each one is saved with this report: the %s with its values, the KiCad board drawn from it, and the result." % source[0], "",
-         "| Design | %s | Folder | %s | Board | Result |" % (" | ".join(on), source[0][0].upper() + source[0][1:]), "| --- |" + " --- |" * (len(on) + 4)]
+    o = ["## Designs", "", "Each one is saved with this report: the board, `circuit.toml` with the values of its parts, and the result." if source[0] == "board" else
+         "Each one is saved with this report: the %s with its values, the KiCad board drawn from it, and the result." % source[0], "",
+         "| Design | %s | Folder | %s | Result |" % (" | ".join(on), " | ".join(k[0].upper() + k[1:] for k in dict.fromkeys((source[0], "board")))), "| --- |" + " --- |" * (len(on) + 3 + (source[0] != "board"))]
     for case, c in kept:
         here = out / "designs" / case
         link = lambda f: "[%s](<designs/%s/%s>)" % (f.name, case, f.name) if f else "-"
         o.append("| %s | %s | [designs/%s/](<designs/%s/>) | %s |" % (case, " | ".join(("**%s**" if n in c else "%s") % shown(c.get(n, names[n][1]), s, n) for n in on), case, case, " | ".join(
-            link(next(iter(sorted(here.glob(title + e))), None)) for e in (".sch" if source[0] == "schematic" else ".FCStd", ".kicad_pcb", ".s[0-9]*p"))))
+            link(next(iter(sorted(here.glob(title + e))), None)) for e in (*([] if source[0] == "board" else [".sch" if source[0] == "schematic" else ".FCStd"]), ".kicad_pcb", ".s[0-9]*p"))))
+    if source[0] == "board":
+        return o + ["", "**To go on with one:** solve it with other solvers: `rfsolve run designs/%s` in the folder of this report. To take it over, type the bold values into your schematic or board, or put them under `[parts]` in the `circuit.toml` of your design." % kept[-1][0], ""]
     return o + ["", "**To go on with one:** open its %s in %s, or its board in KiCad, or solve it with other solvers: `rfsolve run designs/%s` in the folder of this report. "
                 "To take it over into your own %s, type the bold values there." % (*source, kept[-1][0], source[0]), ""]
 
 
 def write(s, d, todo, nets, what, got, noise, names, failed, title, version, out, kept=(), source=("schematic", "Qucs-S")):
+    from sweep import values
     curves(todo, nets, what, names, s, out / "curves.png")
     plotted = over(todo, got, what, noise, names, s, out)
     o = ["# %s: parameter sweep" % title, "", "Solved with %s: %s. %s GHz. %d cases." % (version, s["native"], s["band"], len(todo)) if s.get("native") else
          "Solved with %s, `%s` mesh, %s GHz, %d points. %d cases." % (version, s["quality"], s["band"], s["points"], len(todo)), "", "**These are calculations with one solver.**" if s.get("native") else
-         "Each board is drawn from the %s with other numbers. **These are calculations with one solver.**" % source[0], "",
+         "%s **These are calculations with one solver.**" % ("The parts of the board get other values. The copper is the same in all cases." if source[0] == "board" else "Each board is drawn from the %s with other numbers." % source[0]), "",
          "## What varies", "", "| Name | In the %s | Values |" % source[0], "| --- | --- | --- |"]
     for n, v in s["sweep"].items():
         if v["on"]:
             k = next(x for x in names if x.lower() == n.lower())
-            o.append("| %s | %s | %s |" % (k, shown(names[k][1], s, n), v["values"]))
+            o.append("| %s | %s | %s |" % (k, shown(names[k][1], s, n), ", ".join(x.label for x in values(v["values"], n)[0]) if values(v["values"], n)[1] == "file" else v["values"]))
     o += ["", "![What changes](geometry.png)", "", *(designs(kept, names, s, title, out, source) if kept else []), "## Curves", "", "![Curves](curves.png)", ""]
     if plotted:
         o += ["## Results over the value", "", *[x for n in plotted for x in ("![Results over %s](results_%s.png)" % (n, n), "")], "Black: the nominal value.%s" % (" Grey: what cells %s do to it. A smaller change means nothing." % ("half as large" if s.get("native") else "7 % smaller") if noise else ""), ""]
@@ -136,12 +151,12 @@ def write(s, d, todo, nets, what, got, noise, names, failed, title, version, out
         i = [c for _, c in line].index("nominal")
         a, b = line[max(0, i - 1)], line[min(len(line) - 1, i + 1)]
         step = b[0] - a[0]
-        length = names[n][2]
+        length, is_part = names[n][2], len(names[n]) > 3
         for r in what:
             if got["nominal"][r] is None:
                 continue
             u, v = got[a[1]][r], got[b[1]][r]
-            slope = "-" if u is None or v is None or not step else per((v - u) / step * (1e-5 if length else 1), what[r][4]) + (" per 0.01 mm" if length else " per 1")
+            slope = "-" if u is None or v is None or not step or hasattr(a[0], "label") else per((v - u) / step * 0.01 * names[n][1], what[r][4]) + " per 1 %" if is_part else per((v - u) / step * (1e-5 if length else 1), what[r][4]) + (" per 0.01 mm" if length else " per 1")
             o.append("| %s, %s | %s | %s |" % (r, what[r][4], " | ".join("-" if got[c][r] is None else "%.4g" % got[c][r] for _, c in line), slope))
         o.append("")
     both = [(c, x) for c, x in todo if len(x) > 1]

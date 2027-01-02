@@ -226,6 +226,18 @@ The report as a Markdown file has links to all of them; the PDF shows the same n
 rfsolve sweep circuits/shorted-stubs --vary Ls=8:8.4:0.1mm --only Ls
 ```
 
+## Parts of a board
+
+```bash
+rfsolve study circuits/lc-lowpass --window
+```
+
+![Tolerances of the parts of a board](images/window-parts.png)
+
+A board with R, L and C has a row for each of them under **Tolerances**, as soon as the board is read. Tick those that vary; 5 % is only to begin with. **Sizes and parts** at the top tries other values on purpose: `3.3, 3.9, 4.7 pF`, or files of makers: `a.s2p, b.s2p`. A name of a size comes from a schematic, so a board alone shows its parts there.
+
+With mom25d the copper is solved once, and the cases that change only parts take almost no time. [More](parts.md#many-values-and-tolerances).
+
 ## Other sizes of a FreeCAD model
 
 The same window, with a model drawn in FreeCAD instead of a schematic. FreeCAD must be installed; its own window stays closed.

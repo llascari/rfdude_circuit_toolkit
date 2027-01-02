@@ -174,7 +174,7 @@ Files that are no designs:
 ## Many cases
 
 - **Case**: one combination of values. **Nominal case**: the values of the design.
-- **Parameter sweep**: dimensions or materials are changed on purpose, to tune a design or to see what matters. [`rfsolve sweep`](rfsolve/README.md#sweep-the-sizes-of-a-schematic) does it for named sizes of a schematic, [`rfsolve vary`](rfsolve/README.md#with-hertzon) for a Hertzon project.
+- **Parameter sweep**: dimensions, materials or the values of parts are changed on purpose, to tune a design or to see what matters. [`rfsolve sweep`](rfsolve/README.md#sweep-the-sizes-of-a-schematic) does it for named sizes of a schematic and for R, L and C of a board, [`rfsolve vary`](rfsolve/README.md#with-hertzon) for a Hertzon project.
 - **Tolerance analysis**: everything varies within what the board maker allows, to see whether the design still meets its numbers.
 - **Named size**: a name in an equation of a schematic, such as `W1=1 mm`, that lines use in place of a number.
 - **Study**: one tolerance analysis, with all that it needs in a `study.toml`: [`rfsolve study`](rfsolve/README.md#what-tolerances-do).

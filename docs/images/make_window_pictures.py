@@ -1,6 +1,6 @@
 """Make the pictures of the windows for docs/guide.md and docs/howto.md again, after a change of a window.
 
-    ~/.local/share/rfsolve/main/bin/python docs/images/make_window_pictures.py [translate] [study] [sweep] [freecad] [browse] [start] [form]
+    ~/.local/share/rfsolve/main/bin/python docs/images/make_window_pictures.py [translate] [study] [parts] [sweep] [freecad] [browse] [start] [form]
 
 The windows open only on a screen that nobody sees (Xvfb), are used through their buttons, and solve small circuits with mom25d. About three minutes for each kind.
 """
@@ -128,6 +128,20 @@ def study(root):
         picture(root, "study-%d-%s" % (i, page))
 
 
+def parts(root):
+    import study_window
+    w = study_window.Window(root, circuit("lc-lowpass"))
+    wait(root, w)
+    for n, v in w.on.items():
+        v.set(n in ("height", "C1", "L1"))
+    w.edited()
+    short(w)
+    w.look.invoke()
+    wait(root, w)
+    w.shown.set("geometry"), w.draw()
+    picture(root, "parts")
+
+
 def sweep(root):
     import study_window
     w = study_window.Window(root, circuit("shorted-stubs"), mode="sweep")
@@ -235,7 +249,7 @@ def form(root):
 
 def main(names):
     import tkinter as tk
-    known = dict(translate=translate, study=study, sweep=sweep, freecad=freecad, browse=browse, start=start, form=form)
+    known = dict(translate=translate, study=study, parts=parts, sweep=sweep, freecad=freecad, browse=browse, start=start, form=form)
     if set(names) - set(known):
         raise SystemExit("Known: %s" % ", ".join(known))
     p = screen()

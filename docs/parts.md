@@ -8,6 +8,7 @@ Words: [port across a part, co-simulation](../GLOSSARY.md#ports-and-results).
 | to use the file of a maker for a capacitor | [In four steps](#a-makers-file-in-four-steps) |
 | to know what the file replaces and what it does not | [What is replaced](#what-is-replaced-and-what-stays) |
 | to know which files are good | [Which files](#which-files-can-be-used) |
+| to try many values or files, or to know what 5 % parts do | [Many values, and tolerances](#many-values-and-tolerances) |
 | to see it in a schematic, tune by hand, or add a diode with bias | [The copper as a block](#the-copper-as-a-block-in-a-schematic) |
 | to use an amplifier or a filter module | [Not possible yet](#parts-with-more-than-two-pads) |
 | to know how far to trust it | [Checks](#how-it-was-checked), [limits](#what-is-not-in-the-result) |
@@ -40,10 +41,11 @@ The copper is solved once and kept beside the result (`copper.sNp`, `copper.json
 | **On the part in KiCad**, for every run of this board | a field `S-parameters` with the name of the file | works |
 | **On the command line**, for this run | `--part C1=c_maker.s2p` | works |
 | In a field of the window of `rf-solve` | the field `--part` under the options | the same option |
-| In `circuit.toml`, under `[parts]` | so that studies and sweeps can vary it | planned, [step 3](#steps) |
+| **In `circuit.toml`**, for every run of this folder | `C1 = "c_maker.s2p"` or `C1 = "4.7pF"` under `[parts]` | works |
+| **Several files, to compare them** | `rf-sizes my_filter.kicad_pcb C1=a.s2p,b.s2p` | works, [more](#many-values-and-tolerances) |
 | As an S-parameter block in a schematic of Qucs-S, Genesys and so on | the block of that program | not read: the [neutral netlist](rfnet.md) has no such block. [Step 7](#steps) |
 
-**Which one wins:** `--part`, then the field, then the value of the part. `--part C1=3.6pF` switches a file off for one run, also when the file is not there. A file that is named and missing stops the run; the value is never taken in silence.
+**Which one wins:** `--part`, then `[parts]`, then the field, then the value of the part. `--part C1=3.6pF` switches a file off for one run, also when the file is not there. A file that is named and missing stops the run; the value is never taken in silence.
 
 ## A maker's file, in four steps
 
@@ -109,6 +111,33 @@ A file holds all that lay between the calibration planes of the maker. Look at t
 To check a board with files by another method, give the parts values that are close, `--part C1=3.6pF`, and run `rf-compare`: that checks the copper, and the files are then the only thing that one solver alone has.
 A [translation](translate.md) to another program writes the value of the part and says so; a part with a file and no value that can be read is left out, with a message.
 
+## Many values, and tolerances
+
+```bash
+rf-sizes my_filter.kicad_pcb 0.1:4 C1=3.3,3.9,4.7pF L1=6.8:10:0.8nH     # each value, and every result over the value
+rf-sizes my_filter.kicad_pcb 0.1:4 C1=a.s2p,b.s2p                       # the files of two makers
+rf-tolerances my_filter.kicad_pcb 0.1:4 'C*=5%' L1=0.3nH height=0.02mm    # what the parts and the board do, with an estimate of the yield
+```
+
+Or with the mouse: `rf-tolerances --window` has a row for each R, L and C of the board, and **Sizes and parts** beside it takes values. [Guide](guide.md#parts-of-a-board).
+
+- **With mom25d this costs almost nothing:** cases with the same copper share it, and only the parts are added. On [`lc-lowpass`](../circuits/lc-lowpass/README.md) (`fast` mesh, 30 points) the copper took 31 s, and the 34 other cases of a study with 30 random boards about 3 s together.
+  A case with another board thickness, Dk or etching has another copper and is solved. So random boards on which the board varies too take a solution each.
+- **Names:** as on the board. `C*` in a tolerance is every part whose name begins with C; `C1=2%` beside it counts more for C1. Each part varies on its own, as parts of different reels do.
+- **Values** need their unit: `3.3,3.9,4.7pF`, or start, stop and step. Tolerances are a percentage or a value: `5%`, `0.2pF`. Parts of the board with a file have no tolerance.
+- **Together with sizes:** in a sweep of a Qucs-S schematic or FreeCAD model, a name that is no size is looked for among the parts of its board. `--grid` solves every combination.
+- **Each design of a sweep is saved** as a circuit folder, `designs/C1-4.7pF/`: the board as it is, and the value under `[parts]` in its `circuit.toml`. So it can be solved with other solvers as it is.
+- **The other solvers** that take R, L and C work too, with a full solution for each case. Files are for mom25d only.
+
+To keep a value without a change of the board:
+
+```toml
+[parts]
+C1 = "4.7pF"
+L2 = "l_maker.s2p"        # beside this file
+R3 = "open"
+```
+
 ## The copper as a block in a schematic
 
 ```bash
@@ -172,6 +201,7 @@ On [`lc-lowpass`](../circuits/lc-lowpass/README.md) with mom25d 0.3.1, on 2027-0
 
 - **The block sheets**, \|dS\| between each program and the sum that `rfsolve` makes, on this board with C1 from a file: 0.00005 in Qucs 26.2.0, 0.0000015 in circuitRF 1.11.10. The tests do it for blocks with 2 to 12 ports.
 - **Bias through the block** in circuitRF: 5 V over 50 ohm at P1, a diode from P2 to ground. \|S21\| at 0.1 GHz is 0.017 (linear, no unit), and 0.017 with plain inductors in place of the block; with the supply at 0 V both give 0.66.
+- **Studies and sweeps:** a case with C1 at 3.42 pF from the shared copper, and the same value with `--part` in a run of its own: \|dS\| is 0. The estimate of 30 random boards against the same boards calculated: the −3 dB edge is missed by less than 0.5 MHz, of a spread of 34 MHz.
 - The file was calculated from R, L and C, with 0.05 pF from each pad to ground, which was found and left out as it should be. **No file of a maker and no measured board has been compared yet.** If you have both for one board: [what helps](ideas.md#measured-data).
 - The 0.0013 on an open board comes from the [impedance of the port lines](solver-notes.md#traps), not from the parts.
 - Adding the parts takes about a millisecond.
@@ -183,13 +213,7 @@ The [first new thing of 0.2.0](ideas.md#next-in-this-order), chosen by the maint
 
 1. **Done, 2027-01-01. Another value, `open` or `short`** without solving the copper again.
 2. **Done, 2027-01-01. S-parameter files** for parts with two pads, as an option and as a field in KiCad.
-3. **Values and files in sweeps and tolerance studies,** together with sizes and the tolerances of the board, and under `[parts]` in `circuit.toml`:
-
-   ```bash
-   rf-sizes my_filter.kicad_pcb --vary C1=3.3,3.9,4.7pF           # all cases in the browser
-   rf-tolerances my_filter.kicad_pcb --tolerance C1=5%            # with an estimate of the yield
-   ```
-
+3. **Done, 2027-01-01. Values and files in sweeps and tolerance studies,** and under `[parts]` in `circuit.toml`: [how](#many-values-and-tolerances).
 4. **A table of the parts in the browser:** type a value, and the curves follow.
 5. **Done, 2027-01-01. The copper as a block in a schematic** (the maintainer's idea): [how](#the-copper-as-a-block-in-a-schematic). The bench of `uhf-pin-filter` stays as it is: mom25d needs [fewer cells](ideas.md#next-in-this-order) for that board first.
 
