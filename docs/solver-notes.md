@@ -340,7 +340,7 @@ the board: the 50 ohm line from 0.5 GHz had used 19 GB and was not finished afte
 
 ## EMerge 3
 
-Found on 2026-12-31 with EMerge 3.1.0 and its solver SPARTA. `rfsolve` works with EMerge 2 and 3, and 3.1.0 is the tested version.
+Found on 2026-12-31 with EMerge 3.1.0 and its solver SPARTA. `rfsolve` works with EMerge 2 and 3, and 3.1.1 is the tested version since 2027-01-02, with [the same results as 3.1.0](updates.md#moved).
 
 - **It needs smaller elements at the copper edges than EMerge 2.8.9.** [`lowpass-gerber`](../circuits/lowpass-gerber/README.md), 1.55 mm of FR-4, copper: the frequency where \|S21\| is −3 dB, and its error against the measured 2.817 GHz. 3.1.0 from the exported script (points 0.15 GHz apart), 2.8.9 from `rfsolve run` (0.075 GHz apart):
 
@@ -373,7 +373,7 @@ Found on 2026-12-31 with EMerge 3.1.0 and its solver SPARTA. `rfsolve` works wit
   - **What to do:** give the frequencies in whole Hz, evenly spaced. `rfsolve` repairs the slope (`predicted` in [`emerge_ports.py`](../rfsolve/core/emerge_ports.py)) and stops if a mode belongs to another frequency.
   - **Not known before, as far as we can see** (looked on 2026-12-31): nothing in the issues, pull requests and discussions of EMerge, and the same code in all its branches and in the branches of its 38 forks that have this function. The nearest is pull request
     [82](https://github.com/FennisRobert/EMerge/pull/82), for a mean that is exactly one of the frequencies. Reported on 2026-12-31 as [issue 121](https://github.com/FennisRobert/EMerge/issues/121).
-  - **Repaired in 3.1.1**, by pull request [122](https://github.com/FennisRobert/EMerge/pull/122). Tried on 2027-01-01 from its source (72b327f), before it was on PyPI: no wrong mode with 19, 21 and 41 points, where 3.1.0 has 9, 10 and 20. It also finds the mode at 0.1 GHz in a
+  - **Repaired in 3.1.1**, by pull request [122](https://github.com/FennisRobert/EMerge/pull/122). Tried on 2027-01-01 from its source (72b327f), before it was on PyPI, and again on 2027-01-02 with the package from PyPI: no wrong mode with 19, 21 and 41 points, where 3.1.0 has 9, 10 and 20. It also finds the mode at 0.1 GHz in a
     sweep of 5 points up to 10 GHz, which 3.1.0 replaces by the one of 2.575 GHz. `rfsolve` still uses 3.1.0 with its own repair.
 - **Memory:** it builds the equations of all frequencies before it solves the first one. `run_sweep(frequency_groups=4)` holds four at a time. `rfsolve` does this.
 - **`WavePort`, new in version 3, was no better here** than `ModalPort` on the 50 ohm line: one bad point at 3.25 GHz, and three times the time. We keep `ModalPort`.

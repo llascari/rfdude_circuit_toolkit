@@ -18,7 +18,7 @@ unset DISPLAY WAYLAND_DISPLAY PYTHONPATH VIRTUAL_ENV
 # The versions that were tested last: a new installation gets these. A newer one that is here already stays: every result names the version that made it,
 # and `rfsolve trial` compares new releases with these (docs/updates.md)
 CRF=1.11.10;  CRF_SHA=297a720824bc7fd624f3466ae6f1872cdc52132b38e3b7d445cddf5ba3ee7286
-MOM25D=abadec5;  FIELDFORGE=ba45a52;  RFSIM=5143601;  RFLAYOUT=0a912db;  EMERGE=3.1.0
+MOM25D=abadec5;  FIELDFORGE=ba45a52;  RFSIM=5143601;  RFLAYOUT=0a912db;  EMERGE=3.1.1
 # The same in full: GitHub still gives a commit by its whole number after the authors rewrote their history, as mom25d's did in December 2026
 MOM25D_ALL=abadec50a317a1af72e4d75682b29b2a20c18690;  FIELDFORGE_ALL=ba45a525a7ef3409e47ec4326b0bdf82d35b09b9
 RFSIM_ALL=5143601169b81980f046620fad4b1c74815c586a;  RFLAYOUT_ALL=0a912dbdb9762b85be4b9566ae000b0938ef8046

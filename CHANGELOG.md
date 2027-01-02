@@ -4,7 +4,7 @@ What changed for the user, newest first. The rules for versions: [docs/releases.
 
 ## 0.3.0, not released yet
 
-Nothing yet.
+- **EMerge 3.1.1** is the tested version; `rfsolve/install.sh` gets it. On eight circuits it gives the same results as 3.1.0, in 4 to 14 % less time. Nothing has to be solved again. [More](docs/updates.md#moved).
 
 ## 0.2.0, 2027-01-02
 
