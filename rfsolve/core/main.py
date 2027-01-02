@@ -691,7 +691,7 @@ def cmd_sweep(a):
     if own_format(given, a) if given.suffix.lower() == ".sonx" else None:
         file = a.settings
         s = sweep.settings(file, vary=a.vary, only=[x.strip() for x in a.only.split(",")] if a.only else None, grid=a.grid, mesh_check=a.mesh_check, paths=[x.strip() for x in a.paths.split(",")] if a.paths else None,
-                           levels=[float(x) for x in a.levels.split(",")] if a.levels else None)
+                           levels=[float(x) for x in a.levels.split(",")] if a.levels else None, goal=a.goal)
         out = Path(a.out).resolve() if a.out else given.parent / (given.stem + "_sweep")
         began = study.reports(out)
         sweep.run(a, s, given, out, "Sonnet, by its owner", lambda *t: print(*t, flush=True))
@@ -702,7 +702,7 @@ def cmd_sweep(a):
         sch = sch.with_suffix(".FCStd")
     file = a.settings or (given / "sweep.toml" if (given / "sweep.toml").exists() else None)
     many = lambda t: [x.strip() for x in t.split(",") if x.strip()] if t is not None else None
-    if sweep.is_board(board) and board.exists() and (sweep.is_board(given) or not sch.exists() or not {n.lower() for n in sweep.sizes_of(sch)} & {n.lower() for n, v in sweep.settings(file, vary=a.vary, only=many(a.only))["sweep"].items() if v["on"]}):
+    if sweep.is_board(board) and board.exists() and (sweep.is_board(given) or not sch.exists() or not {n.lower() for n in sweep.sizes_of(sch)} & {n.lower() for n, v in sweep.settings(file, vary=a.vary, only=many(a.only), goal=a.goal)["sweep"].items() if v["on"]}):
         sch = board                                                         # only parts get other values: the copper stays as it is, also where somebody changed it after the schematic
     elif given.is_file() and given.suffix != ".sch" and not freecad.is_model(given) or not sch.exists():
         raise SystemExit("A sweep needs a KiCad board with R, L or C, or a Qucs-S schematic (.sch), a FreeCAD model (.FCStd) or a Sonnet project (.sonx) with names. Another program's schematic can be translated first: rfsolve convert %s --to qucs" % given.name)
@@ -713,7 +713,7 @@ def cmd_sweep(a):
     except ValueError:
         raise SystemExit("--levels: numbers of dB, for example 3,10,20")
     s = sweep.settings(file, vary=a.vary, only=many(a.only), grid=a.grid, solver=a.solver, quality=a.quality, band=typed, points=a.points,
-                       mesh_check=a.mesh_check, levels=levels, paths=many(a.paths), board=dict(part=a.part, er=a.er, tand=a.tand, height=a.height, copper=a.copper, ports=a.port))
+                       mesh_check=a.mesh_check, levels=levels, paths=many(a.paths), goal=a.goal, board=dict(part=a.part, er=a.er, tand=a.tand, height=a.height, copper=a.copper, ports=a.port))
     if s["solver"] not in SOLVERS:
         raise SystemExit("Unknown solver %s. Known: %s" % (s["solver"], ", ".join(SOLVERS)))
     s["band"] = s["band"] or a.band
@@ -974,6 +974,7 @@ def parser():
     t.add_argument("schematic", nargs="?", help="a .sch, .FCStd or .sonx with names, a .kicad_pcb with R, L or C, or a circuit folder with one. A sweep.toml in the folder holds the settings")
     t.add_argument("--settings", metavar="FILE", help="a sweep.toml at another place")
     t.add_argument("--vary", action="append", metavar="NAME=VALUES", help="start:stop:step as W1=0.8:1.2:0.1mm, or a list as W1=0.8,1,1.3mm. R, L and C of the board by their names: C1=3.3,3.9,4.7pF, or files of their makers, C1=a.s2p,b.s2p. Without a unit: as in the schematic, where a length is in m. Repeat it")
+    t.add_argument("--goal", metavar="EDGE=GHZ", help="search the value that puts a band edge there: --vary Ls=7:9mm --goal 'S21 -20 dB rising = 4.6 GHz'. Also centre or width. One size, or one R, L or C")
     t.add_argument("--only", metavar="NAMES", help="switch the others off")
     t.add_argument("--grid", action=argparse.BooleanOptionalAction, help="every combination of the values. Usual: one name at a time, the others as in the schematic")
     t.add_argument("--levels", metavar="DB", help="follow the edges this many dB below the best nominal value (default 3,20)")

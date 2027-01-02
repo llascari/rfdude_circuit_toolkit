@@ -63,6 +63,7 @@ class Recipes(unittest.TestCase):
                             (("schematic", b), [["convert", b, "--to", "qucs"]]), (("schematic", b, "--to=ltspice"), [["convert", b, "--to=ltspice"]]),
                             (("tolerances", b, "4:8", "height=5%", "er=0.05"), [["study", b, "--band", "4:8", "--tolerance", "height=5%", "--tolerance", "er=0.05"]]),
                             (("tolerances", sonx, "er=0.05"), [["study", sonx, "--tolerance", "er=0.05"]]), (("sizes", sch, "4:8", "W1=0.8:1.2:0.1mm"), [["sweep", sch, "--band", "4:8", "--vary", "W1=0.8:1.2:0.1mm"]]),
+                            (("target", sch, "4:8", "L1=7:9mm", "S21 -3 dB falling = 5.6", "--fleet"), [["sweep", sch, "--band", "4:8", "--vary", "L1=7:9mm", "--goal", "S21 -3 dB falling = 5.6", "--fleet"]]),
                             (("new", "x", "3.66", "0.508", "0.0037"), [["new", "x", "--er", "3.66", "--height", "0.508", "--tand", "0.0037"]])):
             with self.subTest(words):
                 done, out = self.start(*words)
@@ -305,13 +306,13 @@ class Form(test_window.Base):
         self.wait(w)
         if needs.READER:                                                                    # without KiCad nobody can read its board, and the window says so
             self.assertIsNotNone(w.image)
-        self.assertEqual(str(w.buttons["sizes"].cget("state")), "disabled")                 # this board has no parts, and so no names
+        self.assertEqual([str(w.buttons[n].cget("state")) for n in ("sizes", "target")], ["disabled"] * 2)                 # this board has no parts, and so no names
         self.assertEqual(str(w.buttons["browse"].cget("state")), "normal" if browse.folders(board) else "disabled")
         with mock.patch.object(start_window.subprocess, "Popen") as p:
             p.return_value.poll.return_value = None
             for name in start_window.JOBS:
                 w.buttons[name].invoke()
-            self.assertEqual([c[0][0][3:] for c in p.call_args_list], [[n, *([board] if n != "new" else []), "--window"] for n in start_window.JOBS if n not in ("sizes", "browse")])
+            self.assertEqual([c[0][0][3:] for c in p.call_args_list], [[n, *([board] if n != "new" else []), "--window"] for n in start_window.JOBS if n not in ("sizes", "target", "browse")])
             self.assertEqual(p.call_args_list[0][1]["cwd"], CIRCUITS / "open-stub")
             p.reset_mock()
             w.buttons["tolerances form"].invoke()

@@ -92,7 +92,7 @@ class Settings(unittest.TestCase):
     def test_the_entries_are_those_of_the_program(self):
         known = lambda kind, *way: set(settings_file.ENTRIES[kind]["properties"][way[0]].get("items", settings_file.ENTRIES[kind]["properties"][way[0]])["properties"])
         self.assertEqual(known("study", "study"), set(study.KEYS))
-        self.assertEqual(known("sweep", "study"), set(study.KEYS) | {"grid"})
+        self.assertEqual(known("sweep", "study"), set(study.KEYS) | {"grid", "goal"})
         self.assertEqual(known("convert", "answer"), set(convert.ANSWERS) | {"files"})
 
     def test_the_schemas_are_those_of_the_reader(self):

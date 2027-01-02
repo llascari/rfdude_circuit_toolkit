@@ -51,7 +51,7 @@ ENTRIES = {
                                        ("path", "level", "ghz", "within", "kind"), path=dict(_text, description="for example S21"), level={"type": ["number", "string"], "description": "dB, or lowest"},
                                        ghz=_number, within=dict(_number, description="percent"), kind={"enum": ["measured", "published", "theory", "design"]})})),
     "study": _table(study=_table(**_study), tolerance=_named(plus_minus={"type": ["string", "number"]}, on=_yes), limits=_limits),
-    "sweep": _table(study=_table(grid=_yes, **_study), board=_table(part=dict(_text, description="label of the copper in a FreeCAD model, usually Copper"), er=_number, tand=_number, height=dict(_number, description="mm"),
+    "sweep": _table(study=_table(grid=_yes, goal=dict(_text, description="a band edge and where it shall be: S21 -3 dB falling = 5.6 GHz"), **_study), board=_table(part=dict(_text, description="label of the copper in a FreeCAD model, usually Copper"), er=_number, tand=_number, height=dict(_number, description="mm"),
                                                                     copper=dict(_number, description="mm"), ports=dict(_texts, description="X,Y in mm, for a FreeCAD model without points P1, P2 ...")),
                     sweep=_named(values={"type": ["string", "number"]}, on=_yes), limits=_limits),
     "convert": _table(("inputs",), inputs=_texts, convert=_table(to=_one_or_more, out=_text, allow=_one_or_more, minutes=_number),

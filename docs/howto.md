@@ -6,7 +6,7 @@ Short answers, each with a command and a link to the details. Windows, step by s
 
 **Get a design in:** [KiCad](#a-kicad-board) · [Gerber](#gerber-files) · [FreeCAD](#a-freecad-model-also-with-other-sizes) · [DXF, SVG, PDF](#a-drawing-dxf-svg-or-pdf) · [STEP, GDSII](#step-or-gdsii) · [Altium, Eagle and others](#a-board-of-altium-eagle-or-another-program) · [Sonnet, Genesys, Qucs-S, circuitRF, LTspice](#a-design-of-another-rf-program)
 
-**Solve and understand:** [first look](#solve-a-board-for-the-first-time) · [which solver](#choose-a-solver) · [is it right?](#know-whether-a-result-is-right) · [solver or circuit model](#know-whether-a-circuit-simulator-is-enough) · [parts R, L, C](#solve-a-board-with-r-l-and-c) · [other values of parts](#try-other-values-of-the-parts) · [S-parameter file of a part](#use-the-s-parameter-file-of-a-part) · [many values, tolerances of parts](#try-many-values-of-a-part-or-find-what-its-tolerance-does) · [the copper as a block](#put-the-solved-copper-into-a-schematic) · [tolerances, yield](#see-what-tolerances-do) · [other sizes](#try-other-sizes) · [follow a run, look through its cases](#follow-a-run-and-look-through-its-cases) · [long work on other computers](#give-long-work-to-other-computers) · [the whole job as a Python script](#the-whole-job-as-a-python-script) · [without translation](#know-which-designs-can-be-varied-in-their-own-format) · [compare with a measurement](#compare-with-a-measurement)
+**Solve and understand:** [first look](#solve-a-board-for-the-first-time) · [which solver](#choose-a-solver) · [is it right?](#know-whether-a-result-is-right) · [solver or circuit model](#know-whether-a-circuit-simulator-is-enough) · [parts R, L, C](#solve-a-board-with-r-l-and-c) · [other values of parts](#try-other-values-of-the-parts) · [S-parameter file of a part](#use-the-s-parameter-file-of-a-part) · [many values, tolerances of parts](#try-many-values-of-a-part-or-find-what-its-tolerance-does) · [the copper as a block](#put-the-solved-copper-into-a-schematic) · [tolerances, yield](#see-what-tolerances-do) · [other sizes](#try-other-sizes) · [find a size for a band edge](#find-the-size-for-a-wanted-band-edge) · [follow a run, look through its cases](#follow-a-run-and-look-through-its-cases) · [long work on other computers](#give-long-work-to-other-computers) · [the whole job as a Python script](#the-whole-job-as-a-python-script) · [without translation](#know-which-designs-can-be-varied-in-their-own-format) · [compare with a measurement](#compare-with-a-measurement)
 
 **Get something out:** [other RF programs](#take-a-design-to-another-rf-program) · [a Python script for EMerge](#experiment-with-emerge-in-python) · [Gerber, STEP, PDF, a picture](#make-gerber-step-pdf-or-a-picture-of-a-board) · [GDSII](other-formats.md#gdsii) · [a schematic from a layout](#make-a-schematic-from-a-layout)
 
@@ -30,6 +30,7 @@ rfsolve do                                # the list in the terminal, to choose 
 | `rf-schematic` | a schematic from a layout | `convert` |
 | `rf-tolerances` | what the limits of the board maker do | `study` |
 | `rf-sizes` | try other values for named sizes | `sweep` |
+| `rf-target` | [find the size that puts a band edge where you want it](#find-the-size-for-a-wanted-band-edge) | `sweep` |
 | `rf-script` | [the whole job as a Python script](#the-whole-job-as-a-python-script). It is only written, not started | `script` |
 | `rf-browse` | [follow a run, and look through its cases](#follow-a-run-and-look-through-its-cases) | `browse` |
 | `rf-new` | a starter board | `new` |
@@ -258,6 +259,20 @@ rfsolve study --window
 | a FreeCAD model with named sizes | [`rfsolve sweep`](#a-freecad-model-also-with-other-sizes) |
 | a Sonnet project with variables | [`rfsolve sweep`](../rfsolve/README.md#a-sonnet-project-in-its-own-format), on the project itself |
 | a KiCad board | change it by hand; height and εr go with [`rfsolve study`](../rfsolve/README.md#what-tolerances-do) |
+
+### Find the size for a wanted band edge
+
+```bash
+rf-target my_filter.sch 7:13 Ls=7:9mm "S21 -20 dB centre = 11.9"       # one named size, and the range it may have
+rf-target my_filter.kicad_pcb 0.1:4 C1=3:12pF "S21 -3 dB falling = 1.1"     # one R, L or C of a board
+```
+
+- **It solves** the design as it is and both ends of the range, and then a few values between them, until the edge is within 0.1 % of the goal (a width within 1 %). With parts the copper is solved once, so each further value takes no time.
+- **The goal:** the S-parameter, how many dB below its best value (S11: below 0 dB), then `rising`, `falling`, `centre` or `width`, and the frequency in GHz. Without the word it takes the edge that is nearest to the goal now.
+- **The report** is that of a sweep, with the answer on top, every value that was tried, and a saved design for each. It also says how far smaller cells move the edge.
+- **Not possible?** If the goal lies outside what the range can do, it says between which frequencies the edge moves, and ends with an error.
+- **Check the answer** with `--quality fine` or [another solver](#know-whether-a-result-is-right): the search finds the right size for the solver, not for the board maker.
+- One size and one goal at a time. Not for Sonnet projects, where each step needs your licence: use `rf-sizes`. A FreeCAD model is taken the same way.
 
 ### Follow a run, and look through its cases
 

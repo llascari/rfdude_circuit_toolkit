@@ -10,7 +10,7 @@ def shown(v, s=None, name=None):
     if hasattr(v, "label"):
         return v.label
     unit = values(s["sweep"][name]["values"])[1] if s and name in s["sweep"] else "mm"
-    return "%.4g %s" % (v / LENGTH[unit], unit) if unit else "%.4g" % v
+    return "%.5g %s" % (v / LENGTH[unit], unit) if unit else "%.5g" % v
 
 
 def swept(todo, names, s):
@@ -138,6 +138,7 @@ def write(s, d, todo, nets, what, got, noise, names, failed, title, version, out
     o = ["# %s: parameter sweep" % title, "", "Solved with %s: %s. %s GHz. %d cases." % (version, s["native"], s["band"], len(todo)) if s.get("native") else
          "Solved with %s, `%s` mesh, %s GHz, %d points. %d cases." % (version, s["quality"], s["band"], s["points"], len(todo)), "", "**These are calculations with one solver.**" if s.get("native") else
          "%s **These are calculations with one solver.**" % ("The parts of the board get other values. The copper is the same in all cases." if source[0] == "board" else "Each board is drawn from the %s with other numbers." % source[0]), "",
+         *(["## The answer", "", *["- " + x for x in s["found"]["lines"]], ""] if s.get("found") else []),
          "## What varies", "", "| Name | In the %s | Values |" % source[0], "| --- | --- | --- |"]
     for n, v in s["sweep"].items():
         if v["on"]:

@@ -14,6 +14,7 @@ from pathlib import Path
 import block_sheet
 import formulas
 import freecad
+import goal
 import native_sonnet
 import part_values
 import settings_file
@@ -132,6 +133,13 @@ def settings(file=None, vary=None, only=None, grid=None, board=None, **typed):
         for n, v in sweep.items():
             v["on"] = n in only
     own = dict(t.get("study", {}))
+    wanted = typed.get("goal") or own.get("goal")
+    if wanted:
+        path, level, *_ = goal.read(wanted)
+        for v in sweep.values():
+            v["values"] = goal.ends(v["values"])
+        own["levels"] = sorted({*(typed.pop("levels", None) or own.get("levels") or study.KEYS["levels"]), level})
+        own["paths"] = list(dict.fromkeys([*(typed.pop("paths", None) or own.get("paths") or []), path]))
     s = study.settings(None, **{**{k: v for k, v in own.items() if k != "grid"}, **{k: v for k, v in typed.items() if v is not None}})
     s.update(limits=study.checked_limits(t.get("limits", [])), sweep=sweep, board={**t.get("board", {}), **{k: v for k, v in (board or {}).items() if v is not None}}, grid=bool(own.get("grid", False) if grid is None else grid))
     for n, v in sweep.items():
@@ -142,7 +150,7 @@ def settings(file=None, vary=None, only=None, grid=None, board=None, **typed):
 
 
 def as_toml(s):
-    text = study.as_toml(dict(s, tolerance={})).replace("[study]\n", "[study]\ngrid = %s\n" % json.dumps(s["grid"]), 1).replace("# rfsolve study", "# rfsolve sweep").replace(*("\n".join(settings_file.head(k)) for k in ("study", "sweep")))
+    text = study.as_toml(dict(s, tolerance={})).replace("[study]\n", "[study]\ngrid = %s\n" % json.dumps(s["grid"]) + ("goal = %s\n" % json.dumps(s["goal"], ensure_ascii=False) if s.get("goal") else ""), 1).replace("# rfsolve study", "# rfsolve sweep").replace(*("\n".join(settings_file.head(k)) for k in ("study", "sweep")))
     if s.get("board"):
         text += "\n[board]\n" + "".join("%s = %s\n" % (k, json.dumps(v, ensure_ascii=False)) for k, v in s["board"].items())
     return text + "".join("\n[sweep.%s]\nvalues = %s\non = %s\n" % (n, json.dumps(v["values"], ensure_ascii=False), json.dumps(v["on"])) for n, v in s["sweep"].items())
@@ -298,6 +306,65 @@ def measured(nets, todo, what, names, s):
     return got
 
 
+def sought(s, names, native):
+    """Can a goal be searched with these settings? Returns the name of the size."""
+    on = [next(k for k in names if k.lower() == n.lower()) for n, v in s["sweep"].items() if v["on"]]
+    if native:
+        raise SystemExit("--goal does not work with a Sonnet project: each step would need Sonnet and its licence. Use --vary with several values, and read the size from the report.")
+    if len(on) != 1 or s["grid"]:
+        raise SystemExit("--goal searches one size or part, without --grid. Now: %s. Choose one with --only %s" % (", ".join(on), on[0]))
+    v, unit = values(next(v["values"] for v in s["sweep"].values() if v["on"]), on[0])
+    if unit == "file":
+        raise SystemExit("--goal needs a range of numbers for %s, for example %s=3.3:4.7pF, and no files" % (on[0], on[0]))
+    if max(v) <= min(v):
+        raise SystemExit("--goal needs a range for %s, for example --vary %s=7:9mm" % (on[0], on[0]))
+    return on[0]
+
+
+def seek(s, names, todo, files, out, more, tell):
+    """Solve more values of the one size until the edge is where --goal wants it. Returns the settings with all values that were tried, and the answer in s["found"]."""
+    import skrf
+    import sweep_report
+    n = sought(s, names, None)
+    key = next(k for k, v in s["sweep"].items() if v["on"])
+    unit, near = values(s["sweep"][key]["values"], n)[1], names[n][1]
+    nets = lambda: {c: skrf.Network(str(f)) for c, f in files.items()}
+    now = nets()
+    what = study.looked_for(now["nominal"], s)
+    name = goal.edge(s["goal"], what)
+    want = goal.read(s["goal"])[3]
+    tell("Goal: %s at %.5g GHz. Searched: %s" % (name, want, n))
+
+    def at():
+        x = nets()
+        res = measured({c: v for c, v in x.items() if c != "mesh"}, [c for c in todo if c[0] in x], what, names, s)
+        return {v.get(n, near): res[c][name] if c in res else None for c, v in todo}
+
+    def listed(xs):
+        return dict(s, sweep={**s["sweep"], key: dict(s["sweep"][key], values=", ".join("%.10g" % (x / LENGTH[unit]) for x in sorted(xs)) + " " + unit)})
+    got = at()
+    for x in sorted(got):
+        tell("  %s = %s: %s" % (n, sweep_report.shown(x, s, n), "%.5g GHz" % got[x] if got[x] is not None else "no such edge"))
+    tried = set(values(s["sweep"][key]["values"], n)[0])
+
+    def one(x):
+        tried.add(x)
+        (out / "sweep.toml").write_text(as_toml(listed(tried)), encoding="utf-8")       # for the browser, and to go on after a stop
+        more(listed([x]))
+        return at()
+    goal.search(one, got, want, want * goal.WITHIN[what[name][1]], near, lambda x: goal.rounded(x, True, names[n][2] and not part(names, n)),
+                lambda x, f: tell("  %s = %s: %s" % (n, sweep_report.shown(x, s, n), "%.5g GHz" % f if f is not None else "no such edge")))
+    noise = None
+    if "mesh" in files:
+        m = study.measure(nets()["mesh"], what)[name]
+        noise = None if m is None or got[near] is None else abs(m - got[near])
+    r = goal.answer(s["goal"], name, what, got, noise, near)
+    s = dict(listed(tried), found=dict(r, lines=goal.sentences(r, n, lambda x: sweep_report.shown(x, s, n), near)))
+    for x in s["found"]["lines"]:
+        tell(x.replace("**", ""))
+    return s
+
+
 def run(a, s, sch, out, version, tell=print, rough=None, base=None):
     """sch: what is changed, a schematic, a model, or a KiCad board, whose design is then `base`."""
     import sweep_report
@@ -324,6 +391,8 @@ def run(a, s, sch, out, version, tell=print, rough=None, base=None):
         if warn:
             tell("WARNING: " + warn)
     todo = cases(s, names, word)
+    if s.get("goal"):
+        sought(s, names, native)
     out.mkdir(parents=True, exist_ok=True)
     (out / "sweep.toml").write_text(as_toml(s), encoding="utf-8")
     (out / "names.json").write_text(json.dumps({n: v[1] for n, v in names.items()}), encoding="utf-8")
@@ -355,6 +424,26 @@ def run(a, s, sch, out, version, tell=print, rough=None, base=None):
         texts["mesh"] = json.dumps(study.changed(d.model, {}, d, 0.93), sort_keys=True)
         todo_ok.append(("mesh", {}))
     files, not_solved = study.solve(s, todo_ok, d.model, d, out, version, a, tell, texts)
+    if s.get("goal") and "nominal" in files and not getattr(a, "so_far", False):
+        def more(c):
+            """Draw and solve one more case. Returns its name."""
+            case = cases(c, names, word)[-1]
+            new, bad, whose = drawn_with_parts(sch, [case], names, out, tell, model, base)
+            failed.update(bad)
+            todo.append(case)
+            which.update({case[0]: whose.get(case[0], case[0])} if whose else {})
+            for n, b in new.items():
+                if n == case[0]:
+                    if rough:
+                        b.model["roughness"] = rough
+                    drawn[n], texts[n] = b, json.dumps(study.changed(b.model, {}, d), sort_keys=True)
+                    todo_ok.append(case)
+                    found, lost = study.solve(s, todo_ok, d.model, d, out, version, a, tell, texts)
+                    files.update(found)
+                    not_solved.update(lost)
+            return case[0]
+        s = seek(s, names, todo, files, out, more, tell)
+        sweep_report.geometry([c for c in todo if c[0] in drawn], drawn, names, sch.stem, out / "geometry.png", s)
     version = study.made_by(files, s["solver"], version)
     d.warnings += study.own_mesh(files, s["solver"])
     failed.update(not_solved)
@@ -385,4 +474,6 @@ def _report(s, sch, todo, todo_ok, d, drawn, names, files, failed, out, version,
     tell("Report: %s" % report)
     if failed and not so_far:
         raise SystemExit("NOT EVERY CASE has a result: %d of %d are missing." % (len(failed), len(todo)))
+    if s.get("found") and not s["found"]["reached"]:
+        raise SystemExit("THE GOAL IS NOT REACHED.")
     return report

@@ -429,6 +429,7 @@ The report shows the changed copper, the curves, and each band edge over the val
 - **Every design is saved** with its report, in `designs/<design>/`, and linked in the table "Designs": the schematic with its values, the KiCad board and the result. To go on with one, open it, or solve it with other solvers: `rfsolve run designs/Ls-8.4`.
 - **Values:** `start:stop:step` or a list, with a unit. A name that depends on another one follows it.
 - **One name at a time** is usual, which is the fastest. `--grid` solves every combination.
+- **Search a value:** `--vary L1=7:9mm --goal "S21 -3 dB falling = 5.6"` solves until that band edge is there. [How](../docs/howto.md#find-the-size-for-a-wanted-band-edge).
 - Repeated runs, `--only`, `--levels`, `--quality`, the mesh check, `--fleet` and the dated reports work as for [tolerances](#what-tolerances-do). Settings are in a `sweep.toml` beside the `circuit.toml`, or `--settings`.
 - **Only the schematic counts.** What was changed by hand on the KiCad board is not in the cases. Moving a finished layout is [later work](../docs/sweeps.md#steps).
 - **R, L and C of a board:** `rfsolve sweep my_filter.kicad_pcb --band 0.1:4 --vary C1=3.3,3.9,4.7pF`. The copper stays, so no schematic is needed. [More](../docs/parts.md#many-values-and-tolerances).

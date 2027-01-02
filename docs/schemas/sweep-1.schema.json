@@ -23,6 +23,10 @@
     "grid": {
      "type": "boolean"
     },
+    "goal": {
+     "type": "string",
+     "description": "a band edge and where it shall be: S21 -3 dB falling = 5.6 GHz"
+    },
     "solver": {
      "type": "string"
     },

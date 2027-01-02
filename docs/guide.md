@@ -21,6 +21,7 @@ rf-start                       # also in the menu of the desktop: "rfsolve: star
 | Translate, Schematic | files for other programs | [Translate designs](#translate-designs) |
 | Tolerances | what the limits of the board maker do, and the yield | [Tolerances and yield](#tolerances-and-yield) |
 | Sizes | other sizes of a schematic, a FreeCAD model or a Sonnet project | [of a schematic](#other-sizes-of-a-schematic), [of a FreeCAD model](#other-sizes-of-a-freecad-model) |
+| Target | the size that puts a band edge where you want it | [How](howto.md#find-the-size-for-a-wanted-band-edge) |
 | Browse | the cases of a run, while it works and afterwards | [Look through the cases](#look-through-the-cases-of-a-run) |
 | New | a starter board for KiCad | [Solve a board](#solve-a-board) |
 
@@ -62,6 +63,7 @@ The browser opens with **Browse** in the start window, with **Browse the cases**
 | take designs from one program to another | `rf-window` | [`rfsolve convert`](#translate-designs) |
 | know what the tolerances of the board maker do, and the yield | `rf-tolerances --window` | [`rfsolve study`](#tolerances-and-yield) |
 | try other sizes of a Qucs-S schematic or a FreeCAD model | `rf-sizes --window` | [`rfsolve sweep`](#other-sizes-of-a-schematic) |
+| find the size that puts a band edge where I want it | `rf-target --window` | [`rfsolve sweep --goal`](howto.md#find-the-size-for-a-wanted-band-edge) |
 | get the whole job as a Python script | `rf-script` | [`rfsolve script`](howto.md#the-whole-job-as-a-python-script) |
 | look through the cases of a run | `rf-browse` | [`rfsolve browse`](howto.md#follow-a-run-and-look-through-its-cases) |
 | draw a new board | KiCad | [`rfsolve new`](#solve-a-board) |
