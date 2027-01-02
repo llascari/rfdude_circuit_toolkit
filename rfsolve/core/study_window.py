@@ -200,7 +200,7 @@ class Window:
         Tip(self.stop, "Solved cases stay. Start goes on from there")
         self.status = ttk.Label(foot, text="", anchor="w")
         self.status.grid(row=2, column=0, columnspan=6, sticky="ew", pady=(6, 0))
-        self.command = command_line.Line(foot)
+        self.command = command_line.Line(foot, script=self.commands, say=self.say)
         self.command.frame.grid(row=3, column=0, columnspan=6, sticky="ew", pady=(6, 0))
         root.protocol("WM_DELETE_WINDOW", self.close)
         self.show_mode()
@@ -506,6 +506,16 @@ class Window:
         if hasattr(self, "status"):
             self.command.show(words)
             self.draw()
+
+    def commands(self):
+        """For a Python script. What no option can say stays in the settings file, which is written as Start does it."""
+        s = self.settings()
+        words = [str(w) for w in self.words(s)]
+        if "--settings" in words:
+            file = Path(words[words.index("--settings") + 1])
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(self.tool.as_toml(s), encoding="utf-8")
+        return [words]
 
     def usual(self):
         """The output folder that the command takes by itself."""

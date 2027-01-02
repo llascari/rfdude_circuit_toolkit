@@ -13,8 +13,8 @@ ONLY_STUDY = ("box", "corners", "random", "distribution", "seed", "close_gaps", 
 
 
 class Line:
-    """The line itself, with a button to copy it. Grid `frame`."""
-    def __init__(self, parent, label="The command"):
+    """The line itself, with a button to copy it. Grid `frame`. script: gives the commands for a Python script, and then there is a button for that too; say: where the window tells something."""
+    def __init__(self, parent, label="The command", script=None, say=None):
         import tkinter as tk
         from tkinter import ttk
         self.frame, self.text = ttk.Frame(parent), tk.StringVar(parent)
@@ -23,10 +23,31 @@ class Line:
         ttk.Entry(self.frame, textvariable=self.text, state="readonly").grid(row=0, column=1, sticky="ew")
         self.copy = ttk.Button(self.frame, text="Copy", width=6, command=lambda: copy(parent, self.text.get()))
         self.copy.grid(row=0, column=2, padx=(6, 0))
+        self.script, self.say, self.parent = script, say, parent
+        if script:
+            self.python = ttk.Button(self.frame, text="Python script …", command=self.save)
+            self.python.grid(row=0, column=3, padx=(6, 0))
+            self.text.trace_add("write", lambda *_: self.python.configure(state="normal" if self.text.get() else "disabled"))
+            self.python.configure(state="disabled")
 
     def show(self, words):
         self.text.set(recipes.shown([str(w) for w in words]) if words else "")
         self.copy.configure(state="normal" if words else "disabled")
+
+
+    def save(self, file=None):
+        """This job as a Python script. file: in place of the question where to."""
+        import job_script
+        try:
+            commands = self.script()
+            near = job_script.proposed(commands[0][1])
+            if not file:
+                from tkinter import filedialog
+                file = filedialog.asksaveasfilename(parent=self.parent, title="This job as a Python script", initialdir=str(near.parent), initialfile=near.name, defaultextension=".py", filetypes=[("Python", "*.py")])
+            if file:
+                self.say("Written: %s. To run it: python %s" % ((f := job_script.write(commands, file, force=True)), f.name))       # the dialog asked before it writes over a file
+        except (SystemExit, OSError) as e:
+            self.say(str(e), True)
 
 
 def copy(widget, text):

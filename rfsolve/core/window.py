@@ -214,7 +214,7 @@ class Window:
         Tip(self.again, "Also replaces files that you changed by hand")
         self.status = ttk.Label(foot, text="", anchor="w")
         self.status.grid(row=2, column=0, columnspan=6, sticky="ew", pady=(6, 0))
-        self.command = command_line.Line(foot)
+        self.command = command_line.Line(foot, script=self.commands, say=lambda t, wrong=False: self.say(t, "wrong") if wrong else self.say(t))
         self.command.frame.grid(row=3, column=0, columnspan=6, sticky="ew", pady=(6, 0))
         for v in (self.out, *self.to.values(), *self.allow.values()):
             v.trace_add("write", self.show_command)
@@ -290,6 +290,16 @@ class Window:
                 rules.append(dict(given, files=[str(path)]))
         return dict(inputs=list(self.names), to=[k for k, v in self.to.items() if v.get()], out=str(self.folder()), allow=[k for k, v in self.allow.items() if v.get()],
                     minutes=self.minutes, answer=rules)
+
+    def commands(self):
+        """For a Python script. Answers that differ between the designs stay in the job file, which is written as Translate does it."""
+        job, out = self.job(), self.folder()
+        file = self.job_file(out)
+        words = [str(w) for w in command_line.of_convert(job, [str(p) for p, _ in self.rows], file)]
+        if words[1:] == [str(file)]:
+            out.mkdir(parents=True, exist_ok=True)
+            convert.save(file, job, "/", replace=True, first=MARK)
+        return [words]
 
     def show_command(self, *_):
         try:

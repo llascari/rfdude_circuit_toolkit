@@ -62,10 +62,19 @@ The browser opens with **Browse** in the start window, with **Browse the cases**
 | take designs from one program to another | `rf-window` | [`rfsolve convert`](#translate-designs) |
 | know what the tolerances of the board maker do, and the yield | `rf-tolerances --window` | [`rfsolve study`](#tolerances-and-yield) |
 | try other sizes of a Qucs-S schematic or a FreeCAD model | `rf-sizes --window` | [`rfsolve sweep`](#other-sizes-of-a-schematic) |
+| get the whole job as a Python script | `rf-script` | [`rfsolve script`](howto.md#the-whole-job-as-a-python-script) |
 | look through the cases of a run | `rf-browse` | [`rfsolve browse`](howto.md#follow-a-run-and-look-through-its-cases) |
 | draw a new board | KiCad | [`rfsolve new`](#solve-a-board) |
 
 Tolerances and sizes are two modes of one window; two buttons at the top left change between them. The [demos](../demos/README.md) show each command before they run it.
+
+## The job as a Python script
+
+![The form for a script: the steps are ticked, and the command that makes it](images/window-script.png)
+
+**Script** in the start window asks for the steps, and only for what they need. **Start** writes the script beside the design and runs nothing. Open it in an editor: what you may want to change is at the top, and each step says what it does.
+
+The other windows have **Python script …** beside their command: the same for that one job, with what you set in the window. [What is in it, and how to run it](howto.md#the-whole-job-as-a-python-script).
 
 ## Translate designs
 
@@ -307,6 +316,7 @@ The results are in `my_filter_results/`. Open `report.pdf` first ([finished exam
 | `compare` | write the comparison again from results that exist, for example with a new measurement: `--reference measured.s2p` |
 | `elements` | which copper is a line, tee, step and so on that a circuit simulator can calculate, and what is left for a field solver, with a picture |
 | `study`, `sweep` | tolerances; other sizes of a schematic |
+| `script` | [a whole job as a short Python program](howto.md#the-whole-job-as-a-python-script), to learn from and to change |
 | `browse` | [follow a run, and look through the cases](howto.md#follow-a-run-and-look-through-its-cases) of a study or sweep |
 | `convert`, `window`, `formats` | translate; the same in a window; what each format can hold |
 | `from-qucs`, `from-dxf`, `from-circuitrf`, `from-sonnet` | one design to a KiCad board, to solve or to go on in KiCad |

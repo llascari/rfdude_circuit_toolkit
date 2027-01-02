@@ -15,9 +15,7 @@ Chosen by the maintainer on 2027-01-01 for 0.2.0. All else on this page waits.
 
 1. **Parts after the field solver:** change a value, or take a maker's file, without solving again. [What works and the steps](parts.md#steps); steps 1 to 5 are built; 6 and 7 are proposals.
 2. **Small cells only where they are needed** in mom25d. [Why](#edges-on-the-grid-of-mom25d).
-3. **A Python script from the window** (the maintainer, 2027-01-01: "soon"). As each window shows its command, it also gives a short script with comments for the whole job: import, translate, solve, sizes and tolerances, report. To learn from, and to set up jobs.
-   It calls the commands, one for each step, and reads `results.csv` and the Touchstone files; not the inside of the program, which changes. It comes from the same place as the command ([`command_line.py`](../rfsolve/core/command_line.py)), so that both stay the same.
-   To decide: `rf-start` collects the steps that were done, or one ticks the steps. Its place in this order is a proposal.
+3. **Done, 2027-01-01. A Python script of the whole job** (the maintainer's idea): `rf-script`, and a button in the windows. [How](howto.md#the-whole-job-as-a-python-script). One ticks the steps; collecting what was done in `rf-start` was left out, as the simpler way does the same.
 4. **Sweeps without small jumps:** one grid that follows the size that changes. [Why](#edges-on-the-grid-of-mom25d).
 
 Put off on the same day: the windows and KiCad boards on Windows; a search for the size that gives a wanted band edge, which needs number 4; designs used last in `rf-start`; two runs side by side in the browser.

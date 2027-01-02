@@ -6,7 +6,7 @@ Short answers, each with a command and a link to the details. Windows, step by s
 
 **Get a design in:** [KiCad](#a-kicad-board) · [Gerber](#gerber-files) · [FreeCAD](#a-freecad-model-also-with-other-sizes) · [DXF, SVG, PDF](#a-drawing-dxf-svg-or-pdf) · [STEP, GDSII](#step-or-gdsii) · [Altium, Eagle and others](#a-board-of-altium-eagle-or-another-program) · [Sonnet, Genesys, Qucs-S, circuitRF, LTspice](#a-design-of-another-rf-program)
 
-**Solve and understand:** [first look](#solve-a-board-for-the-first-time) · [which solver](#choose-a-solver) · [is it right?](#know-whether-a-result-is-right) · [solver or circuit model](#know-whether-a-circuit-simulator-is-enough) · [parts R, L, C](#solve-a-board-with-r-l-and-c) · [other values of parts](#try-other-values-of-the-parts) · [S-parameter file of a part](#use-the-s-parameter-file-of-a-part) · [many values, tolerances of parts](#try-many-values-of-a-part-or-find-what-its-tolerance-does) · [the copper as a block](#put-the-solved-copper-into-a-schematic) · [tolerances, yield](#see-what-tolerances-do) · [other sizes](#try-other-sizes) · [follow a run, look through its cases](#follow-a-run-and-look-through-its-cases) · [long work on other computers](#give-long-work-to-other-computers) · [without translation](#know-which-designs-can-be-varied-in-their-own-format) · [compare with a measurement](#compare-with-a-measurement)
+**Solve and understand:** [first look](#solve-a-board-for-the-first-time) · [which solver](#choose-a-solver) · [is it right?](#know-whether-a-result-is-right) · [solver or circuit model](#know-whether-a-circuit-simulator-is-enough) · [parts R, L, C](#solve-a-board-with-r-l-and-c) · [other values of parts](#try-other-values-of-the-parts) · [S-parameter file of a part](#use-the-s-parameter-file-of-a-part) · [many values, tolerances of parts](#try-many-values-of-a-part-or-find-what-its-tolerance-does) · [the copper as a block](#put-the-solved-copper-into-a-schematic) · [tolerances, yield](#see-what-tolerances-do) · [other sizes](#try-other-sizes) · [follow a run, look through its cases](#follow-a-run-and-look-through-its-cases) · [long work on other computers](#give-long-work-to-other-computers) · [the whole job as a Python script](#the-whole-job-as-a-python-script) · [without translation](#know-which-designs-can-be-varied-in-their-own-format) · [compare with a measurement](#compare-with-a-measurement)
 
 **Get something out:** [other RF programs](#take-a-design-to-another-rf-program) · [a Python script for EMerge](#experiment-with-emerge-in-python) · [Gerber, STEP, PDF, a picture](#make-gerber-step-pdf-or-a-picture-of-a-board) · [GDSII](other-formats.md#gdsii) · [a schematic from a layout](#make-a-schematic-from-a-layout)
 
@@ -30,6 +30,7 @@ rfsolve do                                # the list in the terminal, to choose 
 | `rf-schematic` | a schematic from a layout | `convert` |
 | `rf-tolerances` | what the limits of the board maker do | `study` |
 | `rf-sizes` | try other values for named sizes | `sweep` |
+| `rf-script` | [the whole job as a Python script](#the-whole-job-as-a-python-script). It is only written, not started | `script` |
 | `rf-browse` | [follow a run, and look through its cases](#follow-a-run-and-look-through-its-cases) | `browse` |
 | `rf-new` | a starter board | `new` |
 | `rf-window` | translate with the mouse | `window` |
@@ -277,6 +278,24 @@ rf-sizes my_filter.sch --browse        # starts the sweep and opens the browser 
 - **Use this one** saves a case of a sweep as a new design in a new folder. Nothing is written over. A case of a tolerance study cannot be used so: it is a board as it may come from the maker, not a design.
 
 Without a window: `rfsolve browse my_filter.sch --list` prints the table, `--report` makes the report on what is there. A run on other computers (`--fleet`) cannot be stopped here; its cases appear when they come back. Ctrl+C in a terminal stops a run at once, without a question.
+
+### The whole job as a Python script
+
+```bash
+rf-script my_filter.kicad_pcb 0.1:4 look,solve,translate,tolerances --to qucs,circuitrf-sch --tolerance height=5% --tolerance 'C*=5%'
+python my_filter_job.py --show          # only show its commands
+python my_filter_job.py                 # all steps, one after another
+```
+
+To learn the commands, and to repeat a job with changes. Steps: `look`, `solve`, `compare`, `translate`, `tolerances`, `sizes` (with `--vary`). With the mouse: **Script** in `rf-start`, where you tick the steps, or **Python script …** beside the command in the windows, for the job of that window. [Guide](guide.md#the-job-as-a-python-script).
+
+- The names that you may want to change are at the top: design, band, solvers, formats, tolerances, values.
+- Each step is one `rfsolve` command, and a line that reads its results: band edges from the Touchstone file, the table of all cases from `results.csv`. At the end is an example of a loop of your own.
+- It needs Python 3.9 or later and the command `rfsolve`, nothing else. Files are named from the folder of the script, so the folder can move.
+- All results go to `my_filter_job_results/`. Solved cases of tolerances and sizes stay for the next time. An error ends the script; a format or solver that cannot take the design does not.
+- A script that is there is not written over, because it may hold your changes: `--force` does it, `--out` gives another name.
+
+For a model of the board itself in Python: [a script for EMerge](#experiment-with-emerge-in-python).
 
 ### Give long work to other computers
 

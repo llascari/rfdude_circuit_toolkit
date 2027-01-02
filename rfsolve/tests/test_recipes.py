@@ -286,8 +286,8 @@ class Form(test_window.Base):
     def test_formats_are_ticked_and_not_typed(self):
         with mock.patch.object(form_window.recipes.table, "missing", lambda k, read=False: "Hertzon is not installed" if k == "hertzon" else ""):
             w = form_window.Window(self.root, "translate", {"file": str(NATIVE / "sonnet.sonx"), "to": "dxf"})
-        self.assertEqual([k for k, v in w.ticks.items() if v.get()], ["dxf"])
-        self.assertEqual(list(w.ticks), recipes.WRITTEN)
+        self.assertEqual([k for k, v in w.ticks["to"].items() if v.get()], ["dxf"])
+        self.assertEqual(list(w.ticks["to"]), recipes.WRITTEN)
         w.entries["to:kicad"].invoke()
         self.assertEqual(w.text["to"].get(), ",".join(k for k in recipes.WRITTEN if k in ("dxf", "kicad")))
         self.assertIn("--to " + w.text["to"].get(), w.command.get())

@@ -77,7 +77,7 @@ start_menu() {     # the command, and the window in the menu of the desktop
   local command="${RFSOLVE_COMMAND:-$here/rfsolve}"               # set by an installed package, which has its command already
   [ -n "${RFSOLVE_COMMAND:-}" ] || ln -sfn "$here/rfsolve" "$HOME/.local/bin/rfsolve"
   local n f
-  [ -n "${RFSOLVE_COMMAND:-}" ] || for n in look solve compare translate schematic tolerances sizes browse new window start; do      # as in core/recipes.py; a test compares them
+  [ -n "${RFSOLVE_COMMAND:-}" ] || for n in look solve compare translate schematic tolerances sizes script browse new window start; do      # as in core/recipes.py; a test compares them
     f="$HOME/.local/bin/rf-$n"
     if [ -e "$f" ] && [ "$(basename "$(readlink -f "$f")")" != rfsolve ]; then echo "NOTE: $f is another program and stays. Use: rfsolve do $n"; else ln -sfn "$here/rfsolve" "$f"; fi
   done

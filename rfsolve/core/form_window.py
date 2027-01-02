@@ -203,7 +203,7 @@ class Window(Previewed):
             self.preview(ttk.Frame(root, padding=(0, 12, 12, 12)))
         f.columnconfigure(1, weight=1)
         ttk.Label(f, text=self.recipe.about, font=("TkDefaultFont", 11, "bold")).grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 10))
-        self.text, self.entries, self.rows, row = {}, {}, {}, 1
+        self.text, self.entries, self.rows, self.ticks, row = {}, {}, {}, {}, 1
         given = dict(given)
         for a in self.recipe.asks:
             self.text[a.key] = v = tk.StringVar(value=given.get(a.key) or a.usual)
@@ -226,7 +226,7 @@ class Window(Previewed):
                     self.buttons[key].pack(side="left", padx=(0, 4))
             row += 1
         self.extra = tk.StringVar()
-        line = command_line.Line(f)
+        line = self.line = command_line.Line(f, script=self.commands if name not in ("script", "new") else None, say=self.say)
         line.frame.grid(row=row + 1, column=0, columnspan=3, sticky="ew", pady=(10, 3))
         self.command = line.text
         bar = ttk.Frame(f)
@@ -260,31 +260,32 @@ class Window(Previewed):
         self.status.configure(text=text, foreground=RED if wrong else GREY)
 
     def tick_boxes(self, f, a, v):
-        """A box for each format, layouts and schematics apart. The answer stays what somebody types at the command line, "kicad,sonnet"."""
+        """A box for each format, layouts and schematics apart, or for each step of a script. The answer stays what somebody types at the command line, "kicad,sonnet"."""
         import tkinter as tk
         from tkinter import ttk
         from formats import table
-        box, self.ticks, groups = ttk.Frame(f), {}, {}
+        box, ticks, groups = ttk.Frame(f), {}, {}
+        self.ticks.update({a.key: ticks})
         for k in a.choices:
-            groups.setdefault(table.FORMATS[k].takes, []).append(k)
+            groups.setdefault(table.FORMATS[k].takes if k in table.FORMATS else "", []).append(k)
         for row, (what, keys) in enumerate(groups.items()):
             if len(groups) > 1:
                 ttk.Label(box, text={"layout": "Layouts", "schematic": "Schematics"}[what]).grid(row=row, column=0, sticky="nw", padx=(0, 8), pady=2)
             g = ttk.Frame(box)
             g.grid(row=row, column=1, sticky="w", pady=2)
             for i, k in enumerate(keys):
-                t, why = table.FORMATS[k], table.missing(k)
-                self.ticks[k] = on = tk.BooleanVar(self.root)
-                c = ttk.Checkbutton(g, text=t.name + (" (not here)" if why else ""), variable=on, command=lambda: v.set(",".join(k for k, on in self.ticks.items() if on.get())))
+                name, note, why = (table.FORMATS[k].name, table.FORMATS[k].note, table.missing(k)) if k in table.FORMATS else (k.capitalize(), recipes.STEPS[k].capitalize(), "")
+                ticks[k] = on = tk.BooleanVar(self.root)
+                c = ttk.Checkbutton(g, text=name + (" (not here)" if why else ""), variable=on, command=lambda: v.set(",".join(k for k, on in ticks.items() if on.get())))
                 c.grid(row=i // 3, column=i % 3, sticky="w", padx=(0, 10))
-                Tip(c, (why + ". " if why else "") + t.note)
+                Tip(c, (why + ". " if why else "") + note)
                 if why:
                     c.configure(state="disabled")
                 else:
                     self.entries["%s:%s" % (a.key, k)] = c                          # switched off while it works
 
         def follow(*_):                                                             # what was given at the command line
-            for k, on in self.ticks.items():
+            for k, on in ticks.items():
                 if on.get() != (k in v.get().split(",")):
                     on.set(not on.get())
         v.trace_add("write", follow)
@@ -391,6 +392,10 @@ class Window(Previewed):
             raise SystemExit("Missing: %s%s" % (gone[0].text, ", for example " + gone[0].example if gone[0].example else ""))
         return g, extra
 
+    def commands(self):
+        g, extra = self.answers()
+        return recipes.commands(self.name, g, extra)
+
     def edited(self, *_):
         """Say what is missing. The command is complete only when Start is pressed, because the quick solvers are looked for then."""
         if self.process:
@@ -398,7 +403,7 @@ class Window(Previewed):
         n = sum(bool(o.words()) for o in self.options.values()) + bool(self.extra.get().strip())
         self.book.tab(self.more, text="More options" + " (%d used)" % n * bool(n))
         known = {k: v.get().strip() for k, v in self.text.items()}
-        for a in recipes.FLAT:                                                      # only for a drawing that does not say it
+        for a in self.recipe.asks if self.name == "script" else recipes.FLAT:        # only for a drawing that does not say it, or a step that is ticked
             for w in self.rows.get(a.key, ()):
                 w.grid() if a.needed(known) else w.grid_remove()
         if self.for_sonnet():

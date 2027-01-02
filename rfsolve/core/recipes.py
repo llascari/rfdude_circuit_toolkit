@@ -141,6 +141,14 @@ FLAT = (Ask("unit", "The drawing does not say its unit: mm, mil, in, um or m", "
         Ask("height", "The drawing has no stackup. Dielectric height, mm, or with a unit", r"[\d.]+ ?[a-zµ]*", example="0.508 or 20mil", option="--height", word=False, needed=unsaid("height")),
         Ask("er", "Dielectric constant", NUMBER, example="3.66", option="--er", word=False, needed=unsaid("er")), Ask("tand", "Loss tangent", NUMBER, example="0.0037", option="--tand", word=False, needed=unsaid("tand")),
         Ask("port", "The drawing has no ports. A point near the end of each line, X,Y in mm, with a space between", r"-?[\d.]+,-?[\d.]+", example="0,1.5 20,1.5", option="--port", many=True, word=False, needed=unsaid("port")))
+STEPS = {"look": "ports, stackup and a picture", "solve": "with the quick solver", "compare": "with several solvers", "translate": "into files of other programs", "tolerances": "and the estimated yield", "sizes": "other sizes, or values of parts"}        # of a script
+
+
+def step(*names):
+    """Does the script have one of these steps?"""
+    return lambda g: bool(set(names) & set(g.get("steps", "").split(",")))
+
+
 RECIPES = {
     "look": Recipe("What is on this layout: ports, stackup, and which copper is a standard element. Solves nothing", (DESIGN, *FLAT), look),
     "solve": Recipe("Solve it once with the quick solver mom25d", (DESIGN, THE_BAND, *FLAT), lambda g: [["run", g["file"], "--solvers", "mom25d", *band(g), *drawing(g)]]),
@@ -156,7 +164,16 @@ RECIPES = {
     "sizes": Recipe("Try other values for named sizes of a schematic, a FreeCAD model or a Sonnet project, or for R, L and C of a board",
                     (DESIGN, THE_BAND, Ask("vary", "Sizes or parts to try, NAME=START:STOP:STEP or NAME=A,B,C with a unit", r"[^\W\d]\w*=\S+", example="W1=0.8:1.2:0.1mm", option="--vary", many=True, needed=lambda g: not (Path(g.get("file", "")) / "sweep.toml").exists())),
                     lambda g: [["sweep", g["file"], *band(g), *split("vary", "--vary")(g)]], "sweep", (".sch", ".FCStd", ".sonx", ".kicad_pcb")),
-    "browse": Recipe("Follow a tolerance run or sweep, look through its cases, and go on with one", (Ask("file", "Results folder, or the design beside it", needed=lambda g: False),), lambda g: [["browse", *([g["file"]] if g.get("file") else [])]], "browse"),
+    "script": Recipe("The whole job as a Python script, to learn from and to change. It is only written, not started",
+                     (DESIGN, Ask("steps", "Steps: " + ", ".join(STEPS), "(%s)(,(%s))*" % (("|".join(STEPS),) * 2), usual="look,solve", option="--steps", choices=tuple(STEPS)),
+                      Ask("band", THE_BAND.text, BAND, example=THE_BAND.example, option="--band", needed=lambda g: step("solve", "compare", "tolerances", "sizes")(g) and no_band(g)),
+                      Ask("solvers", "Solvers to compare: quick, all, or names as mom25d,openems", r"[a-z][\w,-]*", usual="quick", option="--solvers", word=False, needed=step("compare")),
+                      Ask("to", "Translate to, with commas between: " + ", ".join(WRITTEN), "(%s)(,(%s))*" % (("|".join(WRITTEN),) * 2), example="kicad,sonnet", option="--to", choices=tuple(WRITTEN), needed=step("translate")),
+                      Ask("tolerance", "Limits, plus and minus (ask the board maker)", r"[^\W\d][\w*?]*=\S+", example=LIMITS, option="--tolerance", many=True, word=False, needed=lambda g: step("tolerances")(g) and not (Path(g.get("file", "")) / "study.toml").exists()),
+                      Ask("vary", "Sizes or parts to try, NAME=START:STOP:STEP or NAME=A,B,C with a unit", r"[^\W\d]\w*=\S+", example="C1=3.3,3.9,4.7pF", option="--vary", many=True, word=False, needed=lambda g: step("sizes")(g) and not (Path(g.get("file", "")) / "sweep.toml").exists()), *FLAT),
+                     lambda g: [["script", g["file"], "--steps", g.get("steps") or "look,solve", *(x for k, s in (("solvers", "compare"), ("to", "translate")) if g.get(k) and step(s)(g) for x in ("--" + k, g[k])), *band(g),
+                                 *(split("tolerance", "--tolerance")(g) if step("tolerances")(g) else []), *(split("vary", "--vary")(g) if step("sizes")(g) else []), *drawing(g)]]),
+    "browse": Recipe("Follow a tolerance run or sweep, look through its cases and go on with one, or type other values for the parts of a board", (Ask("file", "Results folder, or the design beside it", needed=lambda g: False),), lambda g: [["browse", *([g["file"]] if g.get("file") else [])]], "browse"),
     "new": Recipe("A starter board for KiCad: a 50 ohm line with two ports, ground and stackup",
                   (Ask("name", "Name of the new board"), Ask("er", "Dielectric constant", NUMBER, usual="4.5", option="--er"), Ask("height", "Dielectric height in mm", NUMBER, usual="1.53", option="--height"),
                    Ask("tand", "Loss tangent", NUMBER, usual="0.02", option="--tand")),

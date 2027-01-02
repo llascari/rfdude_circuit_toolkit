@@ -262,9 +262,28 @@ def form(root):
             x.destroy()
 
 
+def script(root):
+    """The form for a Python script of a whole job."""
+    import form_window
+    root.geometry("1240x760+0+0")
+    board = Path.cwd() / "my_filter.kicad_pcb"
+    shutil.copy(ROOT / "circuits/lc-lowpass/lc_lowpass.kicad_pcb", board)
+    w = form_window.Window(root, "script", dict(file=board.name, band="0.1:4", steps="look,solve,translate,tolerances", to="qucs,circuitrf-sch", tolerance="C*=5% height=5%"))
+    drawn(root, w)
+    w.run()
+    end = time.time() + 30
+    while w.process and time.time() < end:
+        root.update()
+        time.sleep(0.02)
+    picture(root, "script")
+    w.close_preview()
+    for x in root.winfo_children():
+        x.destroy()
+
+
 def main(names):
     import tkinter as tk
-    known = dict(translate=translate, study=study, parts=parts, sweep=sweep, freecad=freecad, browse=browse, values=values, start=start, form=form)
+    known = dict(translate=translate, study=study, parts=parts, sweep=sweep, freecad=freecad, browse=browse, values=values, start=start, form=form, script=script)
     if set(names) - set(known):
         raise SystemExit("Known: %s" % ", ".join(known))
     p = screen()
