@@ -37,6 +37,8 @@ Those from `wilkinson` to `plane-pair` are drawn by [`make_parts.py`](make_parts
 
 Two measured circuits are not in this repository: see [the section on them](#measured-circuits-not-in-the-repository).
 
+**Numbers of mom25d before 2027-01-01** on the pages of the circuits were made on its rectangular grid. Since then it has [triangles](../docs/solver-notes.md#triangles-or-the-grid-in-mom25d), which change \|dS\| by up to 0.03 on most of them (normal mesh, linear, no unit); `--mesh grid` gives the old ones.
+
 ## Core examples: can we read what other programs save?
 
 Four circuits go through every reader ([plan](../docs/plan.md#core-examples)). Each file was saved by the named program itself, read by `rfsolve`, and compared with the board here: copper, ports, vias,

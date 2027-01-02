@@ -1,6 +1,6 @@
 # Patch antenna with an inset feed, from a Gerber file
 
-**[Report with several solvers (PDF)](report.pdf)**, 2026-12-31.
+**[Report with several solvers (PDF)](report.pdf)**, 2027-01-02, with mom25d 0.3.1 (triangles).
 
 37.23 x 28.69 mm for 2.45 GHz on 1.6 mm FR-4 (εr 4.4, tan δ 0.02), designed and tuned by its author with openEMS. Simulated only: nobody has built or measured it. [The project](https://github.com/Muhad33/openems-patch-antenna).
 

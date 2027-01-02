@@ -1,6 +1,6 @@
 # Open stub
 
-**[Report with several solvers (PDF)](report.pdf)**, 2026-12-31.
+**[Report with several solvers (PDF)](report.pdf)**, 2027-01-02, with mom25d 0.3.1 (triangles).
 
 A quarter-wave stub, open at its end, on a 50 ohm line. At its frequency it is a short circuit across the line. Designed for 2.45 GHz, on
 1.6 mm FR-4 (εr 4.4, tan δ 0.02).

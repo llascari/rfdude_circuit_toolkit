@@ -1,6 +1,6 @@
 # Stub low-pass from a circuitRF schematic and layout
 
-**[Report with several solvers (PDF)](report.pdf)**, 2027-01-01.
+**[Report with several solvers (PDF)](report.pdf)**, 2027-01-02, with mom25d 0.3.1 (triangles).
 
 Three open stubs of 100, 25 and 100 Ω, joined by lines of 100 Ω, on 0.508 mm RO4350B (εr 3.66, tan δ 0.0037). A Butterworth filter of third order for 2 GHz in the form of Richards and Kuroda: each piece is an eighth of a wavelength long there. It is an example that comes with circuitRF.
 

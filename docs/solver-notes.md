@@ -118,7 +118,11 @@ A stub that ends in a round pad of 4.4 mm has its notch at 3.250 GHz with triang
   | `coupled-line-filter`, normal | 1.6 | 1.7 | 0.3 | +19 / −15 | +19 / −17 |
   | `coupled-line-filter`, fine | 0.9 | 2.0 | 0.2 | +19 / −17 | +19 / −17 |
   | `filter-29ghz`, normal | 15.6 | 22.2 | 6.8 | +488 / −383 | +477 / −402 |
+  | `filter-29ghz`, fine | 16.5 | 18.9 | 10.3 | +512 / −396 | +491 / −405 |
   | `diplexer-kband` in its box, normal | 5.6 | 14.0 | 5.0 | +647 / −559 | +643 / −624 |
+  | `diplexer-kband` in its box, fine | 3.8 | 14.3 | 4.3 | +600 / −604 | +642 / −627 |
+
+  New triangles each time are the roughest in all six rows. Moved triangles are the smoothest in five; on the fine diplexer the following grid is, by 0.5 MHz.
 
 - **How far a mesh can be moved:** a stub of 9 mm made 4 to 16 mm long, or 1.11 mm made 0.5 to 1.6 mm wide, was as close to a fine mesh as with new triangles (largest \|dS\| 0.003 to 0.010 against 0.004 to 0.010). Where the longest side of a triangle grew by more than half it was worse. `rfsolve` stops at 1.35 times and gives such a case its own triangles. mom25d's own way (`mesh(kind="tri", like=...)`) needs the same corners in both boards, which etching does not give, and no parts; `follow.py` matches the corners itself.
 - **Holes:** a hole of 0.3 mm at the end of a line has 0.015 nH more with triangles and mom25d's plain model of a hole than on the grid, and 0.006 nH more with its finer one (`wall=True`), which `rfsolve` takes for boards with up to 50 holes.

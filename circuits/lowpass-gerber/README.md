@@ -1,6 +1,6 @@
 # Stepped low-pass filter from a Gerber file, measured
 
-**[Report with several solvers (PDF)](report.pdf)**, 2026-12-31.
+**[Report with several solvers (PDF)](report.pdf)**, 2027-01-02, with mom25d 0.3.1 (triangles).
 
 Seven sections on 1.55 mm FR-4 (εr 4.45, tan δ 0.0188, the designers' values), plates 10.69 mm and lines 0.345 mm wide, 67 x 11 mm. A student team at the Politecnico di Torino designed it in AWR for 2.4 GHz, had it made and **measured it** in June 2026
 (Keysight P9371A, 1 to 6.5 GHz). [The project, with its report and the plots of the measurement](https://github.com/thomas-vitale/microstrip-lpf-2.4ghz).

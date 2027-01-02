@@ -1,6 +1,6 @@
 # K-band diplexer
 
-**[Report with several solvers (PDF)](report.pdf)**, 2026-12-31.
+**[Report with several solvers (PDF)](report.pdf)**, 2027-01-02, with mom25d 0.3.1 (triangles).
 
 One common port and two filters of three strips each: about 22 to 25 GHz (port 3) and 28 to 31 GHz (port 2). RO3035, 0.254 mm, no vias, in a metal
 box of 22 x 4 mm with its cover 1.5 mm above the board. Design by L. Lascari, 2024, published as "RFDUDE rough Kx band diplexer" on
@@ -25,7 +25,7 @@ The strips, gaps and taps in the DXF agree with the schematic. Copper 18 µm and
 
 ## Results
 
-The report was solved with mom25d 0.3.0. The mom25d rows below are older: with 0.3.0 the −20 dB points of the first row lie 0.02 to 0.04 GHz higher, and the best values are −0.8 dB in both bands.
+The report was solved with mom25d 0.3.1 and its triangles. The mom25d rows below are older, on its grid: in the report the −20 dB points of the first row lie 0.03 to 0.15 GHz lower, and the best values are −0.9 dB in both bands.
 
 The design was made with Genesys and Momentum; their curves are in the [publication](https://www.rfdude.com/downloads) and [not repeated here](../../docs/commercial-programs.md).
 

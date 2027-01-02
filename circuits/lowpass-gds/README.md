@@ -1,6 +1,6 @@
 # Stub low-pass filter from a GDSII file
 
-**[Report with several solvers (PDF)](report.pdf)**, 2027-01-01, with mom25d 0.3.0 and Hertzon 0.5.7. The table has rows of 2026-12-30 too, so its mom25d, an older version, differs a little.
+**[Report with several solvers (PDF)](report.pdf)**, 2027-01-02, with openEMS, mom25d 0.3.1 (triangles) and Hertzon 0.5.7. The table below is older, so its numbers differ a little.
 
 Seven open stubs, 2.5 mm wide, joined by lines of 0.5 mm, on 0.51 mm RO4003 (εr 3.38, tan δ 0.0022, copper 17 µm, the values of its layer file), 49.5 x 17.5 mm. It is an example of
 [gds2sim](https://github.com/VolkerMuehlhaus/gds2sim) by V. Mühlhaus and the IHP PDK authors, who solve it with Palace, a 3D finite element solver. **No measurement and no result of theirs was found.**

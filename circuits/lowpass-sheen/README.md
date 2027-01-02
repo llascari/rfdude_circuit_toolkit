@@ -1,6 +1,6 @@
 # Low-pass filter of Sheen et al.
 
-**[Report with several solvers (PDF)](report.pdf)**, 2026-12-31.
+**[Report with several solvers (PDF)](report.pdf)**, 2027-01-02, with mom25d 0.3.1 (triangles).
 
 The best known test circuit for time-domain solvers: a wide line of 20.3 mm across two offset feeds. First in D. M. Sheen, S. M. Ali, M. D. Abouzahra and J. A. Kong, "Application of
 the three-dimensional finite-difference time-domain method to the analysis of planar microstrip circuits", IEEE Trans. MTT 38, 1990, pages 849 to 857, with a measurement.

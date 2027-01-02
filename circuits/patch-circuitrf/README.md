@@ -1,6 +1,6 @@
 # Patch antenna from a circuitRF layout
 
-**[Report with several solvers (PDF)](report.pdf)**, 2027-01-01.
+**[Report with several solvers (PDF)](report.pdf)**, 2027-01-02, with mom25d 0.3.1 (triangles).
 
 A patch for 5.8 GHz with an inset feed on 0.762 mm RO4350B (εr 3.66, tan δ 0.0037), 16.9 x 18.3 mm with its feed. It is an example that comes with circuitRF. Nobody measured it, as far as its page says.
 
