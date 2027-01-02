@@ -43,6 +43,9 @@ def describe(d):
         ee, z = design.er_eff_z0(p["w"], d.h, er)
         print("  %s at (%.3f, %.3f) mm, line %.3f mm wide: about %.1f ohm, eps_eff %.2f" % (p["name"], p["x"], -p["y"], p["w"], z, ee))
     print("  %d vias, %d copper areas, %.1f x %.1f mm" % (len(d.vias), len(d.copper.geoms), d.bounds[2] - d.bounds[0], d.bounds[3] - d.bounds[1]))
+    import part_values
+    for e in part_values.with_files(d.model):
+        print("  %s is %s, %.4g to %.4g GHz%s" % (e["ref"], e["file"]["name"], e["file"]["ghz"][0], e["file"]["ghz"][-1], "".join("; " + n.replace("**", "") for n in e["file"]["notes"])))
     for w in d.warnings:
         print("WARNING: " + w)
 
@@ -72,6 +75,9 @@ def one(name, board_json, out, freqs, quality, threads=None):
     t = time.time()
     if d.parts and name not in WITH_PARTS:
         raise SystemExit("skipped: the board has R/L/C parts. --no-parts solves the copper alone")
+    import part_values
+    if name != "mom25d" and (by := part_values.with_files(d.model)):
+        raise SystemExit("skipped: an S-parameter file stands for %s, and only mom25d takes one. A value does for all: --part %s=..." % (", ".join(e["ref"] for e in by), by[0]["ref"]))
     if d.vias and (name == "fieldforge" or name.startswith("hertzon")):
         raise SystemExit("skipped: the board has vias, which are not connected to this solver yet")
     if name in ("fieldforge", "hertzon-fem") and design.shorted_port(d):
@@ -278,8 +284,9 @@ def cmd_run(a):
         raise SystemExit("--part gives a part a value, and --no-parts leaves all parts out. Only one of them.")
     d = read(src, out, a.ports, a.roughness, a.metal, not a.no_parts, a.close_gaps, values)
     describe(d)
+    import part_values
+    part_values.covers(d.model, band(a.band, a.points))
     if values:
-        import part_values
         print("  other values than drawn: " + ", ".join("%s %s (drawn: %s)" % (e["ref"], part_values.words(e), e["drawn"]) for e in part_values.every(d.model) if "drawn" in e))
     look(d, out, getattr(a, "show", False))
     gaps.stop(d, a.allow_gaps)
@@ -335,7 +342,8 @@ def cmd_compare(a):
     out = results_folder(src, a)
     before = json.loads((out / "board.json").read_text()) if (out / "board.json").exists() else {}
     how = json.loads((out / "run.json").read_text()) if (out / "run.json").exists() else {}
-    compare(read(src, out, a.ports, a.roughness, a.metal, not how.get("no_parts"), before.get("close_gaps", 0.0), how.get("part", ())), out, src.stem, a.baseline, a.reference or [], how.get("failed", {}), src.with_suffix(".sch"),
+    parts = {k: before.get(k, []) for k in ("lumped_elements", "open_parts")} if how.get("part") else ()          # as they were solved: a file can be gone or changed since
+    compare(read(src, out, a.ports, a.roughness, a.metal, not how.get("no_parts"), before.get("close_gaps", 0.0), parts), out, src.stem, a.baseline, a.reference or [], how.get("failed", {}), src.with_suffix(".sch"),
             getattr(a, "measured", False), how, getattr(a, "sheets", None) or sheets(src.parent, {"board": src.name}), getattr(a, "about", None))
 
 
@@ -845,7 +853,7 @@ def parser():
     p.add_argument("--ports", help="references of the port footprints (default P1,P2,...)")
     p.add_argument("--box", action="store_true", help="in the metal box of circuit.toml, with the solvers that can: " + ", ".join(BOXED))
     p.add_argument("--no-parts", action="store_true", help="leave R, L and C out, so that every solver can solve the copper alone")
-    p.add_argument("--part", action="append", metavar="NAME=VALUE", help="another value for a part than the board has: C1=4.7pF, L2=8.2nH, R3=50ohm, R3=open, L2=short. Repeat it. mom25d does not solve the copper again for it")
+    p.add_argument("--part", action="append", metavar="NAME=VALUE", help="another value for a part than the board has: C1=4.7pF, L2=8.2nH, R3=50ohm, R3=open, L2=short, or the S-parameter file of its maker, C1=maker_file.s2p (mom25d only). Repeat it. mom25d does not solve the copper again for it")
     p.add_argument("--close-gaps", type=float, default=0.0, metavar="MM", help="where copper should touch and does not, add copper across gaps up to this, only in the copy that is solved: 0.05")
     p.add_argument("--allow-gaps", action="store_true", help="solve the board as drawn, although a part or port is not connected")
     p.add_argument("--redraw", action="store_true", help="make the board again from the schematic")

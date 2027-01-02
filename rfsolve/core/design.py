@@ -146,9 +146,10 @@ def prepare(m, shapes):
     d.ground_poly = gnd
     d.parts = [e.get("ref", "?") for e in m.get("lumped_elements", [])]
     if d.parts:
-        d.warnings.append("The board has R/L/C parts (%s). Only mom25d, EMerge and openEMS model them; "
-                          "the other solvers are skipped." % ", ".join(map(str, d.parts)))
-    empty = [e["ref"] for e in m.get("lumped_elements", []) if "pads" in e and (not e.get("type") or e.get("value") is None)]
+        files = [e["ref"] for e in m["lumped_elements"] if e.get("file")]
+        d.warnings.append("The board has R/L/C parts (%s). Only mom25d%s; the other solvers are skipped." % (
+            ", ".join(map(str, d.parts)), " takes S-parameter files (%s)" % ", ".join(files) if files else ", EMerge and openEMS model them"))
+    empty = [e["ref"] for e in m.get("lumped_elements", []) if "pads" in e and not e.get("field") and not e.get("file") and (not e.get("type") or e.get("value") is None)]
     if empty:
         d.warnings.append("No value of R, L or C for %s: left open. --part %s=50ohm gives one." % (", ".join(empty), empty[0]))
     return d

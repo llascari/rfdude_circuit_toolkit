@@ -16,6 +16,7 @@ Sources of circuits are in their `circuit.toml`; programs are in [related reposi
 | **KJK81** | M. Kirschning, R. H. Jansen and N. H. L. Koster, "Accurate model for open end effect of microstrip lines", *Electronics Letters*, vol. 17, 1981, pages 123 to 125, [doi:10.1049/el:19810088](https://doi.org/10.1049/el:19810088) | the capacitance of an open end, inside KJK83: `microstrip.open_end` | the same way: [equations 11.185 to 11.192](https://qucs.sourceforge.net/tech/node78.html) |
 | **Wil60** | E. J. Wilkinson, "An N-Way Hybrid Power Divider", *IRE Transactions on Microwave Theory and Techniques*, vol. 8, no. 1, January 1960, pages 116 to 118, [doi:10.1109/TMTT.1960.1124668](https://doi.org/10.1109/TMTT.1960.1124668) | the [divider](../circuits/wilkinson/README.md): `make_parts.py` | catalogue |
 | **Poz** | D. M. Pozar, *Microwave Engineering*, Wiley, chapter 7 | the [branch-line coupler](../circuits/branch-line/README.md): `make_parts.py` | **open:** edition and section; the impedances are common knowledge |
+| **Poz**, chapter 4 | the same book, chain (ABCD) matrix from S-parameters | the impedance of a part in series from its `.s2p` file: `part_values.py` | **open:** edition and table; the formula was checked with files calculated from known R, L and C |
 | **Bal** | C. A. Balanis, *Antenna Theory* | first size of the patch antenna: `make_basic.py` | **open:** edition and equation |
 
 "Catalogue" means that title, pages and year are confirmed, but the equations in the code were not compared with the paper.

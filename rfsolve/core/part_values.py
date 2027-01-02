@@ -1,10 +1,12 @@
 """Parts after the field solver: the copper is solved once with a port across each part, and the parts are joined to it with circuit theory.
 
-So another value costs no new field solution. `put` changes values in a prepared board, `join` adds the parts, and `kept` and `keep` hold the copper beside the result (copper.sNp, copper.json).
+So another value costs no new field solution. A part is R, L or C with its package, or what an S-parameter file says (docs/parts.md). `put` changes parts in a prepared board, `join` adds the parts, and `kept` and `keep` hold the copper beside the result (copper.sNp, copper.json).
 """
 import hashlib
 import json
+import os
 import re
+from pathlib import Path
 
 import numpy as np
 
@@ -34,10 +36,77 @@ def value(text, kind):
     return kind, v
 
 
+def touchstone(path, ref):
+    """What a file says about a part with two pads: dict(name, ghz, g) with g = [real, imaginary] of its reflection at 50 ohm, and words about it. It goes into the prepared board, which then needs the file no more.
+
+    .s1p: the part is the load of one port. .s2p: it lies in series between two lines. Its impedance from one pad to the other is B of the chain matrix, Z = Z0 ((1 + S11)(1 + S22) - S12 S21) / (2 S21) ([Poz] in docs/literature.md),
+    which a capacitance from a pad to ground does not change. That way to ground is left out."""
+    import skrf
+    path = Path(path)
+    if not path.is_file():
+        raise SystemExit("%s: there is no file %s" % (ref, path))
+    if re.search(r"\.s[3-9]p$|\.s\d\d+p$", path.name, re.I):
+        raise SystemExit("%s: %s has more than two ports. A part here has two pads" % (ref, path.name))
+    try:
+        n = skrf.Network(str(path))
+        f, s = n.f, n.s
+        if f.size and not np.allclose(n.z0, 50):
+            n.renormalize(50)
+            s = n.s
+    except Exception as x:                                   # skrf fails in many ways on a broken file
+        raise SystemExit("%s: %s cannot be read as S-parameters (%s)" % (ref, path.name, x))
+    use = f > 0                                              # at direct current a capacitor lets nothing through, and it is not needed
+    f, s = f[use], s[use]
+    if len(f) < 2 or not np.isfinite(s).all():
+        raise SystemExit("%s: %s needs S-parameters at two frequencies or more" % (ref, path.name))
+    notes = []
+    if s.shape[1] == 1:
+        g = s[:, 0, 0]
+    else:
+        s11, s12, s21, s22 = s[:, 0, 0], s[:, 0, 1], s[:, 1, 0], s[:, 1, 1]
+        if np.median(np.abs(s21 - s12)) > 0.05:
+            raise SystemExit("%s: in %s S21 and S12 differ. That is no part with two pads, but something as an amplifier, which needs more ports" % (ref, path.name))
+        b, two = (1 + s11) * (1 + s22) - s12 * s21, 2 * s21  # Z / 50 = b / two
+        c = np.abs(((1 - s11) * (1 - s22) - s12 * s21) / np.where(two == 0, 1e-300, two))         # 50 ohm times C of the chain matrix: all of a part that lies across the line to ground, where B is nothing
+        if np.median(c) > 0.05 and np.median(c) > 10 * np.median(np.abs(b / np.where(two == 0, 1e-300, two))):
+            raise SystemExit("%s: %s was measured with the part from the line to ground (shunt). Take the file of the maker for the part in series" % (ref, path.name))
+        g = (b - two) / (b + two)
+        y = ((1 - s11) * (1 + s22) + s12 * s21 - two, (1 + s11) * (1 - s22) + s12 * s21 - two)                 # D and A, less 1, times 2 S21: at the first and at the second pad
+        b_ = np.where(np.abs(b) < 1e-12, np.nan, b)
+        ground = [float(np.nanmedian((x / b_ / 50).imag / (2 * np.pi * f)) * 1e12) if np.isfinite(x / b_).any() else 0.0 for x in y]
+        notes.append("in series between its pads; its way to ground is left out (about %.2g and %.2g pF)" % tuple(max(0.0, x) for x in ground))
+    if np.abs(g).max() > 1.01:
+        notes.append("**gives out more power than it takes** at some frequencies (reflection %.3f, linear, 1 is all): noise or an error of the file" % np.abs(g).max())
+    return dict(name=path.name, ghz=[float(x) / 1e9 for x in f], g=[[float(x) for x in g.real], [float(x) for x in g.imag]], ports=int(s.shape[1]), notes=notes)
+
+
+def from_fields(model, folder):
+    """Read the files that the parts of a KiCad board name in their field. A name without a folder is beside the board."""
+    for e in model.get("lumped_elements", []):
+        if e.get("field"):
+            e["file"] = touchstone(Path(folder) / os.path.expanduser(e["field"].replace("${KIPRJMOD}", str(folder))), e["ref"])
+
+
+def covers(model, freqs):
+    """Stops if a file does not have all frequencies: values outside would be a guess."""
+    lo, hi = min(freqs) / 1e9, max(freqs) / 1e9
+    for e in every(model):
+        x = not e.get("open") and e.get("file")
+        if x and (lo < x["ghz"][0] * (1 - 1e-6) or hi > x["ghz"][-1] * (1 + 1e-6)):
+            raise SystemExit("%s: %s goes from %.4g to %.4g GHz, and the board is solved from %.4g to %.4g GHz. Nothing is guessed outside the file: take another --band, or a value with --part %s=..." % (
+                e["ref"], x["name"], x["ghz"][0], x["ghz"][-1], lo, hi, e["ref"]))
+
+
+def with_files(model):
+    return [e for e in every(model) if e.get("file") and not e.get("open")]
+
+
 def words(e):
     """The value of a part for people: 4.7 pF."""
     if e.get("open"):
         return "open"
+    if e.get("file"):
+        return e["file"]["name"]
     if not e.get("type") or e.get("value") is None:
         return "no value, open"
     if e["type"] == "R" and not e["value"]:
@@ -47,21 +116,23 @@ def words(e):
 
 
 def put(model, given):
-    """Other values in a prepared board. given: ['C1=4.7pF', 'R3=open']. An open part goes to a list of its own, so that no solver sees it; mom25d still has a port there."""
+    """Other values in a prepared board. given: ['C1=4.7pF', 'R3=open', 'L1=maker_file.s2p'] with files as seen from the working folder. An open part goes to a list of its own, so that no solver sees it; mom25d still has a port there."""
     every = {e["ref"]: e for e in [*model.get("lumped_elements", []), *model.get("open_parts", [])]}
     for text in given:
         ref, eq, new = (x.strip() for x in text.partition("="))
         if not eq or not new:
-            raise SystemExit("--part %s: write it as NAME=VALUE, for example C1=4.7pF, R3=open or L2=short" % text)
+            raise SystemExit("--part %s: write it as NAME=VALUE, for example C1=4.7pF, R3=open, L2=short or C1=maker_file.s2p" % text)
         if ref not in every:
             raise SystemExit("--part %s: the board has no such part with two pads. It has: %s" % (text, ", ".join(sorted(every)) or "none"))
-        if re.search(r"\.s\d+p$", new, re.I):
-            raise SystemExit("--part %s: files with S-parameters are planned, and not possible yet (docs/parts.md)" % text)
         e = every[ref]
+        file = touchstone(os.path.expanduser(new), ref) if re.search(r"\.s\d+p$", new, re.I) else None
         if "drawn" not in e:
             e["drawn"] = words(e)
-        e.pop("open", None)
-        if new.lower() == "open":
+        for k in ("open", "file", "field"):
+            e.pop(k, None)
+        if file:
+            e["file"] = file
+        elif new.lower() == "open":
             e["open"] = True
         elif new.lower() == "short":
             e.update(type="R", value=0.0, esr=0.0)
@@ -85,6 +156,12 @@ def every(model):
 def reflection(e, freqs):
     """Of a part at a port of 50 ohm, at each frequency, linear. With the inductance and loss of its package, the numbers that openEMS and EMerge get from RFsim."""
     import solverenv
+    if e.get("file") and not e.get("open"):                  # it has the inductance and the loss of the part in it
+        from scipy.interpolate import PchipInterpolator
+        x = e["file"]
+        at = np.clip(np.asarray(freqs, float) / 1e9, x["ghz"][0], x["ghz"][-1])        # `covers` has looked already
+        re_, im = (PchipInterpolator(x["ghz"], y)(at) for y in x["g"])
+        return re_ + 1j * im
     c, w = {} if e.get("open") else solverenv.components(e, True), 2j * np.pi * np.asarray(freqs, float)
     if not c:                                                # no value: open, as in the other solvers
         return np.ones(len(w), complex)

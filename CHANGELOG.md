@@ -5,7 +5,9 @@ What changed for the user, newest first. The rules for versions: [docs/releases.
 ## 0.2.0, not released yet
 
 - **Another value for a part, at once:** `rf-solve my_filter.kicad_pcb --part C1=4.7pF`. mom25d solves the copper once, keeps it beside the result, and adds the parts afterwards, so a new value takes no new solution. `open`, `short`, and another kind of part (`C1=10ohm`) work too. EMerge and openEMS take the same option and solve again. [How](docs/howto.md#try-other-values-of-the-parts).
-- The report lists the parts with the values that the solvers got.
+- **The S-parameter file of a maker in place of a value:** `--part C1=c_maker.s2p`, or a field `S-parameters` on the part in KiCad. `.s1p` and `.s2p`, for parts with two pads, with mom25d; the other solvers are skipped with the reason. [Step by step, and what is left out](docs/parts.md).
+- The report lists the parts with the values or files that the solvers got.
+- A translation of a KiCad board names each part with two pads and no value of R, L or C, and leaves it out.
 - **Corrected:** a part with two pads and no value of R, L or C, such as a diode, was a short circuit in mom25d. It is open now, as in EMerge and openEMS, and a warning names it. `--part D1=0.3pF` gives it a value.
 
 **What to solve again:** boards with parts in mom25d. Results move a little, because mom25d finds the impedance of the port lines in another way when it has ports at the parts: \|dS\| up to 0.002 (linear, no unit) on [`lc-lowpass`](circuits/lc-lowpass/README.md), nothing in a metal box. Cases of a tolerance study or sweep of such a board are solved again by themselves. A board with a part without a value can change completely.

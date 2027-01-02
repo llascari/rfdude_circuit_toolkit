@@ -61,6 +61,26 @@ def touch(board, layer, ports):
     return {"pads": pads, "nets": {n: p for n, p in nets.items() if n not in below}}
 
 
+FILE = "S-parameters"                                       # the field of a part that names a file; docs/parts.md
+
+
+def files(board, reader):
+    """{reference: what its field says}. A part with a file needs no value that can be read, but RFsim leaves such a C1 out: in memory it gets one. {reference: kind} of these."""
+    named, unread = {}, {}
+    for fp in board.GetFootprints():
+        text = next((f.GetText().strip() for f in fp.GetFields() if f.GetName().strip().lower() == FILE.lower()), "")
+        ref, kind = fp.GetReference(), fp.GetReference()[:1].upper()
+        if not text:
+            continue
+        if ref in named:
+            raise SystemExit("Two parts are called %s, and one of them has an S-parameter file. Give them different references." % ref)
+        named[ref] = text
+        if kind in ("R", "L", "C") and reader._parse_value(fp.GetValue(), kind) is None:
+            unread[ref] = kind
+            fp.SetValue({"R": "50", "L": "1n", "C": "1p"}[kind])
+    return named, unread
+
+
 def main(path, out, names, plugins):
     sys.path.insert(0, plugins)
     import board_reader
@@ -73,8 +93,15 @@ def main(path, out, names, plugins):
     if board.Zones():
         pcbnew.ZONE_FILLER(board).Fill(board.Zones())  # in memory only: the file stays as it is
     order, pads = port_pads(board, names)
+    named, unread = files(board, board_reader)
     substrate = None
     model = board_reader.extract(board, pads, margin_mm=1.0, substrate=substrate)
+    for e in model.get("lumped_elements", []):
+        if e["ref"] in named:
+            e["field"] = named.pop(e["ref"])
+            if e["ref"] in unread:
+                e["type"] = e["value"] = None
+    model["other_files"] = sorted(named)                    # of parts that are no part with two pads
     model["port_names"] = order
     model["port_nets"] = [p.GetNetname() for p in pads]
     model["touch"] = touch(board, model["ports"][0]["layer"], pads)

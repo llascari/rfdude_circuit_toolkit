@@ -1,52 +1,170 @@
-# Parts after the field solver: the plan
+# Parts on a board: values, and S-parameter files in their place
 
-Chosen by the maintainer on 2027-01-01 as the first new thing of 0.2.0. **Step 1 is built;** the others are not. Words: [port across a part, co-simulation](../GLOSSARY.md#ports-and-results).
+A board is copper with parts on it. The field solver is needed for the copper; the parts come from their values, or from files that somebody measured. This page says what is put in the place of what, how to do it, what is left out, and what is planned.
+Words: [port across a part, co-simulation](../GLOSSARY.md#ports-and-results).
 
-## What was missing in 0.1.0
+| You want | Section |
+| --- | --- |
+| to use the file of a maker for a capacitor | [In four steps](#a-makers-file-in-four-steps) |
+| to know what the file replaces and what it does not | [What is replaced](#what-is-replaced-and-what-stays) |
+| to know which files are good | [Which files](#which-files-can-be-used) |
+| to use an amplifier or a filter module | [Not possible yet](#parts-with-more-than-two-pads) |
+| to know how far to trust it | [Checks](#how-it-was-checked), [limits](#what-is-not-in-the-result) |
 
-`rfsolve run` solved a board with R, L and C, in mom25d, EMerge and openEMS. But the values were inside the solution:
+## What is replaced, and what stays
 
-- another value meant solving again, minutes each time;
-- a part is only an ideal R, L or C with one inductance or loss for its package. A maker's S-parameter file cannot be used (still so);
-- switches and banks of parts need a script of their own, as in [`uhf-pin-filter`](../circuits/uhf-pin-filter/README.md).
+It is the same idea as in a schematic, where a symbol of a capacitor is overridden by an S-parameter block: the symbol stays, and its model changes.
 
-## The idea, tried
+```text
+   drawn:    P1 ====== [ C1 3.6 pF ] ====== P2        copper, and a part with a value
 
-Solve the copper once, with a port across each part. Add the parts afterwards with circuit theory. Tried on 2027-01-01 on [`lc-lowpass`](../circuits/lc-lowpass/README.md): mom25d 0.3.1, quality normal, 40 frequencies from 0.1 to 4 GHz. Compared with the same board solved with the parts in it, by \|dS\| (linear, no unit; the S-parameter that differs most at each frequency):
+   solved:   P1 ====== o  port C1  o ====== P2        mom25d: copper only, with a port between the pads of each part
 
-| | Largest over the band | Median |
-| --- | --- | --- |
-| As drawn, C1 = 3.6 pF | 0.0015 | 0.0006 |
-| C1 = 4.7 pF, the copper not solved again | 0.0014 | 0.0006 |
-| For scale: the board with 3.6 against 4.7 pF | 0.33 | 0.032 |
-
-Adding the parts took 1.3 ms for the 40 frequencies. A part of the small difference is the impedance of the port lines: mom25d finds it in another way when a board has ports inside (up to 0.35 ohm apart at 0.1 GHz here).
-
-## What you will be able to do
-
-The first two lines [work now](howto.md#try-other-values-of-the-parts).
-
-```bash
-rf-solve my_filter.kicad_pcb                                   # the copper is kept beside the result
-rf-solve my_filter.kicad_pcb --part C1=4.7pF                   # at once: the copper is not solved again
-rf-solve my_filter.kicad_pcb --part C1=maker_file.s2p --part R3=open
-rf-sizes my_filter.kicad_pcb --vary C1=3.3,3.9,4.7pF           # all cases in the browser
-rf-tolerances my_filter.kicad_pcb --tolerance C1=5%            # with an estimate of the yield
+   added:              [ c_maker.s2p ]                circuit theory, in milliseconds: the file, or a value, at that port
 ```
 
-In `circuit.toml` the same will stand under `[parts]` (with step 3, so that a tolerance study takes it too). In the browser a table of the parts: type a value, and the curves follow.
+| | Where it comes from |
+| --- | --- |
+| Lines, pads, vias, gaps, and how they couple | the field solver, always |
+| Place, size and reference of the part | the board, always |
+| How the part behaves | **its value** with the usual inductance and loss of its package, or **the file** |
+| Inductance and loss of the package | with a value: 0.25 nH for an 0402 R or C and so on, 0.1 ohm for L, 0.03 ohm for C. With a file: what is in the file, nothing is added |
+
+The copper is solved once and kept beside the result (`copper.sNp`, `copper.json`). Another value or another file does not solve it again. Other copper, band, points, quality or version of mom25d does.
+
+## Where you can name a file
+
+| Where | How | State |
+| --- | --- | --- |
+| **On the part in KiCad**, for every run of this board | a field `S-parameters` with the name of the file | works |
+| **On the command line**, for this run | `--part C1=c_maker.s2p` | works |
+| In a field of the window of `rf-solve` | the field `--part` under the options | the same option |
+| In `circuit.toml`, under `[parts]` | so that studies and sweeps can vary it | planned, [step 3](#steps) |
+| As an S-parameter block in a schematic of Qucs-S, Genesys and so on | the block of that program | not read: the [neutral netlist](rfnet.md) has no such block. [Step 7](#steps) |
+
+**Which one wins:** `--part`, then the field, then the value of the part. `--part C1=3.6pF` switches a file off for one run, also when the file is not there. A file that is named and missing stops the run; the value is never taken in silence.
+
+## A maker's file, in four steps
+
+1. Get the `.s2p` file of the part **in series** from its maker, and put it beside the board.
+2. In KiCad open the properties of C1, add a field with the name `S-parameters`, and type the name of the file, for example `c_maker.s2p`. Do it in the schematic and update the board from it (have the fields updated too), or directly on the board. A folder before the name and `${KIPRJMOD}` work. Small or capital letters in the name of the field do not matter.
+3. Save the board, and look at what will be used:
+
+   ```bash
+   rfsolve check my_filter.kicad_pcb
+   ```
+
+   It prints `C1 is c_maker.s2p, 0.05 to 6 GHz; in series between its pads; its way to ground is left out (about 0.05 and 0.05 pF)`.
+4. Solve, and try others:
+
+   ```bash
+   rf-solve my_filter.kicad_pcb 0.1:4                            # with the file of the field
+   rf-solve my_filter.kicad_pcb 0.1:4 --part C1=other.s2p        # at once: the copper is not solved again
+   rf-solve my_filter.kicad_pcb 0.1:4 --part C1=3.6pF            # the plain value, to see what the file changes
+   rf-solve my_filter.kicad_pcb 0.1:4 --part C1=open --part L2=short
+   ```
+
+The Value of the part may be a part number when there is a file. Each run replaces the result of the one before; `--out <folder>` keeps both. The report lists each part with its value or file, the band of the file, and what the board had.
+
+## Which files can be used
+
+| File | How it is read |
+| --- | --- |
+| `.s1p` | the part is the load of one port: its impedance from one pad to the other |
+| `.s2p` | the part lies in series between two lines: port 1 at one pad, port 2 at the other. Which pad is which does not matter |
+| any reference impedance | converted to 50 ohm |
+
+What stops the run, with the reason:
+
+- **The band of the board goes outside the file.** Nothing is guessed there. Between the frequencies of the file a smooth curve is drawn through its points, so a file with few points near a resonance is not exact there.
+- **The part was measured from the line to ground** (shunt). Many makers offer both files for one capacitor; take the one in series.
+- **S21 and S12 differ**, as in an amplifier, or the file has more than two ports.
+- **The field is on a part that has not two pads beside each other on the signal layer.**
+
+A file that gives out more power than it takes, by more than 1 % in the size of the reflection, is used, and the report says so. Small values of this kind are noise of the measurement.
+
+### Look at how the file was measured
+
+A file holds all that lay between the calibration planes of the maker. Look at the data sheet or the notes of the file:
+
+- **Lines or pads of the test board still in the file** count twice, because your pads and lines are in the copper already.
+- **The height of the maker's board.** The inductance of a part depends on how high it sits above the ground. A file measured on another board is a little wrong on yours.
+- **A bias** for a diode, or a direct voltage for a capacitor with a high dielectric constant: the file holds for that one only.
+
+## What is not in the result
+
+- **The way from the part to ground.** The port lies between the two pads, not from each pad to ground, so only the impedance from pad to pad can be used. A `.s2p` file also has the small capacitance from each side to the ground of the maker's board. It is left out, and the output says how large it is. Your own pads and their capacitance are in the copper. Compare the number with your circuit: 0.05 pF is 637 ohm at 5 GHz.
+- **Fields between parts,** such as two inductors side by side. No solver here has them today.
+- **Parts that change with the signal,** as a diode at high power.
+
+## Which solver takes what
+
+| | Value, `open`, `short` | S-parameter file | Another value |
+| --- | --- | --- | --- |
+| mom25d | added to the solved copper | yes | at once |
+| EMerge, openEMS | R, L and C in the field | skipped, with the reason | solved again |
+| Fieldforge, circuitRF, Hertzon | skipped, unless all parts are `open` or `--no-parts` is given | skipped | |
+
+To check a board with files by another method, give the parts values that are close, `--part C1=3.6pF`, and run `rf-compare`: that checks the copper, and the files are then the only thing that one solver alone has.
+A [translation](translate.md) to another program writes the value of the part and says so; a part with a file and no value that can be read is left out, with a message.
+
+## Parts with more than two pads
+
+An amplifier, a transistor or a filter module works on the same principle, and **is not possible yet**. Its port lies from a pad to ground and not between two pads, which also brings the way to ground into the result. Three things have to be said for each part, and a file says none of them:
+
+- which port of the file is at which pad;
+- where its ground is: the pads and vias that carry it;
+- at which plane its maker measured: the edge of the pad, or its middle.
+
+Until then: put ports P1, P2 and so on where the part sits, solve the copper, and join the two files in a circuit simulator, as [`uhf-pin-filter`](../circuits/uhf-pin-filter/README.md) does it.
+
+## How it was checked
+
+On [`lc-lowpass`](../circuits/lc-lowpass/README.md) with mom25d 0.3.1, on 2027-01-01, by \|dS\| (linear, no unit; the S-parameter that differs most at each frequency). Quality normal and 0.1 to 4 GHz with 40 points, unless stated.
+
+| What was compared | Largest | Median |
+| --- | --- | --- |
+| Parts added afterwards, against the same parts in the field of mom25d; C1 = 3.6 pF as drawn | 0.0013 | 0.0005 |
+| The same, C1 = 4.7 pF without solving the copper again | 0.0012 | 0.0006 |
+| The same in a metal box, 14 frequencies | 0.0001 | below 0.0001 |
+| C1 from a `.s2p` file, against the value 3.6 pF | 0.000002 | |
+| C1 = 4.7 pF: mom25d with the part added, against EMerge 3.1.0 with the part in the field, 21 frequencies | 0.077 | 0.052 |
+| For scale: what the change from 3.6 to 4.7 pF itself does | 0.33 | 0.032 |
+
+- The file was calculated from R, L and C, with 0.05 pF from each pad to ground, which was found and left out as it should be. **No file of a maker and no measured board has been compared yet.** If you have both for one board: [what helps](ideas.md#measured-data).
+- The 0.0013 on an open board comes from the [impedance of the port lines](solver-notes.md#traps), not from the parts.
+- Adding the parts takes about a millisecond.
+- The formula for a part in series is in the [literature list](literature.md), and the tests check it against files that are made of known parts.
 
 ## Steps
 
-1. **mom25d solves the copper with ports, and the parts are added.** A changed value does not solve again; changed copper does. `--part` with a value, `open` or `short`. **Done on 2027-01-01.** The table above is the check; in a metal box, where no port line is fitted, both ways agree within \|dS\| 0.0001. EMerge 3.1.0 with C1 = 4.7 pF in the field has its -3 dB point at 0.994 GHz, mom25d with the part added at 0.993 GHz; median \|dS\| 0.052 (linear, no unit), about as far apart as with the value drawn (0.046).
-2. **Parts from files:** `.s1p` and `.s2p`. A maker's file is usually a part in series between two lines; its way to ground is left out, and a line says so.
-3. **Values in sweeps and tolerance studies,** together with sizes and the tolerances of the board.
-4. **The table of parts in the browser.**
-5. **The copper for other programs:** the file with named ports, and a sheet for circuitRF and Qucs-S with the parts around it, as `uhf-pin-filter` has it. Its own script then goes.
+The [first new thing of 0.2.0](ideas.md#next-in-this-order), chosen by the maintainer on 2027-01-01.
 
-## Limits, said when they matter
+1. **Done, 2027-01-01. Another value, `open` or `short`** without solving the copper again.
+2. **Done, 2027-01-01. S-parameter files** for parts with two pads, as an option and as a field in KiCad.
+3. **Values and files in sweeps and tolerance studies,** together with sizes and the tolerances of the board, and under `[parts]` in `circuit.toml`:
 
-- Parts with two pads. Transistors and other parts with more pins come later.
-- A part feels no field of its neighbours, as in every solver here today.
-- Only mom25d keeps the copper. EMerge and openEMS go on solving with the parts in the board, which makes them the independent check.
-- The PIN filter needs fewer cells too, which is the [next thing](ideas.md#next-in-this-order) on the list. Until then its script stays.
+   ```bash
+   rf-sizes my_filter.kicad_pcb --vary C1=3.3,3.9,4.7pF           # all cases in the browser
+   rf-tolerances my_filter.kicad_pcb --tolerance C1=5%            # with an estimate of the yield
+   ```
+
+4. **A table of the parts in the browser:** type a value, and the curves follow.
+5. **The copper as a block in a schematic, made automatically** (the maintainer's idea of 2027-01-01; a second way, for debugging and for work in a circuit simulator, not the usual one). Beside the result, a sheet for circuitRF and Qucs-S: one block with N ports for the solved copper (`copper.sNp`), and every part connected to it.
+
+   ```text
+   P1 ---|1           3|--- C1 --- ground
+         |  copper.s5p 4|--- L1 --- ground
+   P2 ---|2           5|--- L2 --- ground
+   ```
+
+   - **What it makes clear:** the block changes when the metal changes, and the rest is circuit: tuning parts, switching banks, diodes and other nonlinear parts.
+   - **What looks odd and is right:** each part goes from its pin to ground, also one that is in series on the board. The port of the block lies between the two pads already, so "ground" in the sheet is only the second pad.
+   - **The check:** the sheet must give the same S-parameters as `rf-solve`, by another program.
+   - **To find out first:** the block has no values at direct current, which a nonlinear simulation needs for its operating point.
+   - The sheet is made by hand for `uhf-pin-filter` today. Its own script goes when mom25d needs [fewer cells](ideas.md#next-in-this-order) for that board.
+
+Proposed on the same day, and not decided:
+
+6. **Files for parts with more than two pads.** [What it needs](#parts-with-more-than-two-pads).
+7. **S-parameter blocks in schematics** read and written when a schematic is translated.

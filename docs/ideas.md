@@ -13,7 +13,7 @@ Work to pick up later, for us or for anybody who wants to help: [how to contribu
 
 Chosen by the maintainer on 2027-01-01 for 0.2.0. All else on this page waits.
 
-1. **Parts after the field solver:** change a value, or take a maker's file, without solving again. [Plan](parts.md); step 1 of 5 is built.
+1. **Parts after the field solver:** change a value, or take a maker's file, without solving again. [What works and the steps](parts.md#steps); 1 and 2 of 5 are built.
 2. **Small cells only where they are needed** in mom25d. [Why](#edges-on-the-grid-of-mom25d).
 3. **Sweeps without small jumps:** one grid that follows the size that changes. [Why](#edges-on-the-grid-of-mom25d).
 
@@ -47,7 +47,7 @@ The maintainer's first goal, with its own page: [plan](plan.md). Left open by th
 
 [Built](../rfsolve/README.md#start-your-own-board-in-four-steps) on 2026-12-31. Left:
 
-- a co-simulation with ports across the parts, for several settings: [planned](parts.md);
+- a co-simulation with ports across the parts, for several settings: [in steps](parts.md#steps);
 - where a solver moves copper edges to its own grid, drawn over the copper;
 - the finer mesh as a check, in the same report.
 

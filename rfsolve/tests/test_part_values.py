@@ -51,7 +51,7 @@ class Values(unittest.TestCase):
         self.assertEqual((by["C1"]["esr"], by["D1"]["esr"]), (0.0, 0.03))      # the loss belongs to the kind of part
         pv.put(m, ["L1=4nH"])                                                 # and back
         self.assertEqual((pv.words(pv.every(m)[2]), pv.every(m)[2]["drawn"], m["open_parts"]), ("4 nH", "8.2 nH", []))
-        for text, why in (("C9=1pF", "no such part.*C1, D1, L1, R1"), ("C1", "NAME=VALUE"), ("C1=", "NAME=VALUE"), ("C1=x.s2p", "not possible yet"), ("D1=4.7", "--part D1=4.7: .*4.7pF")):
+        for text, why in (("C9=1pF", "no such part.*C1, D1, L1, R1"), ("C1", "NAME=VALUE"), ("C1=", "NAME=VALUE"), ("C1=x.s2p", "C1: there is no file x.s2p"), ("D1=4.7", "--part D1=4.7: .*4.7pF")):
             with self.subTest(text), self.assertRaisesRegex(SystemExit, why):
                 pv.put(copy.deepcopy(m), [text])
 
@@ -84,6 +84,163 @@ class Theory(unittest.TestCase):
         np.testing.assert_allclose(got[:, 0, 0], z / (100 + z), atol=1e-12)
         np.testing.assert_allclose(pv.join(s, [np.ones(len(F)), gs[1]])[:, 1, 0], 0, atol=1e-12)      # one open: nothing goes through
         self.assertIs(pv.join(s, []), s)
+
+
+def write(path, z, ports=2, pads=(0.0, 0.0), f=np.linspace(0, 10e9, 401), z0=50.0, shunt=False):
+    """The file that a maker would measure of an impedance z(f), with a capacitance in F from each pad to ground."""
+    import skrf
+    f = np.asarray(f, float)
+    with np.errstate(all="ignore"):
+        zz = z(np.maximum(f, 1.0))
+    if ports == 1:
+        s = ((zz - z0) / (zz + z0))[:, None, None]
+    else:
+        one, w = np.ones(len(f), complex), 2j * np.pi * f
+        chain = lambda a, b, c, d: np.array([[a, b], [c, d]]).transpose(2, 0, 1)
+        m = chain(one, 0 * one, 1 / zz, one) if shunt else chain(one, 0 * one, w * pads[0], one) @ chain(one, zz, 0 * one, one) @ chain(one, 0 * one, w * pads[1], one)
+        s = skrf.network.a2s(m, z0)
+    skrf.Network(f=f, s=s, z0=z0, f_unit="hz").write_touchstone(path.stem, dir=str(path.parent))
+    return path
+
+
+def series(r, l, c):
+    return lambda f: r + 2j * np.pi * f * l + 1 / (2j * np.pi * f * c)
+
+
+class Files(unittest.TestCase):
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.dir = Path(t.name)
+        self.z = series(0.2, 0.3e-9, 2e-12)                                   # resonates at 6.5 GHz
+
+    def got(self, file, f):
+        g = pv.reflection(dict(part("C1", "C", 1e-12), file=pv.touchstone(file, "C1")), f)
+        return 50 * (1 + g) / (1 - g)
+
+    def test_a_file_gives_back_the_impedance_that_it_was_made_of(self):
+        f = np.array([0.31e9, 1.01e9, 3.33e9, 6.497e9, 9.9e9])               # between the frequencies of the file
+        cases = dict(one=dict(ports=1), two=dict(), ground=dict(pads=(0.05e-12, 0.08e-12)), ohm75=dict(z0=75.0), ohm75one=dict(z0=75.0, ports=1))
+        for name, how in cases.items():
+            with self.subTest(name):
+                file = write(self.dir / (name + ".s%dp" % how.get("ports", 2)), self.z, **how)
+                got, want = self.got(file, f), self.z(f)
+                np.testing.assert_allclose((got - 50) / (got + 50), (want - 50) / (want + 50), atol=2e-4)
+        self.assertRegex(" ".join(pv.touchstone(self.dir / "ground.s2p", "C1")["notes"]), r"way to ground is left out \(about 0\.05 and 0\.08 pF\)")
+
+    def test_the_ending_may_be_in_capitals(self):
+        write(self.dir / "a.s2p", self.z).rename(self.dir / "A.S2P")
+        self.assertEqual(pv.touchstone(self.dir / "A.S2P", "C1")["ports"], 2)
+
+    def test_a_short_and_an_open_file(self):
+        for name, z, g in (("short", lambda f: 0 * f + 1e-9, -1), ("open", lambda f: 0 * f + 1e12, 1)):
+            np.testing.assert_allclose(pv.reflection(dict(part("C1", "C", 1e-12), file=pv.touchstone(write(self.dir / (name + ".s2p"), z), "C1")), F), g, atol=1e-6, err_msg=name)
+
+    def test_files_that_cannot_be_right_are_refused(self):
+        import skrf
+        amplifier = np.tile([[0.1, 0.01], [3.0, 0.1]], (5, 1, 1)).astype(complex)
+        skrf.Network(f=np.linspace(1, 5, 5), s=amplifier, z0=50, f_unit="ghz").write_touchstone("amp", dir=str(self.dir))
+        (self.dir / "bad.s2p").write_text("hello\n")
+        (self.dir / "three.s3p").write_text("")
+        write(self.dir / "shunt.s2p", self.z, shunt=True)
+        write(self.dir / "once.s1p", self.z, ports=1, f=[1e9])
+        for name, why in (("amp.s2p", "S21 and S12 differ"), ("bad.s2p", "bad.s2p"), ("three.s3p", "more than two ports"), ("shunt.s2p", r"to ground \(shunt\)"), ("once.s1p", "two frequencies"), ("none.s2p", "there is no file")):
+            with self.subTest(name), self.assertRaisesRegex(SystemExit, "C1: .*" + why):
+                pv.touchstone(self.dir / name, "C1")
+
+    def test_makers_files_of_large_and_small_parts_in_series_are_not_taken_for_shunt(self):
+        for c, l in ((100e-12, 0.3e-9), (10e-9, 0.5e-9), (0.1e-12, 0.1e-9)):
+            pv.touchstone(write(self.dir / "c.s2p", series(0.05, l, c), pads=(0.05e-12, 0.05e-12), f=np.linspace(0.1e9, 20e9, 200)), "C1")
+        pv.touchstone(write(self.dir / "l.s2p", lambda f: 0.1 + 2j * np.pi * f * 0.3e-9, pads=(0.05e-12, 0.05e-12), f=np.linspace(0.1e9, 20e9, 200)), "L1")
+
+    def test_nothing_is_guessed_outside_the_file(self):
+        m = dict(lumped_elements=[part("C1", "C", 1e-12)])
+        file = write(self.dir / "c.s2p", self.z, f=np.linspace(1e9, 6e9, 51))
+        pv.put(m, ["C1=%s" % file])
+        pv.covers(m, [1e9, 6e9])
+        for f in ([0.9e9, 6e9], [1e9, 6.1e9]):
+            with self.assertRaisesRegex(SystemExit, "C1: c.s2p goes from 1 to 6 GHz.*--part C1="):
+                pv.covers(m, f)
+        pv.put(m, ["C1=open"])
+        pv.covers(m, [0.1e9, 9e9])                                            # the file plays no part any more
+        pv.put(m, ["C1=2pF"])
+        self.assertEqual((pv.words(pv.every(m)[0]), pv.with_files(m)), ("2 pF", []))
+
+    def test_a_file_that_gives_power_is_named(self):
+        self.assertIn("more power", " ".join(pv.touchstone(write(self.dir / "n.s1p", lambda f: -5 + 0j * f, ports=1), "R1")["notes"]))
+
+
+@KICAD
+class Field(unittest.TestCase):
+    """The field "S-parameters" of a KiCad part."""
+
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.dir = Path(t.name)
+        write(self.dir / "c.s2p", series(0.03, 0.25e-9, 3.6e-12), f=np.linspace(0.05e9, 6e9, 400))
+
+    def board(self, ref="C1", text="c.s2p", value=None, name="S-parameters"):
+        s = BOARD.read_text()
+        i = s.index('(property "Reference" "%s"' % ref)
+        s = s[:i] + '(property "%s" "%s" (at 0 0 0) (layer "F.Fab") (hide yes) (effects (font (size 1 1))))\n\t\t' % (name, text) + s[i:]
+        if value:
+            s = s.replace('(property "Value" "3.6pF"', '(property "Value" "%s"' % value)
+        f = self.dir / "b.kicad_pcb"
+        f.write_text(s)
+        return f
+
+    def parts(self, *a, values=(), **k):
+        d = main.read(self.board(*a, **k), self.dir / "out", None, values=values)
+        return {e["ref"]: e for e in pv.every(d.model)}, d
+
+    def test_the_field_names_a_file_beside_the_board(self):
+        for text, name, value in (("c.s2p", "S-parameters", None), ("${KIPRJMOD}/c.s2p", "s-parameters", None), ("c.s2p", "S-parameters", "GRM1555C1H3R6")):
+            with self.subTest(text=text, value=value):
+                by, d = self.parts(text=text, name=name, value=value)
+                self.assertEqual((pv.words(by["C1"]), pv.words(by["L1"])), ("c.s2p", "8.2 nH"))
+                self.assertFalse(any("No value" in w for w in d.warnings))
+                self.assertTrue(any("takes S-parameter files (C1)" in w for w in d.warnings))
+
+    def test_the_option_goes_before_the_field_and_its_file_need_not_be_there(self):
+        by, _ = self.parts(text="gone.s2p", values=["C1=4.7pF"])
+        self.assertEqual((pv.words(by["C1"]), by["C1"]["drawn"]), ("4.7 pF", "gone.s2p"))
+        with self.assertRaisesRegex(SystemExit, "C1: there is no file .*gone.s2p"):
+            self.parts(text="gone.s2p")
+
+    def test_a_field_on_something_else_stops_and_no_parts_goes_on(self):
+        f = self.board(ref="P1")
+        with self.assertRaisesRegex(SystemExit, "P1: the field .* two pads.*--no-parts"):
+            main.read(f, self.dir / "out", None)
+        self.assertEqual(main.read(f, self.dir / "out", None, parts=False).parts, [])
+
+    def test_other_solvers_are_skipped_with_the_reason(self):
+        self.parts()
+        with self.assertRaisesRegex(SystemExit, "skipped: an S-parameter file stands for C1.*--part C1="):
+            main.one("emerge", self.dir / "out/board.json", self.dir / "x", F, "fast")
+
+    def test_a_translation_takes_the_value_and_says_so(self):
+        from formats import kicad
+        for value, n, words in ((None, 3, "C1 is given by c.s2p. What is written has its value instead, 3.6 pF"), ("GRM1555C1H3R6", 2, "C1 is given by c.s2p and has no value that can be read. It is left out")):
+            layout, told = kicad.read(self.board(value=value), {})[0]
+            self.assertEqual(len(layout.parts), n)
+            self.assertIn(words, [m.text for m in told])
+
+    @MOM25D
+    def test_a_file_of_the_same_r_l_and_c_gives_the_same_filter(self):
+        import solve_mom25d
+        f, got = np.array([0.5e9, 1e9, 2e9]), []
+        out = self.dir / "out/mom25d"
+        with contextlib.redirect_stdout(io.StringIO()):
+            for values in ((), ["C1=3.6pF"]):
+                d = self.parts(values=values)[1]
+                out.mkdir(exist_ok=True)
+                got.append(solve_mom25d.solve(d, f, out, "fast"))
+        self.assertTrue(got[1][1]["copper_kept"])
+        self.assertLess(np.abs(got[0][0] - got[1][0]).max(), 1e-4)              # linear, no unit
+        text = "\n".join(run_report.parts(self.parts()[1].model))
+        self.assertRegex(text, r"\| C1 \| c.s2p \| in the file \|")
+        self.assertIn("way to ground is left out", text)
 
 
 @KICAD

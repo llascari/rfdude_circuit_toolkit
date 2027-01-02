@@ -199,6 +199,7 @@ def solve(d, freqs, out, quality):
     parts = part_values.every(d.model)
     if not parts:
         return copper(d, freqs, quality)
+    part_values.covers(d.model, freqs)                 # before the long work
     import versions
     folder, key = out and out.parent, part_values.key(d, freqs, quality, versions.of("mom25d"), METHOD)
     found = part_values.kept(folder, key) if folder else None

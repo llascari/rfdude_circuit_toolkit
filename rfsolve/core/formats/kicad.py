@@ -40,8 +40,8 @@ def system_python(script, *args):
     return p.stdout
 
 
-def prepared(board, out, ports, roughness=None, metal=None, parts=True, close=0.0, values=()):
-    """The board as the solvers get it. values: other ones for its parts, as C1=4.7pF. close: mm, add copper across gaps up to this where copper should touch."""
+def prepared(board, out, ports, roughness=None, metal=None, parts=True, close=0.0, values=(), files=True):
+    """The board as the solvers get it. values: other ones for its parts, as C1=4.7pF, or a dict with the parts of an earlier run. files: read the S-parameter files that parts name. close: mm, add copper across gaps up to this where copper should touch."""
     if why := missing(True):
         raise SystemExit("Boards go through KiCad, and %s. How to get it: docs/install.md, or https://github.com/llascari/rfdude_circuit_toolkit/blob/main/docs/install.md" % why)
     sys.path.insert(0, str(HOME / "rfsim" / "plugins"))
@@ -61,8 +61,19 @@ def prepared(board, out, ports, roughness=None, metal=None, parts=True, close=0.
         x0, y0, x1, y1 = metal["walls"]
         m["box"] = dict(walls=[x0, -y1, x1, -y0], cover=metal["cover"])
     into(m, design.closed([design._polygon(p, split_rings) for p in m["polygons"].get(m["ports"][0]["layer"], [])]), close)
-    if values:
-        part_values.put(m, values)
+    if isinstance(values, dict):
+        m.update(values)
+    else:
+        if files and parts and m.get("other_files"):
+            raise SystemExit("%s: the field \"S-parameters\" works for a part with two pads beside each other on the signal layer. This is another one, and a file for it is not possible yet (docs/parts.md). --no-parts solves the copper alone." % ", ".join(m["other_files"]))
+        if files:
+            named = {v.partition("=")[0].strip() for v in values}                 # another value is given: its file need not be there
+            for e in m["lumped_elements"]:
+                if e["ref"] in named and e.get("field"):
+                    e["drawn"] = Path(e.pop("field")).name
+            part_values.from_fields(m, board.resolve().parent)
+        if values:
+            part_values.put(m, values)
     (out / "board.json").write_text(json.dumps(m))
     return design.load(out / "board.json", split_rings)
 
@@ -116,14 +127,18 @@ def read(path, answers):
             raise Refused("circuit.toml of %s must name its board, for example board = \"%s.kicad_pcb\"." % (path.name, path.name))
         path = path / c["board"]
     with tempfile.TemporaryDirectory(prefix="rfsolve-board-") as t:
-        d = prepared(path, Path(t), c.get("ports"), c.get("roughness"), c.get("box"))
+        d = prepared(path, Path(t), c.get("ports"), c.get("roughness"), c.get("box"), files=False)
     # the prepared board knows the middle of each pad only; the copper of the pads is in the layout already
-    parts = [Part(e["ref"], e["value"], e["package"], [(*p[:2], 0.3, 0.3) for p in e["pads"]]) for e in d.model.get("lumped_elements", [])]
+    parts = [Part(e["ref"], e["value"], e["package"], [(*p[:2], 0.3, 0.3) for p in e["pads"]]) for e in d.model.get("lumped_elements", []) if e.get("value") is not None]
     layout = Layout(path.stem, [Signal(d.copper, d.cu_t, [Dielectric(l["t"], l["er"], l["tand"]) for l in d.diel], d.rough)],
                     [Port(p["x"], p["y"], _end(d, p)) for p in d.ports], [Via(v["x"], v["y"], v["drill"]) for v in d.vias], parts,
                     Box(tuple(d.box["walls"]), d.box["cover"]) if d.box else None, tuple(float(x) for x in c["band"].split(":")) if "band" in c else None, "KiCad")
     warnings = [w for w in d.warnings if "R/L/C parts" not in w]
-    return [(layout, [Message("kicad-read", LOST if "ground" in w else NOTE, w) for w in warnings] + [Message("circuit-toml", NOTE, n.removeprefix("NOTE: ")) for n in left_out])]
+    told = [Message("part-file", LOST, "%s is given by %s and has no value that can be read. It is left out" % (e["ref"], e["field"])) if e.get("value") is None else
+            Message("part-file", APPROXIMATED, "%s is given by %s. What is written has its value instead, %s" % (e["ref"], e["field"], part_values.words(e))) for e in d.model.get("lumped_elements", []) if e.get("field")]
+    told += [Message("part-value", LOST, "%s has two pads and no value of R, L or C. It is left out" % e["ref"]) for e in d.model.get("lumped_elements", []) if e.get("value") is None and not e.get("field")]
+    warnings = [w for w in warnings if not w.startswith("No value of R")]
+    return [(layout, told + [Message("kicad-read", LOST if "ground" in w else NOTE, w) for w in warnings] + [Message("circuit-toml", NOTE, n.removeprefix("NOTE: ")) for n in left_out])]
 
 
 def write(layout, folder):
