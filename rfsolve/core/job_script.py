@@ -300,7 +300,7 @@ def command(a):
     for s in STEPS:
         if s in steps:
             r = recipes.RECIPES[s]
-            mine = {k: v for k, v in g.items() if k in {x.key for x in r.asks}}
+            mine = {k: v for k, v in g.items() if k in {x.key for x in r.asks} and (s, k) != ("solve", "solvers")}             # --solvers is for the step that compares
             for x in recipes.missing(r, mine, []):
                 if not x.usual:
                     raise SystemExit("%s: missing: %s%s (%s)" % (s, x.text, ", for example " + x.example if x.example else "", x.option or "the design"))

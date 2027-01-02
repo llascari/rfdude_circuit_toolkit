@@ -35,9 +35,13 @@ Below its fields each window shows **the command** that it runs, and it changes 
 
 ![The form for solving, after a run: the command, what it said, and the curves](images/window-form-solve.png)
 
-1. **Solve** uses the quick solver mom25d, **Compare** several solvers. The band is asked for only if the design has none.
+1. **Tick the solvers.** **Solve** begins with the quick mom25d, **Compare** with all quick ones on this computer. Hold the mouse over a name to see how long it takes and what it cannot solve. Grey: not on this computer; `fleet` in **More options** frees those that other computers may have. The band is asked for only if the design has none.
 2. Press **Start**. **What it says** shows the messages, **Solver log** what the solver itself writes while it works.
 3. **The result** shows the curves when it is done. **Open the result** opens the report, **Open its folder** all files. **More options** holds every option of the command.
+
+**With Sonnet, if you have it:** it is one more box. Here a Sonnet project is solved by Sonnet and by mom25d. Sonnet solves a copy of your project with its own cells and box; mom25d gets the board that is made from it. [More](../rfsolve/README.md#a-sonnet-project-in-its-own-format).
+
+![The form for comparing: a box for each solver, with mom25d and Sonnet ticked for a Sonnet project](images/window-form-compare.png)
 
 [Which solver](howto.md#choose-a-solver), and [is the result right?](howto.md#know-whether-a-result-is-right) What becomes of a [design of another program](howto.md#solve-a-design-of-another-program-directly).
 

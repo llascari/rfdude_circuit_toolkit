@@ -159,6 +159,7 @@ rf-tolerances my_filter.sonx er=0.05 --solver mom25d              # now it needs
 | --- | --- |
 | Sonnet project, tolerances or sizes | nothing is converted: Sonnet solves changed copies of it |
 | Sonnet project, another solver | a board with the same copper, ports, stackup, roughness and band. A metal box comes along, and is used with `--box`. A result of Sonnet beside it is in the plot |
+| Sonnet project, Sonnet beside other solvers: `rf-compare my_filter.sonx --solvers mom25d,sonnet`, or tick both in **Compare** | Sonnet solves a copy of the project, with its own cells and box; the others get the board |
 | circuitRF layout | a board with its ports, stackup, vias and roughness |
 | DXF | a board with the same copper. Its stackup, and often its ports, are typed by you |
 | Genesys with a layout | a board |

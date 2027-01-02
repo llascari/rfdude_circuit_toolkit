@@ -20,10 +20,21 @@ from formats.records import Question
 HERE = Path(__file__).resolve().parent
 BAND = r"[\d.]+:[\d.]+"
 NUMBER = r"[\d.]+"
+NAMES = r"[a-z][\w,-]*"
 DRAWN = [k for k, f in table.FORMATS.items() if f.writes and f.takes == "schematic"]
 WRITTEN = [k for k, f in table.FORMATS.items() if f.writes]
 OTHERS = ("dxf", "sonnet", "genesys", "circuitrf-sch", "netlist", "ltspice")           # as in main.py: these become a board before they are solved
 QUICK = {"mom25d": "mom25d", "circuitrf": "circuitRF", "hertzon": "Hertzon"}           # under a minute each on the demos; their names in versions.py
+SOLVERS = {                                                                             # the boxes to tick: (row, name, what it is)
+    "mom25d": ("Planar", "mom25d", "The quick solver of this project. Seconds to minutes. Takes vias, R, L and C"),
+    "circuitrf": ("Planar", "circuitRF", "Seconds to minutes. No R, L or C"),
+    "hertzon": ("Planar", "Hertzon", "Seconds to minutes. No vias, no R, L or C"),
+    "fieldforge": ("Planar", "Fieldforge", "Minutes. No vias, no R, L or C"),
+    "sonnet": ("Planar", "Sonnet", "With your own licence. A Sonnet project is solved with its own cells and box, in a copy"),
+    "openems": ("3D, slower", "openEMS", "Minutes to hours. Takes vias, R, L and C"),
+    "emerge": ("3D, slower", "EMerge", "Minutes to hours. Takes vias, R, L and C"),
+    "hertzon-fem": ("3D, slower", "Hertzon, 3D", "Minutes to over an hour. No vias, no R, L or C"),
+}
 LIMITS = "height=5% er=0.05 etch=0.025mm"                                               # as the window for tolerances begins
 
 
@@ -40,7 +51,7 @@ class Ask:
     join: str = " "                                             # what stands between them
     word: bool = True                                           # may stand on the command line as a bare word; else only as its option
     needed: Callable = lambda g: True                           # with what is known so far
-    choices: tuple = ()                                         # formats: the form has a box to tick for each, and not a field for words
+    choices: tuple = ()                                         # formats, solvers, steps: the form has a box to tick for each, and not a field for words
 
 
 @dataclass(frozen=True)
@@ -103,6 +114,15 @@ def quick():
     return [k for k, n in QUICK.items() if versions.INSTALLED[n]()]
 
 
+def lacking(solver):
+    """Why a solver cannot run on this computer, or ""."""
+    import versions
+    if solver == "sonnet":
+        import sonnet_run
+        return "" if sonnet_run.program() else "No Sonnet here. Its command em must be in the PATH, or SONNET_DIR must name its folder"
+    return "" if all(versions.INSTALLED[n]() for n in versions.MADE_BY[solver]) else "Not on this computer: rfsolve install"
+
+
 def solvers(g):
     if g["solvers"] != "quick":
         return g["solvers"]
@@ -152,8 +172,9 @@ def step(*names):
 
 RECIPES = {
     "look": Recipe("What is on this layout: ports, stackup, and which copper is a standard element. Solves nothing", (DESIGN, *FLAT), look),
-    "solve": Recipe("Solve it once with the quick solver mom25d", (DESIGN, THE_BAND, *FLAT), lambda g: [["run", g["file"], "--solvers", "mom25d", *band(g), *drawing(g)]]),
-    "compare": Recipe("Solve it with several solvers and see how far they are apart", (DESIGN, THE_BAND, Ask("solvers", "Solvers: quick (minutes), all (can take hours), or names as mom25d,openems", r"[a-z][\w,-]*", usual="quick", option="--solvers"), *FLAT),
+    "solve": Recipe("Solve it, with the quick solver mom25d or with those that you choose", (DESIGN, THE_BAND, Ask("solvers", "Solvers", NAMES, usual="mom25d", option="--solvers", word=False, needed=lambda g: False, choices=tuple(SOLVERS)), *FLAT),
+                    lambda g: [["run", g["file"], "--solvers", g.get("solvers") or "mom25d", *band(g), *drawing(g)]]),
+    "compare": Recipe("Solve it with several solvers and see how far they are apart", (DESIGN, THE_BAND, Ask("solvers", "Solvers: quick (minutes), all (can take hours), or names as mom25d,sonnet", NAMES, usual="quick", option="--solvers", choices=tuple(SOLVERS)), *FLAT),
                       lambda g: [["run", g["file"], *(["--solvers", solvers(g)] if g.get("solvers") else []), *band(g), *drawing(g)]]),
     "translate": Recipe("Into the files of other programs", (DESIGN, Ask("to", "Translate to, with commas between: " + ", ".join(WRITTEN), "(%s)(,(%s))*" % (("|".join(WRITTEN),) * 2), example="kicad,sonnet", option="--to", choices=tuple(WRITTEN)), *FLAT),
                         lambda g: [["convert", g["file"], *(["--to", g["to"]] if g.get("to") else []), *drawing(g)]], "convert"),
@@ -172,7 +193,7 @@ RECIPES = {
     "script": Recipe("The whole job as a Python script, to learn from and to change. It is only written, not started",
                      (DESIGN, Ask("steps", "Steps: " + ", ".join(STEPS), "(%s)(,(%s))*" % (("|".join(STEPS),) * 2), usual="look,solve", option="--steps", choices=tuple(STEPS)),
                       Ask("band", THE_BAND.text, BAND, example=THE_BAND.example, option="--band", needed=lambda g: step("solve", "compare", "tolerances", "sizes")(g) and no_band(g)),
-                      Ask("solvers", "Solvers to compare: quick, all, or names as mom25d,openems", r"[a-z][\w,-]*", usual="quick", option="--solvers", word=False, needed=step("compare")),
+                      Ask("solvers", "Solvers to compare: quick, all, or names as mom25d,sonnet", NAMES, usual="quick", option="--solvers", word=False, needed=step("compare"), choices=tuple(SOLVERS)),
                       Ask("to", "Translate to, with commas between: " + ", ".join(WRITTEN), "(%s)(,(%s))*" % (("|".join(WRITTEN),) * 2), example="kicad,sonnet", option="--to", choices=tuple(WRITTEN), needed=step("translate")),
                       Ask("tolerance", "Limits, plus and minus (ask the board maker)", r"[^\W\d][\w*?]*=\S+", example=LIMITS, option="--tolerance", many=True, word=False, needed=lambda g: step("tolerances")(g) and not (Path(g.get("file", "")) / "study.toml").exists()),
                       Ask("vary", "Sizes or parts to try, NAME=START:STOP:STEP or NAME=A,B,C with a unit", r"[^\W\d]\w*=\S+", example="C1=3.3,3.9,4.7pF", option="--vary", many=True, word=False, needed=lambda g: step("sizes")(g) and not (Path(g.get("file", "")) / "sweep.toml").exists()), *FLAT),
@@ -195,7 +216,7 @@ def usage(name):
     lines = ["usage: rf-%s %s%s" % (name, words, "" if name in OPENS else " [--window] [options of rfsolve %s]" % r.steps({a.key: "x" for a in r.asks})[0][0]), "", r.about + ".", ""]
     lines += ["  %-10s %s%s" % (a.key.upper(), a.text, " (usual: %s)" % a.usual if a.usual else ", for example " + a.example if a.example else "") for a in r.asks if a.word]
     lines += ["", "A DXF does not say its stackup, and often no ports: --height --er --tand --port X,Y --unit. It asks for them too."] if set(FLAT) <= set(r.asks) else []
-    return "\n".join(lines + ["", "It asks for what is missing, shows the full rfsolve command, and starts it. The same: rfsolve do %s" % name] + ([] if name in OPENS else ["--window: fill it in and start it in a window. --form: the same, always with a field for every option."]))
+    return "\n".join(lines + ["", "It asks for what is missing, shows the full rfsolve command, and starts it. The same: rfsolve do %s" % name] + ([] if name in OPENS else ["--window: fill it in and start it in a window. --form: the same, always with a field for every option."] + ["Other solvers: --solvers mom25d,sonnet. Known: %s" % ", ".join(SOLVERS)] * (name in ("solve", "compare"))))
 
 
 def wrong(r, a, value, g):
@@ -279,6 +300,9 @@ def complete(name, g, extra, person):
 def commands(name, g, extra):
     """The rfsolve commands, each as a list of words. Options go to the first one."""
     steps = RECIPES[name].steps(g)
+    if "--solvers" in steps[0] and any(x == "--solvers" or x.startswith("--solvers=") for x in extra):       # typed as an option: that one counts
+        i = steps[0].index("--solvers")
+        steps[0] = steps[0][:i] + steps[0][i + 2:]
     return [steps[0] + list(extra), *steps[1:]]
 
 

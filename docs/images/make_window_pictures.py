@@ -244,12 +244,12 @@ def start(root):
 
 
 def form(root):
-    """Translating, with a box for each format, and a board that is solved."""
+    """Translating, with a box for each format, comparing, with a box for each solver, and a board that is solved."""
     import form_window
     shutil.copy(CIRCUITS / "coupled-line-filter/native/sonnet.sonx", "filter.sonx")
     circuit("shorted-stubs")
     root.geometry("1240x700+0+0")
-    for name, given in (("translate", dict(file="filter.sonx", to="kicad,dxf,qucs")), ("solve", dict(file="shorted-stubs"))):
+    for name, given in (("translate", dict(file="filter.sonx", to="kicad,dxf,qucs")), ("compare", dict(file="filter.sonx", solvers="mom25d,sonnet")), ("solve", dict(file="shorted-stubs"))):
         w = form_window.Window(root, name, given)
         root.update()
         drawn(root, w)

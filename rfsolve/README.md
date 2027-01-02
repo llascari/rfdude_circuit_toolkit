@@ -449,6 +449,8 @@ rfsolve study my_filter.sonx --tolerance er=0.05 --solve --browse         # your
 
 **Nothing is translated.** Each case is a copy of your project in which only the chosen values differ. Box, cells, mesh, ports and reference planes stay as you set them, and so does everything that `rfsolve` does not know. The original is not changed.
 
+- **Beside other solvers:** `rfsolve run my_filter.sonx --solvers mom25d,sonnet`, or tick both in **Solve** or **Compare**. Sonnet solves a copy of the project, the others the board made from it. `--quality fine` halves your cells, as a check.
+  Sonnet gets a new project from the board, and a note says why, if an option changes the board (`--part`, `--ports`, `--close-gaps`) or the band goes beyond that of the project. To have that always, solve the board: `rfsolve run my_filter_sonx_results/board/my_filter/kicad --solvers sonnet`.
 - **Your Sonnet solves, on this computer and with your licence, and only when you ask for it:** with `--solve`, with a yes at the question in a terminal, or with the button **Solve in Sonnet** in the form and in [the browser](../docs/howto.md#follow-a-run-and-look-through-its-cases). One case after the other; the report comes by itself. Its command `em` must be in the `PATH`, or `SONNET_DIR` must name its folder.
 - **Search a value:** `--vary W1=0.8:1.2mm --goal "S21 -3 dB falling = 5.6"`, also [several together](../docs/howto.md#find-the-size-for-a-wanted-band-edge). A dimension parameter goes by whole cells.
 - **Without that,** nothing is started. Solve the copies where Sonnet is: `sonnet/run_all.sh` does all, or open each in Sonnet. Each result, `.s2p` or with your number of ports, belongs beside its copy. Then the first command again makes the report.

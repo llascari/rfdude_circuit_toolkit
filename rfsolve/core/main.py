@@ -59,8 +59,8 @@ def band(text, points):
     return np.linspace(a, b, points)
 
 
-def one(name, board_json, out, freqs, quality, threads=None):
-    """Solve with one solver and write <out>/<name>.sNp and <name>.json."""
+def one(name, board_json, out, freqs, quality, threads=None, own=None):
+    """Solve with one solver and write <out>/<name>.sNp and <name>.json. own: the Sonnet project that the board was made from, for Sonnet."""
     import numpy as np
     import skrf
     sys.path.insert(0, str(HOME / "rfsim" / "plugins"))
@@ -93,7 +93,7 @@ def one(name, board_json, out, freqs, quality, threads=None):
         f, s, info = solve_circuitrf.solve(d, freqs, work, quality)
     elif name == "sonnet":
         import solve_sonnet
-        f, s, info = solve_sonnet.solve(d, freqs, work, quality)
+        f, s, info = solve_sonnet.solve(d, freqs, work, quality, own)
     elif name.startswith("hertzon"):
         import solve_hertzon
         f, s, info = solve_hertzon.solve(d, freqs, work, quality, name)
@@ -319,6 +319,7 @@ def cmd_run(a):
         for f in [*out.glob(n + ".s*p"), out / (n + ".json")]:
             f.unlink(missing_ok=True)
     print("\nSolving %s GHz with %s%s ..." % (a.band, ", ".join(names), " on the fleet" if a.fleet else " here, one after another"), flush=True)
+    own = own_project(a, freqs) if "sonnet" in names else None
     failed = {}
     if a.fleet and set(names) - {"sonnet"}:
         failed = fleet([n for n in names if n != "sonnet"], out, a, freqs)
@@ -328,7 +329,7 @@ def cmd_run(a):
         for n in here:
             print("  Log of %s while it runs: %s" % (n, out / "solver.log"), flush=True)
             p = limits.run([sys.executable, str(HERE / "main.py"), "one", n, str(out / "board.json"), str(out), "--band", a.band, "--points",
-                            str(a.points), "--quality", a.quality] + (["--threads", str(a.threads)] if a.threads else []) + ["--large"] * bool(getattr(a, "large", False)) + ["--mesh", "grid"] * (getattr(a, "mesh", None) == "grid"), a.memory, a.minutes, a.threads, log=out / "solver.log")
+                            str(a.points), "--quality", a.quality] + (["--threads", str(a.threads)] if a.threads else []) + ["--large"] * bool(getattr(a, "large", False)) + ["--mesh", "grid"] * (getattr(a, "mesh", None) == "grid") + (["--own", str(own)] if own and n == "sonnet" else []), a.memory, a.minutes, a.threads, log=out / "solver.log")
             (out / n).mkdir(exist_ok=True)
             (out / n / "run.txt").write_text(p.stdout + p.stderr)
             print("  " + (p.stdout.strip().splitlines() or [""])[-1] if not p.returncode else "  %s %s" % (n, "skipped" if "skipped: " in p.stderr else "FAILED"), flush=True)
@@ -349,6 +350,23 @@ def cmd_run(a):
     broken = [n for n, why in failed.items() if "skipped: " not in why]           # a solver that cannot take this board is no failure
     if broken:
         raise SystemExit("NOT EVERY SOLVER finished: " + ", ".join(broken))
+
+
+def own_project(a, freqs):
+    """The Sonnet project that was named, if Sonnet can solve it as it is, or None: then it gets the board, as the other solvers."""
+    src = getattr(a, "own", None)
+    if not src:
+        return None
+    import native_sonnet
+    span = native_sonnet.Native(src).p.band()
+    why = ["--" + k.replace("_", "-").replace("values", "part") for k in a.own_not]
+    if not span or freqs[0] / 1e9 < span[0] * (1 - 1e-6) or freqs[-1] / 1e9 > span[1] * (1 + 1e-6):
+        why.append("the band %g to %g GHz, which is not in its own%s" % (freqs[0] / 1e9, freqs[-1] / 1e9, " of %g to %g GHz" % span if span else ""))
+    if why:
+        print("  note: Sonnet gets a new project, made from the board, with cells chosen here. Not your project itself, because of " + ", ".join(why), flush=True)
+        return None
+    print("  note: Sonnet solves a copy of your project, with its own cells%s and box. The other solvers get the board that was made from it" % (" halved" if a.quality == "fine" else ""), flush=True)
+    return src
 
 
 def cmd_compare(a):
@@ -590,6 +608,8 @@ def from_other(a, what):
     if not src.is_file() or table.kind(src) not in OTHERS:
         return False
     a.home = Path(a.out).resolve() if getattr(a, "out", None) else src.with_name("%s_%s%s_%s" % (src.stem, src.suffix[1:].lower(), "_box" if a.box else "", what))
+    if table.kind(src) == "sonnet" and src.suffix.lower() == ".sonx":       # before the circuit folder that is made of it adds its own settings
+        a.own, a.own_not = src, [k for k in ("part", "values", "no_parts", "ports", "roughness", "close_gaps", "metal") if getattr(a, k, None)]
     to, folder, sheet = made_from(src, a.home, a)
     a.board = str(folder)
     if to == "qucs":                                                        # no layout in it: Qucs-RFlayout draws one from the schematic, as for a Qucs-S schematic
@@ -900,7 +920,8 @@ def parser():
     o.add_argument("--threads", type=int, help="threads of openEMS, default 4")
     o.add_argument("--large", action="store_true", help="begin also a board that is too large for a quick solve")
     o.add_argument("--mesh", choices=("triangles", "grid"), default="triangles", help="of mom25d")
-    o.set_defaults(f=lambda a: (a.large and os.environ.update(RFSOLVE_LARGE="1"), a.mesh == "grid" and os.environ.update(RFSOLVE_GRID="1"), one(a.solver, a.board, a.out, band(a.band, a.points), a.quality, a.threads)))
+    o.add_argument("--own", help="the Sonnet project that the board was made from, for Sonnet")
+    o.set_defaults(f=lambda a: (a.large and os.environ.update(RFSOLVE_LARGE="1"), a.mesh == "grid" and os.environ.update(RFSOLVE_GRID="1"), one(a.solver, a.board, a.out, band(a.band, a.points), a.quality, a.threads, a.own)))
     for q in (p, o):
         q.add_argument("--band", required=q is o, metavar="START:STOP", help="GHz (a circuit folder has its own)")
         q.add_argument("--points", type=int, default=201)

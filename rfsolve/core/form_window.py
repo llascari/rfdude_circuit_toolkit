@@ -203,7 +203,7 @@ class Window(Previewed):
             self.preview(ttk.Frame(root, padding=(0, 12, 12, 12)))
         f.columnconfigure(1, weight=1)
         ttk.Label(f, text=self.recipe.about, font=("TkDefaultFont", 11, "bold")).grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 10))
-        self.text, self.entries, self.rows, self.ticks, row = {}, {}, {}, {}, 1
+        self.text, self.entries, self.rows, self.ticks, self.absent, row = {}, {}, {}, {}, {}, 1
         given = dict(given)
         for a in self.recipe.asks:
             self.text[a.key] = v = tk.StringVar(value=given.get(a.key) or a.usual)
@@ -250,6 +250,11 @@ class Window(Previewed):
         self.options = {}
         self.option_fields(self.more)
         self.take(extra)
+        if "solvers" in self.text:                                                  # words for several: their boxes are ticked
+            words = {"quick": recipes.quick, "all": lambda: [k for k in recipes.SOLVERS if k not in main.ON_REQUEST and not recipes.lacking(k)]}
+            if (v := self.text["solvers"].get()) in words:
+                import main
+                self.text["solvers"].set(",".join(words[v]()))
         f.rowconfigure(row + 4, weight=1)
         for v in (*self.text.values(), self.extra, *(o.var for o in self.options.values())):
             v.trace_add("write", self.edited)
@@ -260,29 +265,31 @@ class Window(Previewed):
         self.status.configure(text=text, foreground=RED if wrong else GREY)
 
     def tick_boxes(self, f, a, v):
-        """A box for each format, layouts and schematics apart, or for each step of a script. The answer stays what somebody types at the command line, "kicad,sonnet"."""
+        """A box for each format, solver or step of a script, in rows by kind. The answer stays what somebody types at the command line, "kicad,sonnet"."""
         import tkinter as tk
         from tkinter import ttk
-        from formats import table
         box, ticks, groups = ttk.Frame(f), {}, {}
         self.ticks.update({a.key: ticks})
-        for k in a.choices:
-            groups.setdefault(table.FORMATS[k].takes if k in table.FORMATS else "", []).append(k)
+        about = {k: self.about(a, k) for k in a.choices}                            # (row, name, what it is, why it is not here)
+        for k, (what, *_) in about.items():
+            groups.setdefault(what, []).append(k)
         for row, (what, keys) in enumerate(groups.items()):
             if len(groups) > 1:
-                ttk.Label(box, text={"layout": "Layouts", "schematic": "Schematics"}[what]).grid(row=row, column=0, sticky="nw", padx=(0, 8), pady=2)
+                ttk.Label(box, text=what).grid(row=row, column=0, sticky="nw", padx=(0, 8), pady=2)
             g = ttk.Frame(box)
             g.grid(row=row, column=1, sticky="w", pady=2)
             for i, k in enumerate(keys):
-                name, note, why = (table.FORMATS[k].name, table.FORMATS[k].note, table.missing(k)) if k in table.FORMATS else (k.capitalize(), recipes.STEPS[k].capitalize(), "")
+                _, name, note, why = about[k]
                 ticks[k] = on = tk.BooleanVar(self.root)
                 c = ttk.Checkbutton(g, text=name + (" (not here)" if why else ""), variable=on, command=lambda: v.set(",".join(k for k, on in ticks.items() if on.get())))
                 c.grid(row=i // 3, column=i % 3, sticky="w", padx=(0, 10))
                 Tip(c, (why + ". " if why else "") + note)
-                if why:
+                if why and a.key != "solvers":
                     c.configure(state="disabled")
-                else:
-                    self.entries["%s:%s" % (a.key, k)] = c                          # switched off while it works
+                    continue
+                self.entries["%s:%s" % (a.key, k)] = c                              # switched off while it works
+                if why:
+                    self.absent[k] = c
 
         def follow(*_):                                                             # what was given at the command line
             for k, on in ticks.items():
@@ -291,6 +298,21 @@ class Window(Previewed):
         v.trace_add("write", follow)
         follow()
         return box
+
+    @staticmethod
+    def about(a, k):
+        from formats import table
+        if a.key == "solvers":
+            return *recipes.SOLVERS[k], recipes.lacking(k)
+        if a.key == "steps":
+            return "", k.capitalize(), recipes.STEPS[k].capitalize(), ""
+        return {"layout": "Layouts", "schematic": "Schematics"}[table.FORMATS[k].takes], table.FORMATS[k].name, table.FORMATS[k].note, table.missing(k)
+
+    def absent_solvers(self):
+        """Grey, unless the fleet can have it. Sonnet stays where its licence is. One that is ticked can always be taken away."""
+        o = self.options.get("fleet")
+        for k, c in self.absent.items():
+            c.configure(state="normal" if self.ticks["solvers"][k].get() or k != "sonnet" and o and o.var.get() else "disabled")
 
     def option_fields(self, f):
         """Every other option of the command, in a list that scrolls."""
@@ -385,10 +407,10 @@ class Window(Previewed):
             if recipes.given_as_option(a, extra):
                 g.pop(a.key, None)
         recipes.check(self.recipe, g)
-        gone = recipes.missing(self.recipe, g, extra)
+        gone = recipes.missing(self.recipe, g, extra) + [a for a in self.recipe.asks if a.key == "solvers" and self.name == "solve" and not g.get(a.key) and not recipes.given_as_option(a, extra)]
         if gone:
             if gone[0].choices:
-                raise SystemExit("Missing: tick at least one format")
+                raise SystemExit("Missing: tick at least one " + {"solvers": "solver", "steps": "step"}.get(gone[0].key, "format"))
             raise SystemExit("Missing: %s%s" % (gone[0].text, ", for example " + gone[0].example if gone[0].example else ""))
         return g, extra
 
@@ -410,11 +432,10 @@ class Window(Previewed):
             self.buttons["sonnet"].pack(side="left", padx=(0, 8), after=self.buttons["go"])
         else:
             self.buttons["sonnet"].pack_forget()
+        self.absent_solvers()
         self.draw_soon()
         try:
             g, extra = self.answers()
-            if g.get("solvers") == "quick":
-                g["solvers"] = ",".join(recipes.QUICK)
             self.command.set("  &&  ".join(recipes.shown(c) for c in recipes.commands(self.name, g, extra)))
             self.say("Ready. Files without a path go to %s" % Path.cwd())
         except SystemExit as e:
@@ -424,6 +445,8 @@ class Window(Previewed):
     def lock(self, busy):
         for w in (*self.entries.values(), self.buttons["go"], self.buttons["sonnet"], *(self.buttons[k] for k in ("browse", "folder") if k in self.buttons)):
             w.configure(state="disabled" if busy else "readonly" if str(w.winfo_class()) == "TCombobox" else "normal")
+        if not busy:
+            self.absent_solvers()
         self.buttons["stop"].configure(state="normal" if busy else "disabled")
         for k in ("report", "out"):
             self.buttons[k].configure(state="normal" if self.result and not busy else "disabled")

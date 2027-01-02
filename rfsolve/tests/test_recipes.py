@@ -80,6 +80,7 @@ class Recipes(unittest.TestCase):
         self.assertEqual(done, [["run", str(self.board), "--solvers", "mom25d", "--band", "1:6"]])
         for text in ("nothing.kicad_pcb does not exist", "from a lower to a higher", "An answer is needed"):
             self.assertIn(text, out)
+        self.assertEqual(self.start("solve", self.board, "1:6", "--solvers", "sonnet")[0], [["run", str(self.board), "--band", "1:6", "--solvers", "sonnet"]])
         self.assertEqual(self.start("compare", self.board, "--band", "1:6", answers=[""])[0], [["run", str(self.board), "--solvers", "mom25d,circuitrf", "--band", "1:6"]])
         self.assertEqual(self.start(answers=["5", str(self.board), ""])[0], [["convert", str(self.board), "--to", "qucs"]])      # the menu
         self.assertEqual(self.start(answers=["rf-new", "x", "", "", ""])[0][0][:4], ["new", "x", "--er", "4.5"])
@@ -232,6 +233,33 @@ class Form(test_window.Base):
         self.assertRegex(w.command.get(), r"^rfsolve run .*open_stub.kicad_pcb'? --solvers mom25d --band 1:6 --quality fast$")
         w.extra.set("--quality 'fast")
         self.assertIn("More options", w.status.cget("text"))
+
+    def test_solvers_are_boxes_to_tick(self):
+        self.assertEqual(set(recipes.SOLVERS), set(main.SOLVERS))
+        sonx = str(NATIVE / "sonnet.sonx")
+        with mock.patch.object(recipes, "lacking", side_effect=lambda k: "not here" if k in ("openems", "sonnet") else ""), mock.patch.object(recipes, "quick", return_value=["mom25d", "hertzon"]):
+            w = self.open("compare", file=sonx)
+            state = lambda k: str(w.entries["solvers:" + k].cget("state"))
+            self.assertRegex(w.command.get(), r"--solvers mom25d,hertzon$")          # the quick ones are ticked
+            self.assertEqual([state(k) for k in ("mom25d", "openems", "sonnet")], ["normal", "disabled", "disabled"])
+            w.options["fleet"].var.set(True)                                         # other computers may have it; Sonnet stays where its licence is
+            self.assertEqual([state(k) for k in ("openems", "sonnet")], ["normal", "disabled"])
+            w.lock(True)
+            self.assertEqual(state("mom25d"), "disabled")
+            w.lock(False)
+            self.assertEqual([state(k) for k in ("mom25d", "sonnet")], ["normal", "disabled"])
+            w.entries["solvers:hertzon"].invoke(), w.entries["solvers:mom25d"].invoke()
+            self.assertIn("tick at least one solver", w.status.cget("text"))
+            w.close_preview()
+            self.assertEqual(self.open("compare", file=sonx, solvers="all").text["solvers"].get(), "mom25d,circuitrf,hertzon,fieldforge,emerge")
+        with mock.patch.object(recipes, "lacking", return_value=""):
+            w = self.open("solve", file=sonx)
+            self.assertRegex(w.command.get(), r"--solvers mom25d$")
+            w.entries["solvers:sonnet"].invoke()
+            self.assertRegex(w.command.get(), r"--solvers mom25d,sonnet$")
+            w.entries["solvers:sonnet"].invoke(), w.entries["solvers:mom25d"].invoke()
+            self.assertIn("tick at least one solver", w.status.cget("text"))
+            w.close_preview()
 
     @KICAD
     def test_the_design_is_always_shown(self):

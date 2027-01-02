@@ -260,6 +260,27 @@ file.with_suffix(".s2p").write_text("# GHz S MA R 50\n" + "\n".join("%.9g 0 0 %.
             said = self.rfsolve("run", board, "--solvers", "sonnet", "--quality", "fast", "--band", "0.5:6", ok=False)
         self.assertIn("no Sonnet on this computer", said)
 
+    @SHELL
+    @KICAD
+    def test_run_gives_sonnet_the_project_itself(self):
+        """Named as the design, a project is solved with its own cells and box, unless an option changes the board."""
+        self.em()
+        f = self.project()
+        before = f.read_bytes()
+        said = self.rfsolve("run", f, "--solvers", "sonnet", "--points", "21")
+        self.assertIn("Sonnet solves a copy of your project", said)
+        copy = self.dir / "filter_sonx_results/sonnet/filter.sonx"
+        self.assertEqual(changes(before, copy.read_bytes()), ['<OutputFiles Folder="."><Files>' + ns.FILE % 2 + "</Files></OutputFiles>"])
+        self.assertIn("your own project, 200 x 100 cells of 0.1 x 0.1 mm", (self.dir / "filter_sonx_results/report.md").read_text(encoding="utf-8"))
+        said = self.rfsolve("run", f, "--solvers", "sonnet", "--points", "21", "--quality", "fine")
+        self.assertIn('<NumCells X="400" Y="200"/>', copy.read_text(encoding="utf-8"))
+        said = self.rfsolve("run", f, "--solvers", "sonnet", "--points", "21", "--band", "1:12")
+        self.assertRegex(said, "new project, made from the board.*1 to 12 GHz, which is not in its own of 1 to 11 GHz")
+        self.assertTrue(copy.with_name("board.sonx").exists())
+        said = self.rfsolve("run", f, "--solvers", "sonnet", "--points", "21", "--close-gaps", "0.05")
+        self.assertRegex(said, "Not your project itself, because of --close-gaps")
+        self.assertEqual(f.read_bytes(), before)
+
     def low_pass(self):
         """The low-pass with three parts, in the folder of the test."""
         (self.dir / "lc.kicad_pcb").write_bytes((CORE.parents[1] / "circuits/lc-lowpass/lc_lowpass.kicad_pcb").read_bytes())
