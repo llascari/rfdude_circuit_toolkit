@@ -1,7 +1,7 @@
 <!-- Fill in every line; write "no" where that is the answer. -->
 
 ## What changed for the user
-<!-- One or two plain sentences. Numbers with units; say baseband or converter for a sample rate. -->
+<!-- One or two plain sentences. Numbers with units, and what they are compared with. -->
 
 ## How it was checked
 <!-- The tests you ran, and the results. What failed first, if anything. -->

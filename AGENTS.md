@@ -17,7 +17,6 @@ a DXF editor, and explain itself in a few lines.
 
 - [`GLOSSARY.md`](GLOSSARY.md) defines them. Add a new or changed term in the same change ([glossary skill](.github/skills/glossary/SKILL.md)). Never write "box", "reference",
   "sweep", "converged", "adaptive" or "roughness" without saying which kind.
-- Every sample rate says baseband or converter. RF circuits here seldom have one.
 - Write short, plain sentences, the result first, numbers with units and conditions.
 - **Every table, plot and list of numbers, in chat and in reports, says what the number is, its unit, and against what.** "Linear, no unit" is said too: never a bare "difference". A report says once how each
   number is computed. Do not mix \|dS\|, dB and a frequency error in %, nor "measured" and "published". The definitions are in the [glossary](GLOSSARY.md#comparing-results).

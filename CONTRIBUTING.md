@@ -29,4 +29,4 @@ Sign each commit with `git commit -s`. That adds a line `Signed-off-by: Your Nam
 
 ## Commit messages
 
-Start with a short line in plain words that says what changed for the user. Give numbers with their units and say which sample rate they are: baseband or converter.
+Start with a short line in plain words that says what changed for the user. Give each number with its unit and what it is compared with, and name the solver and its version if a solver made it. For example: "EMerge 3.1.1: same results as 3.1.0 on eight circuits (largest \|dS\| 0.0000, linear, no unit), in 4 to 14 % less time".
