@@ -13,6 +13,8 @@ from needs import KICAD
 import numpy as np
 import skrf
 
+import test_window
+
 import limits
 import main
 import part_values as pv
@@ -197,6 +199,47 @@ class Studies(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "leaves no part"):
             self.study("C1=100%")
 
+    def test_other_values_in_the_browser(self):
+        import browse
+        report = self.study("C1=5%", "height=0.05")
+        r = browse.Results(report.parent)
+        self.assertEqual(r.parts("C1-low")["C1"], ("3.42 pF", "C"))                # of a case that has the copper of another one
+        np.testing.assert_allclose(r.tried("C1-low", {"L1": "10nH"}).s, self.direct(C1=3.42e-12, L1=10e-9), atol=1e-8)
+        np.testing.assert_allclose(r.tried("height-low", {"C1": "4.7pF"}).s, self.direct(h=458, C1=4.7e-12), atol=1e-8)
+        self.assertEqual(set(r.measured(r.tried("nominal", {}))), {c.name for c in r.columns if not c.given})
+        with self.assertRaisesRegex(SystemExit, "no such part"):
+            r.tried("nominal", {"C9": "1pF"})
+        f = self.dir / "out/cases/nominal/copper.json"                             # the copper of other settings: nothing is made of it
+        pv.keep(f.parent, "k", F, metal(5, seed=1).s, {}, json.loads(f.read_text())["ports"])
+        with self.assertRaisesRegex(SystemExit, "no such copper"):
+            browse.Results(report.parent).parts("nominal")
+
+    def test_a_study_of_another_solver_has_no_table(self):
+        import browse
+        report = self.study("C1=5%", solver="openems")
+        with self.assertRaisesRegex(SystemExit, "no such copper"):
+            browse.Results(report.parent).parts("nominal")
+
+    def one_run(self):
+        out = self.dir / "b_results"
+        quiet(main.read, BOARD, out, None)
+        with self.solver():
+            limits.run(["one", "mom25d", str(out / "board.json"), str(out)])
+        (out / "run.json").write_text(json.dumps(dict(band="1:3")))
+        return out
+
+    def test_one_run_can_be_opened_too(self):
+        import browse
+        out = self.one_run()
+        for place in (out, self.dir):
+            self.assertEqual(browse.folders(place), [out])
+        r = browse.opened(out)
+        self.assertEqual([c.name for c in r.cases], ["nominal"])
+        self.assertIn("S21 best [dB]", browse.text(r))
+        np.testing.assert_allclose(r.tried("nominal", {"C1": "4.7pF"}).s, self.direct(C1=4.7e-12), atol=1e-8)
+        with self.assertRaisesRegex(SystemExit, "one run"):
+            r.design("nominal")
+
     def sweep(self, *vary, **k):
         out = self.dir / "out"
         base = quiet(main.read, BOARD, out, None)
@@ -241,6 +284,30 @@ class Studies(unittest.TestCase):
         from formats import kicad
         (here / "circuit.toml").write_text('board = "b.kicad_pcb"\nband = "1:3"\n[parts]\nC1 = "4.7pF"\n')
         self.assertEqual({p.name: p.value for p in kicad.read(here, {})[0][0].parts}["C1"], 4.7e-12)
+
+
+@KICAD
+class Typed(test_window.Base):
+    solver, one_run, direct = Studies.solver, Studies.one_run, Studies.direct
+
+    def test_typing_a_value_draws_its_curve(self):
+        import browse_window
+        w = browse_window.Window(self.root, self.one_run())
+        self.root.update()
+        p = w.panel
+        self.assertEqual((list(p.has), p.net, str(p.copy.cget("state"))), (["C1", "L1", "L2"], None, "disabled"))
+        p.fields["C1"].set("4.7 pF"), p.take()
+        self.assertIn((browse_window.TYPED, "S21"), w.lines)
+        np.testing.assert_allclose(p.net.s, self.direct(C1=4.7e-12), atol=1e-8)
+        p.step("C1", True), p.take()
+        self.assertEqual(p.typed, {"C1": "5.1pF"})
+        p.copied()
+        self.assertEqual(self.root.clipboard_get(), "--part C1=5.1pF")
+        p.fields["C1"].set("much"), p.take()
+        self.assertIn("is no value", p.says.cget("text"))
+        self.assertNotIn((browse_window.TYPED, "S21"), w.lines)
+        p.forget()
+        self.assertEqual((p.typed, p.net, p.fields["C1"].get()), ({}, None, "3.6pF"))
 
 
 if __name__ == "__main__":

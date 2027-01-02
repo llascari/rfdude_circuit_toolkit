@@ -208,7 +208,9 @@ rf-solve my_filter.kicad_pcb --part C1=4.7pF                    # at once
 rf-solve my_filter.kicad_pcb --part C1=open --part L2=short
 ```
 
-The board file is not changed. The report has a table of the parts, with the values on the board beside yours. The copper is solved again when it changes, or the band, the points or the quality. Each run replaces the result of the one before: `--out <folder>` keeps both. [All about parts](parts.md).
+The board file is not changed. The report has a table of the parts, with the values on the board beside yours. The copper is solved again when it changes, or the band, the points or the quality. Each run replaces the result of the one before: `--out <folder>` keeps both.
+
+**To tune by hand:** `rf-browse my_filter.kicad_pcb` after the run. Type a value, a file, `open` or `short`, or step through the E24 values with the arrow keys, and the curves follow. [Picture](guide.md#try-values-of-the-parts). [All about parts](parts.md).
 
 ### Use the S-parameter file of a part
 
@@ -259,7 +261,7 @@ rfsolve study --window
 ### Follow a run, and look through its cases
 
 ```bash
-rf-browse my_filter.sch                # the design, or its results folder *_study or *_sweep
+rf-browse my_filter.sch                # the design, or its results folder *_study, *_sweep or *_results
 rf-sizes my_filter.sch --browse        # starts the sweep and opens the browser with it
 ```
 
@@ -267,6 +269,7 @@ rf-sizes my_filter.sch --browse        # starts the sweep and opens the browser 
 
 - **State:** running, stopped, failed or finished, how many cases are solved, which one is being solved and since when, and about how long it still takes. Each case has its own state. A new result appears by itself.
 - **Look at cases:** click one, or several with Ctrl, to see the copper and curves beside the nominal ones. **Choose all** draws every case. Tick which curves you want: S11, S21 and so on, one or several. Each case has its colour, each S-parameter its kind of line. More than three cases go from light to dark blue in the order of the table, and the curve under the mouse is drawn thicker and named. Click a column to sort. A filter leaves the cases whose value lies in a range. A result with more power out than in is marked as not physical.
+- **Try other values of the parts:** beside the curves, for a board with R, L and C that mom25d solved. [Guide](guide.md#try-values-of-the-parts).
 - **Solver log:** what the solver says, while it says it. It follows the case that is being solved; click another case to read that one.
 - **Report now** makes a report on the cases that are solved so far, marked as made on a part. The run goes on. The full report is made at the end by itself, and the browser changes to it.
 - **Stop the run …** asks first. "Stop after this case" loses nothing. "Stop now" needs a tick and a second click, and gives up only the case that is being solved. Enter, Escape and closing the question all keep the run. Closing the browser does not stop anything. The same command later goes on where it stopped.

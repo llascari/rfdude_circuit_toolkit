@@ -410,10 +410,8 @@ def _only_parts(s, model, folder, here):
     import main
     import skrf
     sys.path.insert(0, str(main.HOME / "rfsim" / "plugins"))
-    text = part_values.copper_of(model)
-    for about in sorted(folder.glob("*/copper.json")):
-        other = about.parent
-        if (other / "key").exists() and part_values.copper_of(json.loads((other / "board.json").read_text())) == text:
+    for other in part_values.with_copper(model, sorted(f.parent for f in folder.glob("*/copper.json"))):
+        if (other / "key").exists():
             try:
                 got = part_values.again(model, other)
             except SystemExit as e:

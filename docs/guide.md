@@ -49,6 +49,7 @@ The browser opens with **Browse** in the start window, with **Browse the cases**
 - **Choose cases** in the table: one, several with Ctrl, or **Choose all**.
 - **Tick the curves:** S11, S21 and so on, in any combination. The colour says which case, the kind of line which S-parameter. The curve under the mouse is named.
 - **Report now** reports on what is solved so far. **Stop the run …** asks first.
+- **Parts of the board** have a table beside the curves: [below](#try-values-of-the-parts).
 
 [All that it can do](howto.md#follow-a-run-and-look-through-its-cases).
 
@@ -237,6 +238,22 @@ rfsolve study circuits/lc-lowpass --window
 A board with R, L and C has a row for each of them under **Tolerances**, as soon as the board is read. Tick those that vary; 5 % is only to begin with. **Sizes and parts** at the top tries other values on purpose: `3.3, 3.9, 4.7 pF`, or files of makers: `a.s2p, b.s2p`. A name of a size comes from a schematic, so a board alone shows its parts there.
 
 With mom25d the copper is solved once, and the cases that change only parts take almost no time. [More](parts.md#many-values-and-tolerances).
+
+## Try values of the parts
+
+```bash
+rf-solve my_filter.kicad_pcb 0.1:4
+rf-browse my_filter.kicad_pcb
+```
+
+![One run of a low-pass filter, with another value for its capacitor](images/window-values.png)
+
+For a board with R, L and C that mom25d solved: one run, or any case of a study or sweep.
+
+- **Type** a value, `open`, `short` or the name of an S-parameter file, or choose a file with **…**. The black curve follows, and the table below compares the results with those of the case.
+- **Arrow keys** in a field go to the next larger or smaller value of the E24 series.
+- The copper is not solved again, so it takes no time. What you typed stays when you click another case, for example the board at its thickest.
+- **Copy as --part** copies the values as options for `rf-solve`. To keep them, put them on the board, or [under `[parts]`](parts.md#many-values-and-tolerances) in `circuit.toml`. The browser changes no file.
 
 ## Other sizes of a FreeCAD model
 

@@ -5,6 +5,7 @@ Words: [port across a part, co-simulation](../GLOSSARY.md#ports-and-results).
 
 | You want | Section |
 | --- | --- |
+| to tune by hand, and see the curves follow | [In the browser](guide.md#try-values-of-the-parts) |
 | to use the file of a maker for a capacitor | [In four steps](#a-makers-file-in-four-steps) |
 | to know what the file replaces and what it does not | [What is replaced](#what-is-replaced-and-what-stays) |
 | to know which files are good | [Which files](#which-files-can-be-used) |
@@ -214,7 +215,7 @@ The [first new thing of 0.2.0](ideas.md#next-in-this-order), chosen by the maint
 1. **Done, 2027-01-01. Another value, `open` or `short`** without solving the copper again.
 2. **Done, 2027-01-01. S-parameter files** for parts with two pads, as an option and as a field in KiCad.
 3. **Done, 2027-01-01. Values and files in sweeps and tolerance studies,** and under `[parts]` in `circuit.toml`: [how](#many-values-and-tolerances).
-4. **A table of the parts in the browser:** type a value, and the curves follow.
+4. **Done, 2027-01-01. A table of the parts in the browser:** type a value, and the curves follow: [guide](guide.md#try-values-of-the-parts).
 5. **Done, 2027-01-01. The copper as a block in a schematic** (the maintainer's idea): [how](#the-copper-as-a-block-in-a-schematic). The bench of `uhf-pin-filter` stays as it is: mom25d needs [fewer cells](ideas.md#next-in-this-order) for that board first.
 
 Proposed on the same day, and not decided:

@@ -4,6 +4,7 @@ So another value costs no new field solution. A part is R, L or C with its packa
 """
 import hashlib
 import json
+import math
 import os
 import re
 from pathlib import Path
@@ -16,6 +17,7 @@ UNITS = {"ohm": "R", "h": "L", "f": "C"}
 NAMES = {"R": "ohm", "L": "H", "C": "F"}
 PREFIX = {"f": 1e-15, "p": 1e-12, "n": 1e-9, "u": 1e-6, "m": 1e-3, "": 1.0, "k": 1e3, "M": 1e6, "G": 1e9}
 MOST = {"L": 1e-3, "C": 1e-3}                               # H, F: more than that on a microwave board is a forgotten unit
+E24 = (1, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2, 2.2, 2.4, 2.7, 3, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1)
 FILE = re.compile(r"\.s\d+p$", re.I)
 LOSS = {"L": 0.1, "C": 0.03}                                # ohm: what RFsim gives a part of this kind (board_reader._ESR_OHM), for a part that becomes another kind
 
@@ -179,6 +181,30 @@ def on_board(file):
 def copper_of(model):
     """What is left of a prepared board without the values of its parts: two boards with the same text share their copper."""
     return json.dumps(dict(model, open_parts=[], lumped_elements=[{k: e[k] for k in ("ref", "ny", "pads", "start", "stop") if k in e} for e in every(model)]), sort_keys=True)
+
+
+def with_copper(model, folders):
+    """Those of these folders that keep the copper of this board."""
+    text = copper_of(model)
+    for f in folders:
+        try:
+            if (f / "copper.json").exists() and copper_of(json.loads((f / "board.json").read_text(encoding="utf-8"))) == text:
+                yield f
+        except (OSError, ValueError):                        # it is being written
+            continue
+
+
+def next_value(text, kind, up):
+    """The next larger or smaller value that is sold (E24 series, 24 in a decade), as text. None if the text is no value."""
+    try:
+        kind, v = value(text, kind)
+    except SystemExit:
+        return None
+    if not v:
+        return None
+    p = math.floor(math.log10(v))
+    there = [float("%ge%d" % (x, q)) for q in (p - 1, p, p + 1) for x in E24]
+    return scaled(next(x for x in there if x > v * 1.000001) if up else next(x for x in reversed(there) if x < v * 0.999999), NAMES[kind], 6).replace(" ", "")
 
 
 def again(model, folder):

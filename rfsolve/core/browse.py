@@ -1,4 +1,4 @@
-"""`rfsolve browse`, `rf-browse`: the cases of a finished study or sweep, one by one. It only reads; the one thing that it writes is a copy of a chosen variant, as a new design.
+"""`rfsolve browse`, `rf-browse`: the cases of a finished study or sweep, one by one, or one run of `rf-solve` to try other values of its parts. It only reads; the one thing that it writes is a copy of a chosen variant, as a new design.
 
 A report folder says what was found (results.csv). The curve and copper of a case stay beside it: a sweep keeps each variant as a design of its own, the cases of a study can be solved again with
 other settings. So a curve is shown only if it gives the value that the report has for it. The window is browse_window.py.
@@ -18,11 +18,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import live
+import part_values
 import study
 import sweep
 from formats import table
 
 ENDS = ("_study", "_sweep")
+RUN = "_results"                                       # the folder of one run
 HERE = Path(__file__).resolve().parent
 PARTIAL = "so_far.json"                                # in the folder of a report that was made before all was solved
 ALONE = ("--solve", "--fleet", "--browse", "--show", "--window", "--list")           # of the command of a run: not for a report on it
@@ -50,12 +52,13 @@ def folders(place):
     if p.is_dir() and ok(p):
         return [p]
     if p.is_file():
-        near = [d for d in p.parent.iterdir() if d.is_dir() and d.name.startswith(p.stem) and d.name.endswith(ENDS)]
+        near = [d for d in p.parent.iterdir() if d.is_dir() and d.name.startswith(p.stem) and d.name.endswith((*ENDS, RUN))]
     elif p.is_dir():
-        near = [p, *(d for d in p.glob("*") if d.is_dir()), *(d for d in p.glob("*/*") if d.is_dir() and d.name.endswith(ENDS))]
+        near = [p, *(d for d in p.glob("*") if d.is_dir()), *(d for d in p.glob("*/*") if d.is_dir() and d.name.endswith((*ENDS, RUN)))]
     else:
         raise SystemExit("%s does not exist." % place)
-    done = sorted({r for d in near for r in study.reports(d) if ok(r)}, key=lambda r: (r.name, str(r)), reverse=True)
+    when = lambda r: time.strftime("report_%Y%m%d%H%M%S", time.localtime((r / "run.json").stat().st_mtime)) if is_run(r) else r.name
+    done = sorted({r for d in near for r in study.reports(d) if ok(r)} | {d for d in near if is_run(d)}, key=lambda r: (when(r), str(r)), reverse=True)
     return sorted({d for d in near if unfinished(d)}, key=lambda d: live.read(d)["started"], reverse=True) + done
 
 
@@ -67,8 +70,15 @@ def unfinished(out):
     return live.running(out) or not any((r / "results.csv").stat().st_mtime >= (p["when"] or p["started"]) for r in study.reports(out) if (r / "results.csv").exists() and not (r / PARTIAL).exists())
 
 
+def is_run(folder):
+    """One run with mom25d of a board with R, L or C: its copper is kept, so that other values can be tried."""
+    return (folder / "run.json").is_file() and (folder / "copper.json").is_file() and (folder / "mom25d.json").is_file()
+
+
 def opened(place):
     """The cases of a folder that `folders` named."""
+    if is_run(Path(place)):
+        return Single(place)
     return Results(place) if (Path(place) / "results.csv").is_file() else Live(place)
 
 
@@ -262,6 +272,43 @@ class Results:
         except (Exception, SystemExit) as e:
             raise SystemExit("The copper of %s cannot be drawn: %s" % (name, e or "its board is not here"))
 
+    def _board(self, name):
+        """(the prepared board of a case, a folder that keeps its copper). SystemExit says why there is none."""
+        f = self.net(name)[1]
+        for here in dict.fromkeys((f.parent, self.out / "cases" / name)):
+            try:
+                model = json.loads((here / "board.json").read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if not part_values.every(model):
+                raise SystemExit("This board has no R, L or C.")
+            for copper in part_values.with_copper(model, [here, *sorted(x.parent for x in (self.out / "cases").glob("*/copper.json"))]):
+                got = part_values.again(model, copper)
+                if got and got[1].shape == (n := self.net(name)[0]).s.shape and abs(got[1] - n.s).max() < 1e-4:       # else it was solved again with other settings since
+                    return model, copper
+        raise SystemExit("Other values can be tried where mom25d solved the board: it keeps the copper without its parts. %s has no such copper." % name)
+
+    def parts(self, name):
+        """{part: (its value in this case, R, L, C or "")}."""
+        return {e["ref"]: (part_values.words(e), e.get("type") or "") for e in part_values.every(self._board(name)[0])}
+
+    def tried(self, name, typed):
+        """The S-parameters of a case with other values for its parts, {"C1": "4.7pF"}. The copper is not solved again."""
+        import skrf
+        model, copper = self._board(name)
+        part_values.put(model, ["%s=%s" % x for x in typed.items()])
+        f, s = part_values.again(model, copper)
+        return skrf.Network(f=f, s=s, z0=50, f_unit="hz")
+
+    def measured(self, net):
+        """{result: number or None} of any curve, the same results as in the table."""
+        if not hasattr(self, "_what"):
+            self._what = study.looked_for(self.net("nominal")[0], self._settings())
+        return study.measure(net, self._what)
+
+    def _settings(self):
+        return (sweep if self.kind == "sweep" else study).settings(self.report / (self.kind + ".toml"))
+
     def design(self, name):
         """The files of a variant that can be used as a design. SystemExit says why not."""
         if self.kind == "study":
@@ -287,6 +334,29 @@ class Results:
     def proposed(self, name):
         """A name for the new folder, beside the results."""
         return self.out.with_name("%s_%s" % (re.sub("(%s)$" % "|".join(ENDS), "", self.out.name), re.sub(r"[^\w.-]", "_", name)))
+
+
+class Single(Results):
+    """One run of `rf-solve`: a table with one case, to try other values of its parts."""
+    def __init__(self, folder):
+        import skrf
+        self.report = self.out = Path(folder)
+        self.kind, self.part, self.settings = "run", None, {}
+        try:
+            self.how = json.loads((self.out / "run.json").read_text(encoding="utf-8"))
+            f = next(f for f in sorted(self.out.glob("mom25d.s*p")))
+            self._nets = {"nominal": (skrf.Network(str(f)), f)}
+        except (OSError, ValueError, StopIteration):
+            raise SystemExit("%s is no result of mom25d that can be read." % self.out)
+        what = study.looked_for(self._nets["nominal"][0], self._settings())
+        got = study.measure(self._nets["nominal"][0], what)
+        self.fill(["case", *("%s (%s)" % (k, v[4]) for k, v in what.items())], [["nominal", *("" if got[k] is None else "%.6g" % got[k] for k in what)]])
+
+    def _settings(self):
+        return study.settings()
+
+    def design(self, name):
+        raise SystemExit("This is one run of the design itself. Other values of its parts: type them at the right.")
 
 
 class Live(Results):
@@ -325,6 +395,7 @@ class Live(Results):
         self._seen = seen
         if new_run:
             file = self.out / (self.kind + ".toml")
+            self.__dict__.pop("_what", None)
             self.settings, self.s = tomllib.loads(file.read_text(encoding="utf-8")), (sweep if self.kind == "sweep" else study).settings(file)
         self._measure(p["cases"])
         return True
@@ -401,6 +472,9 @@ class Live(Results):
         with open(said, "w", encoding="utf-8") as f:
             return subprocess.Popen([sys.executable, str(HERE / "main.py"), *(w for w in p["argv"] if w not in ALONE), "--solve"], cwd=p["cwd"], stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT,
                                     env=dict(os.environ, PYTHONUNBUFFERED="1", PYTHONUTF8="1", RFSOLVE_NO_UPDATE_CHECK="1"), start_new_session=True), said
+
+    def _settings(self):
+        return self.s
 
     def design(self, name):
         raise SystemExit("Press Report now first: a report keeps each variant as a design." if self.kind == "sweep" else "A tolerance case is a board as it may come from the maker, not a design to go on with.")

@@ -7,6 +7,7 @@ import browse
 import command_line
 import guard
 import live
+import part_values
 import sonnet_run
 import study
 import system
@@ -17,6 +18,7 @@ RAMP = ("#86b6ef", "#5598e7", "#2a78d6", "#1c5cab", "#0d366b")               # m
 DENSE = 12                                                                 # more curves than this have no legend: the one under the mouse is named
 SLOTS = ("#2a78d6", "#eb6834", "#1baf7a")                                  # fixed order, never used twice: everybody can tell these three apart, and no more
 NOMINAL = "#898781"
+TYPED = "typed values"                                                     # the curve with other values for the parts: in INK, as no case is
 STATES = {"running": ("●  RUNNING", "#1c5cab"), "stopping": ("●  STOPPING", "#9a5b00"), "writing": ("●  WRITING THE REPORT", "#1c5cab"), "stopped": ("■  STOPPED", "#9a5b00"), "failed": ("✖  ENDED WITHOUT A REPORT", RED), "sonnet": ("◌  WAITING FOR SONNET", "#9a5b00"),
           "done": ("✔  FINISHED", "#2f7d4f"), "partial": ("◐  REPORT ON A PART", "#9a5b00"), "": ("", GREY)}
 LOOK = 1000                                                                # ms between two looks at a run
@@ -136,6 +138,7 @@ class Window:
         self.log_shown, self.news, self.working, self.tried = None, queue.Queue(), False, None
         self.figure = Figure(figsize=(12, 4.4), dpi=90, facecolor=PAPER, layout="constrained")
         self.board, self.plot = self.figure.subplots(1, 2, width_ratios=(1, 1.35))
+        self.panel = Parts(self, p)
         self.canvas = FigureCanvasTkAgg(self.figure, master=p)
         bar = NavigationToolbar2Tk(self.canvas, p, pack_toolbar=False)
         bar.pack(side="bottom", fill="x")
@@ -154,7 +157,9 @@ class Window:
         """The reports as the list shows them: folder and time, and what is special."""
         out = []
         for f in self.found:
-            if not (f / "results.csv").exists():
+            if browse.is_run(f):
+                out.append("%s   one run of rf-solve: try other values of its parts" % f.name)
+            elif not (f / "results.csv").exists():
                 out.append("%s   is working, or has no report yet" % f.name)
             elif f.name.startswith("report_"):
                 t = f.name[7:]
@@ -191,6 +196,7 @@ class Window:
             self.say(str(e), True)
         r = self.results
         self.filters, self.order, self.slots, self.saved = [], (None, False), {}, None
+        self.panel.typed = {}
         self.choices()
         self.show_filters()
         self.show_state()
@@ -291,7 +297,7 @@ class Window:
                 words += ". NOT PHYSICAL (more power out than in): " + ", ".join(r.odd[:3])
         elif r:
             part = r.part
-            key, words, n, of = ("partial", "%d of %d cases were solved when it was made" % (part["solved"], part["of"]), part["solved"], part["of"]) if part else ("done", "%d cases" % len(r.cases), 1, 1)
+            key, words, n, of = ("partial", "%d of %d cases were solved when it was made" % (part["solved"], part["of"]), part["solved"], part["of"]) if part else ("done", "one run with mom25d, %s GHz" % r.how.get("band", "") if r.kind == "run" else "%d cases" % len(r.cases), 1, 1)
         self.badge.configure(text=STATES[key][0], foreground=STATES[key][1])
         self.says.configure(text=words)
         self.bar.configure(maximum=of, value=n)
@@ -520,7 +526,13 @@ class Window:
                         continue
                     self.lines[n, p] = b.plot(f, y, color=self.color(n, many), lw=1.2 if many and n != "nominal" else 2, ls=style(n, p), label=n)[0]
             last = self.table.focus()
-            self.copper(a, last if last in now else now[-1] if now else "nominal")
+            last = last if last in now else now[-1] if now else "nominal"
+            self.copper(a, last)
+            self.panel.show(last)
+            if self.panel.net is not None:
+                for p in paths:
+                    f, y = study.curve(self.panel.net, p)
+                    self.lines[TYPED, p] = b.plot(f[::10], y[::10], color=INK, lw=2, ls=style(TYPED, p), label=TYPED, zorder=3)[0]
             b.set(xlabel="GHz", title="%s in dB" % ", ".join("|%s|" % p for p in paths))
             b.title.set_size(10)
             b.grid(color=GRID, lw=0.7)
@@ -531,14 +543,15 @@ class Window:
                 b.set_ylim(max(min(y.min() for y in ys), -60) - 2, max(y.max() for y in ys) + 2)
                 b.set_xlim(next(iter(self.lines.values())).get_xdata()[[0, -1]])
                 seen = list(dict.fromkeys(n for n, _ in self.lines))
-                key = [Line2D([], [], color=self.color(n, many), lw=2, ls=style(n, paths[0]) if len(paths) == 1 else "-", label=n) for n in seen] if len(seen) <= DENSE else []
-                key += [Line2D([], [], color=INK, lw=1.5, ls=style("", p), label=p) for p in paths] if len(paths) > 1 else []
+                key = [Line2D([], [], color=INK if n == TYPED else self.color(n, many), lw=2, ls=style(n, paths[0]) if len(paths) == 1 else "-", label=n) for n in seen] if len(seen) <= DENSE else []
+                key += [Line2D([], [], color=GREY, lw=1.5, ls=style("", p), label=p) for p in paths] if len(paths) > 1 else []
                 if key:
                     b.legend(handles=key, frameon=False, fontsize=9, ncols=1 + len(key) // 7)
             if gone:
                 self.say(gone[0], True)
         else:
             b.axis("off")
+            self.panel.show(None)
         self.canvas.draw_idle()
 
     def copper(self, a, name):
@@ -611,6 +624,122 @@ class Window:
         if self.results:
             f = next((f for f in (self.results.report / n for n in (self.results.report.name + ".pdf", "report.pdf", "report.md")) if f.exists()), None) or next(iter(sorted(self.results.report.glob("*.pdf"))), None)
             system.show(f) if f else self.say("There is no report file here.", True)
+
+
+class Parts:
+    """Beside the curves: R, L and C of the chosen case. Another value draws its curve at once, because only the parts are added to the copper again. What was typed stays when another case is chosen."""
+    def __init__(self, window, parent):
+        import tkinter as tk
+        from tkinter import ttk
+        self.w, self.typed, self.net, self.has, self.fields, self.later, self.about = window, {}, None, {}, {}, None, None
+        self.frame = ttk.LabelFrame(parent, padding=6)
+        c = self.room = tk.Canvas(self.frame, highlightthickness=0, width=10, height=10, bg=ttk.Style(window.root).lookup("TFrame", "background"))
+        c.grid(row=0, column=0, sticky="nsew")
+        self.bar = ttk.Scrollbar(self.frame, command=c.yview)
+        c.configure(yscrollcommand=self.bar.set)
+        self.rows = ttk.Frame(c)
+        c.create_window(0, 0, window=self.rows, anchor="nw")
+        self.result = ttk.Treeview(self.frame, columns=("case", "typed"), height=5, selectmode="none")
+        for k, text, width in (("#0", "Result", 235), ("case", "Case", 75), ("typed", "Typed", 75)):
+            self.result.heading(k, text=text)
+            self.result.column(k, width=width, anchor="w" if k == "#0" else "e", stretch=k == "#0")
+        self.result.grid(row=1, column=0, columnspan=2, sticky="nsew", pady=(6, 4))
+        self.frame.rowconfigure(1, weight=1)
+        self.says = ttk.Label(self.frame, foreground=GREY, wraplength=375, justify="left")
+        self.says.grid(row=2, column=0, columnspan=2, sticky="w")
+        b = ttk.Frame(self.frame)
+        b.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(4, 0))
+        self.back, self.copy = ttk.Button(b, text="Values of the case", command=self.forget), ttk.Button(b, text="Copy as --part", command=lambda: self.copied())
+        self.back.pack(side="left"), self.copy.pack(side="left", padx=6)
+
+    def show(self, name):
+        """The parts of this case, if its copper is there without them, and the curve with what was typed."""
+        r = self.w.results
+        self.net = None
+        try:
+            has = r.parts(name) if r and name else {}
+        except (SystemExit, OSError, ValueError, KeyError):                                  # of a study in another solver, or a board without parts: there is nothing to type
+            has = {}
+        if not has:
+            self.about = None
+            return self.frame.pack_forget()
+        if (r, name, has) != self.about or set(has) != set(self.has):
+            self.about, self.has = (r, name, has), has
+            self.list()
+        self.typed = {n: t for n, t in self.typed.items() if n in has}
+        self.frame.configure(text="Try other values of the parts: " + name)
+        if not self.frame.winfo_ismapped():
+            self.frame.pack(side="right", fill="y", padx=(6, 0), pady=4, before=self.w.canvas.get_tk_widget())
+        why = ""
+        if self.typed:
+            try:
+                self.net = r.tried(name, self.typed)
+            except SystemExit as e:
+                why = str(e).removeprefix("--part ")
+        was, now = r.measured(r.net(name)[0]), r.measured(self.net) if self.net is not None else {}
+        self.result.delete(*self.result.get_children())
+        for k, v in was.items():
+            unit = r._what[k][4]
+            self.result.insert("", "end", text="%s, %s" % (k, unit), values=[" " if x is None else "%.4g" % x for x in (v, now.get(k))])
+        self.says.configure(text=why or "Calculated from the solved copper, without a new solution. Arrow keys: the next value of the E24 series.", foreground=RED if why else GREY)
+        for b in (self.back, self.copy):
+            b.configure(state="normal" if self.typed else "disabled")
+
+    def list(self):
+        import tkinter as tk
+        from tkinter import ttk
+        for x in self.rows.winfo_children():
+            x.destroy()
+        self.fields = {}
+        for i, (n, (words, kind)) in enumerate(self.has.items()):
+            v = self.fields[n] = tk.StringVar(self.w.root, self.typed.get(n, words.replace(" ", "") if kind else words))
+            ttk.Label(self.rows, text=n).grid(row=i, column=0, sticky="w")
+            ttk.Label(self.rows, text=words, foreground=GREY, width=14).grid(row=i, column=1, sticky="w", padx=8)
+            e = ttk.Spinbox(self.rows, textvariable=v, width=14)
+            e.grid(row=i, column=2, pady=1)
+            e.bind("<<Increment>>", lambda _, n=n: self.step(n, True))
+            e.bind("<<Decrement>>", lambda _, n=n: self.step(n, False))
+            ttk.Button(self.rows, text="…", width=2, command=lambda n=n: self.file(n)).grid(row=i, column=3, padx=(4, 0))
+            v.trace_add("write", self.edited)
+        self.rows.update_idletasks()
+        w, h = self.rows.winfo_reqwidth(), self.rows.winfo_reqheight()
+        self.room.configure(width=w, height=min(h, 120), scrollregion=(0, 0, w, h))
+        self.bar.grid(row=0, column=1, sticky="ns") if h > 120 else self.bar.grid_remove()
+
+    def edited(self, *_):
+        """A moment later, so that 4.7pF is not calculated for 4, 4. and 4.7."""
+        if self.later:
+            self.w.root.after_cancel(self.later)
+        self.later = self.w.root.after(300, self.take)
+
+    def take(self):
+        self.later = None
+        shown = {n: words.replace(" ", "") for n, (words, _) in self.has.items()}
+        self.typed = {n: t for n, v in self.fields.items() if (t := v.get().strip()) and t.replace(" ", "") != shown[n]}
+        self.w.draw()
+
+    def step(self, n, up):
+        t = part_values.next_value(self.fields[n].get(), self.has[n][1] or None, up)
+        if t:
+            self.fields[n].set(t)
+        return "break"
+
+    def file(self, n):
+        from tkinter import filedialog
+        f = filedialog.askopenfilename(parent=self.w.root, title="S-parameter file for %s" % n, filetypes=[("S-parameters of a part", "*.s1p *.s2p *.S1P *.S2P"), ("All files", "*")])
+        if f:
+            self.fields[n].set(f)
+
+    def forget(self):
+        for n, (words, kind) in self.has.items():
+            self.fields[n].set(words.replace(" ", "") if kind else words)
+        self.take()
+
+    def copied(self):
+        import shlex
+        text = shlex.join(x for n, t in self.typed.items() for x in ("--part", "%s=%s" % (n, t)))
+        command_line.copy(self.w.root, text)
+        self.w.say("Copied, for rf-solve and rfsolve run: " + text)
 
 
 def main(place=None):

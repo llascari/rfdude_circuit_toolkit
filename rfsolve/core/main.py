@@ -331,6 +331,8 @@ def cmd_run(a):
     if "mom25d" in names and "mom25d" not in failed:
         import block_sheet
         block_sheet.after_run(d, out, src.stem, getattr(a, "sheet", False))
+        if (out / "copper.json").exists():
+            print("Try other values of the parts, and see the curves follow: rf-browse %s" % out)
     elif getattr(a, "sheet", False):
         print("NOTE: --sheet needs a result of mom25d. No sheet was made.")
     opened(a, out / "report.pdf", out / "report.md")
@@ -1025,7 +1027,7 @@ def parser():
     t.add_argument("--minutes", type=int, help="time limit of one case (default on the fleet 120, here none)")
     t.add_argument("--memory", help="limit of one case, for example 8G (default on the fleet 16G, here 80 %% of what is free)")
     t.set_defaults(f=cmd_study)
-    b = sub.add_parser("browse", help="the cases of a study or sweep, also while it runs: state and solver log, sort and filter, copper and curves, and go on with one")
+    b = sub.add_parser("browse", help="the cases of a study or sweep, also while it runs: state and solver log, sort and filter, copper and curves, other values for the parts, and go on with one. Or one run of a board with R, L or C")
     b.add_argument("folder", nargs="?", help="a results folder, or a design with its results beside it (default: this folder)")
     b.add_argument("--list", action="store_true", help="only print the table: of the run that is working, or else of the newest report")
     b.add_argument("--report", action="store_true", help="make a report on the cases that are solved so far. Does not disturb a run")

@@ -13,7 +13,7 @@ Work to pick up later, for us or for anybody who wants to help: [how to contribu
 
 Chosen by the maintainer on 2027-01-01 for 0.2.0. All else on this page waits.
 
-1. **Parts after the field solver:** change a value, or take a maker's file, without solving again. [What works and the steps](parts.md#steps); all but the table in the browser (step 4) is built.
+1. **Parts after the field solver:** change a value, or take a maker's file, without solving again. [What works and the steps](parts.md#steps); steps 1 to 5 are built; 6 and 7 are proposals.
 2. **Small cells only where they are needed** in mom25d. [Why](#edges-on-the-grid-of-mom25d).
 3. **A Python script from the window** (the maintainer, 2027-01-01: "soon"). As each window shows its command, it also gives a short script with comments for the whole job: import, translate, solve, sizes and tolerances, report. To learn from, and to set up jobs.
    It calls the commands, one for each step, and reads `results.csv` and the Touchstone files; not the inside of the program, which changes. It comes from the same place as the command ([`command_line.py`](../rfsolve/core/command_line.py)), so that both stay the same.

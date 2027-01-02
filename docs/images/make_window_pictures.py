@@ -208,6 +208,21 @@ def browse(root):
         p.wait()
 
 
+def values(root):
+    """One run of a board with R, L and C, with another capacitor typed."""
+    import browse_window
+    folder = circuit("lc-lowpass")
+    subprocess.run([sys.executable, str(ROOT / "rfsolve/core/main.py"), "run", str(folder), "--solvers", "mom25d"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, check=True)
+    w = browse_window.Window(root, folder)
+    root.update()
+    w.panel.fields["C1"].set("4.7pF")
+    end = time.time() + 2
+    while time.time() < end:
+        root.update()
+        time.sleep(0.02)
+    picture(root, "values")
+
+
 def drawn(root, w, limit=120):
     """Until the picture of the design is there, and nothing works."""
     end = time.time() + limit
@@ -249,7 +264,7 @@ def form(root):
 
 def main(names):
     import tkinter as tk
-    known = dict(translate=translate, study=study, parts=parts, sweep=sweep, freecad=freecad, browse=browse, start=start, form=form)
+    known = dict(translate=translate, study=study, parts=parts, sweep=sweep, freecad=freecad, browse=browse, values=values, start=start, form=form)
     if set(names) - set(known):
         raise SystemExit("Known: %s" % ", ".join(known))
     p = screen()

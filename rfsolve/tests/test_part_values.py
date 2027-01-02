@@ -362,5 +362,13 @@ class Copper(unittest.TestCase):
                     self.assertEqual(list(call()[0]), ["nominal"])
 
 
+class NextValue(unittest.TestCase):
+    def test_steps_of_the_e24_series(self):
+        step = lambda t, k, up=True: pv.next_value(t, k, up)
+        self.assertEqual([step("3.6pF", "C"), step("3.42 pF", "C"), step("9.1pF", "C"), step("100nH", "L"), step("1kohm", "R")], ["3.9pF", "3.6pF", "10pF", "110nH", "1.1kohm"])
+        self.assertEqual([step("3.6pF", "C", False), step("10pF", "C", False), step("1nH", "L", False)], ["3.3pF", "9.1pF", "910pH"])
+        self.assertEqual([step(t, "C") for t in ("open", "a.s2p", "", "0ohm")], [None] * 4)
+
+
 if __name__ == "__main__":
     unittest.main()
