@@ -155,14 +155,16 @@ def every(model):
 
 def reflection(e, freqs):
     """Of a part at a port of 50 ohm, at each frequency, linear. With the inductance and loss of its package, the numbers that openEMS and EMerge get from RFsim."""
-    import solverenv
     if e.get("file") and not e.get("open"):                  # it has the inductance and the loss of the part in it
         from scipy.interpolate import PchipInterpolator
         x = e["file"]
         at = np.clip(np.asarray(freqs, float) / 1e9, x["ghz"][0], x["ghz"][-1])        # `covers` has looked already
         re_, im = (PchipInterpolator(x["ghz"], y)(at) for y in x["g"])
         return re_ + 1j * im
-    c, w = {} if e.get("open") else solverenv.components(e, True), 2j * np.pi * np.asarray(freqs, float)
+    w, c = 2j * np.pi * np.asarray(freqs, float), {}
+    if not e.get("open"):
+        import solverenv                                     # of RFsim, not in the small installation
+        c = solverenv.components(e, True)
     if not c:                                                # no value: open, as in the other solvers
         return np.ones(len(w), complex)
     z = c.get("R", 0.0) + w * c.get("L", 0.0) + (1 / (w * c["C"]) if "C" in c else 0.0)
