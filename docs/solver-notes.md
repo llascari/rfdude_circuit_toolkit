@@ -400,6 +400,19 @@ A second set of runs on another lab computer (20 threads, a fleet worker, same b
 
 The two computers are not the same speed: 4 threads took 2369 s on the first and 2751 s on the second. Compare the counts within one computer. On the second, 4 and 8 are about equal, 2 is 20 % slower and 16 is 12 % slower. More threads did not help on this model; the cause is not measured. The runner keeps 4 threads below 150 000 cells and 8 above, which matches. Each time is one run, not a mean. Before b11b2d4, `rfsolve run --threads` was ignored for openEMS, so the earlier runs of this kind used the runner's own choice.
 
+**On some processors 8 threads are much slower than 4** (2027-01-02, openEMS 0.0.36.post1.dev142, RFsim 5143601). [`lowpass-sheen`](../circuits/lowpass-sheen/README.md), 2 to 20 GHz, normal mesh, 299 367 cells, one run each, wall time of the whole program in seconds:
+
+| Threads | i7-12700H | i9-13900H | Core Ultra 7 255H, first computer | the same processor, second computer |
+| --- | --- | --- | --- | --- |
+| 1 | 54 | 49 | 54 | 54 |
+| 2 | 35 | 34 | 38 | 47 |
+| 4 | 26 | 26 | 43 | 42 |
+| 6 | 26 | 26 | 54 | 47 |
+| 8, the runner's choice here | 26 | 26 | 63 | 51 |
+
+On `patch-gerber` (2.2 to 2.7 GHz) 4 threads were faster than the runner's own choice on all three computers tried: 59 instead of 67 s (i7-12700H), 50 instead of 62 s (i9-13900H), 96 instead of 113 s (Core Ultra 7 255H).
+So give `--threads 4`, and on a Core Ultra try 2 as well. The cause is not measured; that processor has no hyper-threading, and two kinds of slower cores beside its six fast ones.
+
 ## Traps
 
 - **openEMS must run long enough.** Stopping when the energy is down by 40 dB (1e-4) left a ripple of several dB in everything below −40 dB. `rfsolve`

@@ -64,6 +64,8 @@ Version, changelog, look for updates, the package and the rules for `.rfnet` and
 
 [Built](updates.md) on 2026-12-31: results name their versions, and `rfsolve trial` compares a new release with the tested one. Left: openEMS, KiCad, Qucs-S and Qucs-RFlayout, which are written down but not tried.
 
+**4 threads for openEMS unless somebody says otherwise:** its runner takes 8 above 150 000 cells, which was never faster than 4 by more than 1 % in our runs, and up to 1.5 times slower on one kind of processor ([times](solver-notes.md#openems-threads)). First try a model of some million cells.
+
 ## Palace, a 3D finite element solver for chips (not installed)
 
 [Palace](https://github.com/awslabs/palace) (Apache-2.0, from AWS) is a 3D finite element solver for computational electromagnetics, the one that V. Mühlhaus uses with [gds2palace](related-repos.md) for chip layouts in GDSII. Checked on 2026-12-30 from its public repository and on the lab computers:
