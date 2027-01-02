@@ -381,7 +381,9 @@ Found on 2026-12-31 with EMerge 3.1.0 and its solver SPARTA. `rfsolve` works wit
 
 ## openEMS threads
 
-openEMS (CPU, FDTD) takes `--threads`. On the [stub-measured board](../circuits/README.md#measured-circuits-not-in-the-repository), `fast`, 0.5 to 4 GHz with 201 points, one run each on a lab computer with 20 threads and nothing else running, 2026-12-30:
+**`rfsolve` gives openEMS 4 threads,** whatever the size of the model; `--threads` changes that. More are hardly ever worth it: openEMS waits for the memory, not for the processor, as far as we can tell. The measurements:
+
+On the [stub-measured board](../circuits/README.md#measured-circuits-not-in-the-repository), `fast`, 0.5 to 4 GHz with 201 points, one run each on a lab computer with 20 threads and nothing else running, 2026-12-30:
 
 | Threads | Time |
 | --- | --- |
@@ -398,7 +400,7 @@ A second set of runs on another lab computer (20 threads, a fleet worker, same b
 | 8 | 2733 s |
 | 16 | 3063 s |
 
-The two computers are not the same speed: 4 threads took 2369 s on the first and 2751 s on the second. Compare the counts within one computer. On the second, 4 and 8 are about equal, 2 is 20 % slower and 16 is 12 % slower. More threads did not help on this model; the cause is not measured. The runner keeps 4 threads below 150 000 cells and 8 above, which matches. Each time is one run, not a mean. Before b11b2d4, `rfsolve run --threads` was ignored for openEMS, so the earlier runs of this kind used the runner's own choice.
+The two computers are not the same speed: 4 threads took 2369 s on the first and 2751 s on the second. Compare the counts within one computer. On the second, 4 and 8 are about equal, 2 is 20 % slower and 16 is 12 % slower. More threads did not help on this model; the cause is not measured. The runner of RFsim by itself takes 4 threads below 150 000 cells and 8 above. Each time is one run, not a mean. Before b11b2d4, `rfsolve run --threads` was ignored for openEMS, so the earlier runs of this kind used the runner's own choice.
 
 **On some processors 8 threads are much slower than 4** (2027-01-02, openEMS 0.0.36.post1.dev142, RFsim 5143601). [`lowpass-sheen`](../circuits/lowpass-sheen/README.md), 2 to 20 GHz, normal mesh, 299 367 cells, one run each, wall time of the whole program in seconds:
 
@@ -408,10 +410,21 @@ The two computers are not the same speed: 4 threads took 2369 s on the first and
 | 2 | 35 | 34 | 38 | 47 |
 | 4 | 26 | 26 | 43 | 42 |
 | 6 | 26 | 26 | 54 | 47 |
-| 8, the runner's choice here | 26 | 26 | 63 | 51 |
+| 8, the choice of RFsim's runner here | 26 | 26 | 63 | 51 |
 
 On `patch-gerber` (2.2 to 2.7 GHz) 4 threads were faster than the runner's own choice on all three computers tried: 59 instead of 67 s (i7-12700H), 50 instead of 62 s (i9-13900H), 96 instead of 113 s (Core Ultra 7 255H).
-So give `--threads 4`, and on a Core Ultra try 2 as well. The cause is not measured; that processor has no hyper-threading, and two kinds of slower cores beside its six fast ones.
+On a Core Ultra try `--threads 2` as well. The cause is not measured; that processor has no hyper-threading, and two kinds of slower cores beside its six fast ones.
+
+**Large models do not need more either** (2027-01-02, same versions). Speed of the engine in million cells per second (MC/s, more is faster), with 4 / 6 / 8 threads. Runs of 26 s that were then stopped, median of the one to six readings that openEMS gave in that time, one run each:
+
+| Model | Million cells | i7-10870H | i7-12700H | i9-13900H | Ryzen 9 8945HS | Core Ultra 7 255H | i7-9750H |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `lowpass-sheen`, fine | 0.71 | 85 / 85 / 75 | 167 / 173 / 165 | 172 / 170 / 156 | 153 / 162 / 156 | 140 / 152 / 154 | 71 / 71 / 70 |
+| `diplexer-kband` in its box, normal | 1.1 | 64 / 61 / 59 | 115 / 121 / 118 | 116 / 121 / 114 | 115 / 125 / 121 | 114 / 134 / 114 | 59 / 59 / 59 |
+| `filter-29ghz`, fine | 2.2 | 67 / 66 / 65 | 102 / 107 / 110 | 100 / 110 / 103 | 103 / 109 / 111 | 112 / 122 / 101 | 65 / 67 / 67 |
+| `diplexer-kband` in its box, fine | 3.4 | 73 / 72 / 73 | 97 / 99 / 99 | 93 / 99 / 94 | 107 / 110 / 116 | 111 / 109 / 107 | 71 / 71 / 71 |
+
+8 threads against 4 here: from 11 % slower to 9 % faster. The largest gain on any of these laptops was 13 % less time, for the small `lowpass-sheen` above (normal mesh) on the Ryzen: 26 s, not 30 s. 6 were up to 18 % faster on one computer, mostly 0 to 10 %. These are laptops; the author of RFsim measured 43 % more speed with 8 threads than with 4 on a desktop i7-12700K (1.62 million cells), so try `--threads 8` on a desktop computer.
 
 ## Traps
 

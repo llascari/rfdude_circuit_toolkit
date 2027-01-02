@@ -2127,11 +2127,13 @@ class Commands(unittest.TestCase):
 
 class Threads(unittest.TestCase):
     def test_a_thread_count_reaches_openems_and_nothing_else(self):
-        """`rfsolve one openems --threads N` sets the engine's threads; without it the runner picks by size, and EMerge gets no such key."""
+        """`--threads N` sets the engine's threads; without it openEMS gets 4, or less where there are less. EMerge gets no such key."""
         import solve_rfsim
-        self.assertEqual(solve_rfsim.with_threads({"settings": {}}, "openems", 16)["settings"]["threads"], 16)
-        self.assertNotIn("threads", solve_rfsim.with_threads({"settings": {}}, "openems", None)["settings"])
-        self.assertNotIn("threads", solve_rfsim.with_threads({"settings": {}}, "emerge", 16)["settings"])
+        def got(threads, omp="", cpus=16, solver="openems"):
+            with mock.patch.dict(os.environ, OMP_NUM_THREADS=omp), mock.patch("os.cpu_count", lambda: cpus):
+                return solve_rfsim.with_threads({"settings": {}}, solver, threads)["settings"].get("threads")
+        self.assertEqual([got(16), got(8, "2"), got(None), got(None, "12"), got(None, "2"), got(None, "2,1"), got(None, cpus=2)], [16, 8, 4, 4, 2, 2, 2])
+        self.assertIsNone(got(16, solver="emerge"))
 
 
 if __name__ == "__main__":

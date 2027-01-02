@@ -33,7 +33,7 @@ Your material: `rfsolve new my_filter --er 3.66 --height 0.508 --tand 0.0037`. L
 computers of yours, [once you have set that up](../docs/install.md#6-use-other-computers-too).
 
 **A solver cannot take the whole computer.** On Linux with systemd it gets at most 80 % of the memory that is free when it starts, then it is stopped alone, and `rfsolve` says so. The desktop may show
-"Application Stopped" at that moment. `--memory 16G` sets another limit, `--minutes 30` a time limit, `--threads 4` leaves processors for your own work. They hold here and with `--fleet`, for `run`, `study`, `sweep` and `vary` (there the processors are `--cores`).
+"Application Stopped" at that moment. `--memory 16G` sets another limit, `--minutes 30` a time limit, `--threads 4` leaves processors for your own work (openEMS takes [only 4 by itself](../docs/solver-notes.md#openems-threads), because more hardly help it). They hold here and with `--fleet`, for `run`, `study`, `sweep` and `vary` (there the processors are `--cores`).
 
 The results are in `my_filter_results/`:
 

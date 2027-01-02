@@ -129,14 +129,14 @@ def fleet(names, out, args, freqs):
     (box / "rfsolve").chmod(0o755)                              # an installed package has lost it
     shutil.copy(out / "board.json", box / "board.json")
     (box / "jobs.txt").write_text("".join("./rfsolve one %s board.json \"$FLEET_OUT\" --band %s --points %d --quality %s%s\n" %
-                                          (n, args.band, args.points, args.quality, " --large" * bool(getattr(args, "large", False)) + " --mesh grid" * (getattr(args, "mesh", None) == "grid")) for n in names))
+                                          (n, args.band, args.points, args.quality, (" --threads %d" % args.threads if args.threads else "") + " --large" * bool(getattr(args, "large", False)) + " --mesh grid" * (getattr(args, "mesh", None) == "grid")) for n in names))
     git = lambda *a: subprocess.run(["git", "-c", "user.name=rfsolve", "-c", "user.email=rfsolve@localhost", *a], cwd=box, check=True,
                                     capture_output=True)
     git("init", "-q"), git("add", "-A"), git("commit", "-qm", "board")
     label = "rfsolve-%s-%d" % (re.sub(r"[^\w.-]", "_", out.name[:20], flags=re.A), time.time_ns() // 1000)    # two runs may start in the same second
     res = box / "results"
     subprocess.run([os.path.expanduser("~/.local/bin/fleet"), "sweep", label, "--needs", "rfsolve", "--jobs", "jobs.txt", "--threads",
-                    str(args.threads or 12), "--memory", args.memory or ("48G" if {"emerge", "hertzon-fem"} & set(names) else "16G"), "--minutes", str(args.minutes or 120),
+                    str(args.threads or (4 if set(names) == {"openems"} else 12)), "--memory", args.memory or ("48G" if {"emerge", "hertzon-fem"} & set(names) else "16G"), "--minutes", str(args.minutes or 120),
                     *(["--on", args.on] if args.on else []), "--out", str(res)], cwd=box)
     for f in res.rglob("*"):
         if f.is_file() and f.stem in (*SOLVERS, "copper") and f.suffix != ".log":
@@ -889,7 +889,7 @@ def parser():
     p.add_argument("--close-gaps", type=float, default=0.0, metavar="MM", help="where copper should touch and does not, add copper across gaps up to this, only in the copy that is solved: 0.05")
     p.add_argument("--allow-gaps", action="store_true", help="solve the board as drawn, although a part or port is not connected")
     p.add_argument("--redraw", action="store_true", help="make the board again from the schematic")
-    p.add_argument("--threads", type=int, help="threads for one solver (default on the fleet 12, here all)")
+    p.add_argument("--threads", type=int, help="threads for one solver (default: openEMS 4; the others on the fleet 12, here all)")
     p.add_argument("--minutes", type=int, help="time limit of one solver (default on the fleet 120, here none)")
     p.add_argument("--memory", help="memory limit of one solver, for example 16G (default on the fleet 16G, 48G with emerge or hertzon-fem; here 80 %% of what is free)")
     p.set_defaults(f=cmd_run)
@@ -897,7 +897,7 @@ def parser():
     o.add_argument("solver", choices=SOLVERS)
     o.add_argument("board")
     o.add_argument("out")
-    o.add_argument("--threads", type=int, help="threads of the engine; none: the solver chooses by the size of the model")
+    o.add_argument("--threads", type=int, help="threads of openEMS, default 4")
     o.add_argument("--large", action="store_true", help="begin also a board that is too large for a quick solve")
     o.add_argument("--mesh", choices=("triangles", "grid"), default="triangles", help="of mom25d")
     o.set_defaults(f=lambda a: (a.large and os.environ.update(RFSOLVE_LARGE="1"), a.mesh == "grid" and os.environ.update(RFSOLVE_GRID="1"), one(a.solver, a.board, a.out, band(a.band, a.points), a.quality, a.threads)))
@@ -1012,7 +1012,7 @@ def parser():
     g.add_argument("--copper", type=float, help="thickness, mm, if the copper is flat (default 0.035)")
     t.add_argument("--fleet", action="store_true", help="the cases on the lab computers")
     t.add_argument("--on", metavar="NAMES", help="with --fleet: these computers")
-    t.add_argument("--threads", type=int, help="for one case (default on the fleet 4, here all)")
+    t.add_argument("--threads", type=int, help="for one case (default on the fleet 4; here openEMS 4, the others all)")
     t.add_argument("--minutes", type=int, help="time limit of one case (default on the fleet 120, here none)")
     t.add_argument("--memory", help="limit of one case, for example 8G (default on the fleet 16G, here 80 %% of what is free)")
     t.set_defaults(f=cmd_sweep)
@@ -1041,7 +1041,7 @@ def parser():
     t.add_argument("--out", help="default <board>_study")
     t.add_argument("--fleet", action="store_true", help="the cases on the lab computers")
     t.add_argument("--on", metavar="NAMES", help="with --fleet: these computers")
-    t.add_argument("--threads", type=int, help="for one case (default on the fleet 4, here all)")
+    t.add_argument("--threads", type=int, help="for one case (default on the fleet 4; here openEMS 4, the others all)")
     t.add_argument("--minutes", type=int, help="time limit of one case (default on the fleet 120, here none)")
     t.add_argument("--memory", help="limit of one case, for example 8G (default on the fleet 16G, here 80 %% of what is free)")
     t.set_defaults(f=cmd_study)

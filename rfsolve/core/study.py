@@ -387,7 +387,7 @@ def _solve(s, new, files, failed, folder, a, tell, band, live):
     new, later = [n[:2] for n in new], [(n[0], n[1]) for n in later]
     if files:
         tell("%d of %d cases are there already" % (len(files), len(files) + len(new) + len(later)))
-    call = lambda board, to: ["one", s["solver"], str(board), str(to), "--band", band, "--points", str(s["points"]), "--quality", s["quality"], *["--large"] * bool(getattr(a, "large", False))]
+    call = lambda board, to: ["one", s["solver"], str(board), str(to), "--band", band, "--points", str(s["points"]), "--quality", s["quality"], *(["--threads", str(a.threads)] if getattr(a, "threads", None) else []), *["--large"] * bool(getattr(a, "large", False))]
     if a.fleet and new:
         failed.update(_fleet(s, new, folder, call, a, tell))
     for i, (name, key) in enumerate(new, 1):

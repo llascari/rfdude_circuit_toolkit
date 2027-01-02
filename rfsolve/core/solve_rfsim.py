@@ -1,6 +1,7 @@
 """openEMS and EMerge, through the runners of RFsim. This part prepares their model and refers the result to the pads."""
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
 
@@ -201,9 +202,11 @@ def debye(er, tand, f_lo, f_hi, terms=4):
 
 
 def with_threads(m, solver, threads):
-    """Give openEMS the thread count of the command line. None: the runner picks one by the size of the model."""
-    if threads and solver == "openems":
-        m["settings"]["threads"] = int(threads)
+    """Give openEMS the thread count of the command line, else 4: more are hardly ever faster, and on some processors much slower (docs/solver-notes.md, "openEMS threads").
+    Less if the computer has less, or if OMP_NUM_THREADS says so, as in a job of the fleet."""
+    if solver == "openems":
+        room = re.match(r"\s*([1-9]\d*)", os.environ.get("OMP_NUM_THREADS", ""))
+        m["settings"]["threads"] = int(threads) if threads else min(4, os.cpu_count() or 1, int(room[1]) if room else 4)
     return m
 
 
