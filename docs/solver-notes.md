@@ -109,7 +109,17 @@ A stub that ends in a round pad of 4.4 mm has its notch at 3.250 GHz with triang
 | the other 16 that the grid could solve at both qualities | up to 0.021 | up to 0.022 | up to 0.019 (15 of them) | up to 0.014 |
 
 - **On the diplexer most of it is phase,** and the grid had not settled there. The triangles settle, but that is the same method with another mesh, and no proof by another one. In its metal box it is the same (11 frequencies, 18 to 33 GHz): normal to fine 0.643 on the grid and 0.060 with triangles, 0.351 between the two fine ones.
-- **Unknowns and time** (`normal`, 4 threads, lab computers of different speed): `filter-29ghz` 2557 → 1267, 89 → 17 s; `lc-lowpass` 8405 → 3067, 76 → 16 s; `line-50ohm` 1415 → 1429, 15 → 27 s. `bandpass-9th-kicad` had 478,000 unknowns on the grid, which nobody tried, and has 7284 now. Boards of straight lines gain nothing.
+- **Unknowns and time**, grid → triangles. On one idle computer, 16 threads, mom25d 0.3.1, median of two or three runs that lay within 5 % of each other, with the start of the program; the first two circuits with 61 frequencies and their copper edges moved by 0.0125 mm, `lc-lowpass` with those of its `circuit.toml`:
+
+  | Circuit, mesh | Unknowns | Time | Triangles are |
+  | --- | --- | --- | --- |
+  | `filter-29ghz`, normal | 3027 → 1267 | 57 → 21 s | 2.7 times faster |
+  | `filter-29ghz`, fine | 5495 → 2704 | 39 → 43 s | 1.1 times slower |
+  | `diplexer-kband` in its box, normal | 1674 → 1169 | 34 → 20 s | 1.7 times faster |
+  | `diplexer-kband` in its box, fine | 3287 → 2572 | 101 → 64 s | 1.6 times faster |
+  | `lc-lowpass`, normal | 8405 → 3067 | 53 → 15 s | 3.6 times faster |
+
+  Why the grid of `filter-29ghz` takes longer with the normal mesh than with the fine one was not looked into. Without slanted copper or parts triangles can be slower: `line-50ohm` 1415 → 1429 unknowns, 15 → 27 s, on computers of different speed. `bandpass-9th-kicad` had 478,000 unknowns on the grid, which nobody tried, and has 7284 now. Boards of straight lines gain nothing.
 - **A study whose copper moves needs one mesh for all cases.** An open stub from 8.5 to 9.5 mm in steps of 0.1 mm, S21 at 4.5 GHz, largest \|dS\| from a smooth curve (third order), linear, no unit: grid 0.0001, a new triangle mesh for each length 0.0008, one triangle mesh moved with the copper 0.00005. One step moves S21 by 0.028. So `rfsolve` moves the triangles of the nominal board since 2027-01-01.
   Nine etch values from −0.025 to +0.025 mm, 61 frequencies, mom25d 0.3.1. Roughness is the largest distance of a −3 or −20 dB edge from a smooth curve (second order) through its nine values, in MHz; the shift is that of the lowest −3 dB edge of \|S21\| at the two limits, in MHz:
 
