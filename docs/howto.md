@@ -265,6 +265,7 @@ rfsolve study --window
 ```bash
 rf-target my_filter.sch 7:13 Ls=7:9mm "S21 -20 dB centre = 11.9"       # one named size, and the range it may have
 rf-target my_filter.kicad_pcb 0.1:4 C1=3:12pF "S21 -3 dB falling = 1.1"     # one R, L or C of a board
+rf-target my_filter.sch 7:13 Ls=7:9mm Ws=0.7:1.6mm "S21 -3 dB centre = 10.5" "S21 -3 dB width = 3.3"     # several together
 ```
 
 - **It solves** the design as it is and both ends of the range, and then a few values between them, until the edge is within 0.1 % of the goal (a width within 1 %). With parts the copper is solved once, so each further value takes no time.
@@ -272,7 +273,10 @@ rf-target my_filter.kicad_pcb 0.1:4 C1=3:12pF "S21 -3 dB falling = 1.1"     # on
 - **The report** is that of a sweep, with the answer on top, every value that was tried, and a saved design for each. It also says how far smaller cells move the edge.
 - **Not possible?** If the goal lies outside what the range can do, it says between which frequencies the edge moves, and ends with an error.
 - **Check the answer** with `--quality fine` or [another solver](#know-whether-a-result-is-right): the search finds the right size for the solver, not for the board maker.
-- One size and one goal at a time. Not for Sonnet projects, where each step needs your licence: use `rf-sizes`. A FreeCAD model is taken the same way.
+- **Several sizes and goals:** give each size its range, with the size as drawn inside it, and each goal its own quotes. In the window and in `sweep.toml`, put `;` between the goals. Take at least as many sizes as goals.
+  Each size alone is solved at both ends of its range. From that it predicts the combination that meets all goals, solves it, and corrects the prediction with the result, at most 12 times.
+  If the goals cannot be met together, the report shows the nearest combination, how far each goal is off in MHz, and what it can tell about the reason: a size at the end of its range, an edge that leaves the solved band, fewer sizes than goals, or sizes that move the goals in the same way. It then ends with an error.
+- Not for Sonnet projects, where each step needs your licence: use `rf-sizes`. A FreeCAD model is taken the same way.
 
 ### Follow a run, and look through its cases
 

@@ -53,7 +53,7 @@ An outline has no parameters, so the names must come from somewhere:
 | Board values: height, εr | as in the tolerance mode, for every layout |
 | A DXF or a hand-drawn board: mark edges in the window, give them a name, and move them | later. The most useful one for finished layouts, and the most work |
 
-Then choose start, stop and step for each name, or a list. `--goal` [searches the value of one size](howto.md#find-the-size-for-a-wanted-band-edge) for a wanted band edge. Later: several sizes at once, until the limits are met.
+Then choose start, stop and step for each name, or a list. `--goal` [searches the values of one or more sizes](howto.md#find-the-size-for-a-wanted-band-edge) for wanted band edges. Later: a search until the limits are met.
 
 ## The report
 

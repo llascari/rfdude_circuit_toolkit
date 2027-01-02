@@ -18,6 +18,7 @@ Sources of circuits are in their `circuit.toml`; programs are in [related reposi
 | **Poz** | D. M. Pozar, *Microwave Engineering*, Wiley, chapter 7 | the [branch-line coupler](../circuits/branch-line/README.md): `make_parts.py` | **open:** edition and section; the impedances are common knowledge |
 | **Poz**, chapter 4 | the same book, chain (ABCD) matrix from S-parameters | the impedance of a part in series from its `.s2p` file: `part_values.py` | **open:** edition and table; the formula was checked with files calculated from known R, L and C |
 | **Bal** | C. A. Balanis, *Antenna Theory* | first size of the patch antenna: `make_basic.py` | **open:** edition and equation |
+| **Bro65** | C. G. Broyden, "A Class of Methods for Solving Nonlinear Simultaneous Equations", *Mathematics of Computation*, vol. 19, no. 92, 1965, pp. 577–593 | the search for several sizes and goals: `Together` in `rfsolve/core/goal.py`. The update is applied to what the model missed, not to the function itself | **open:** written from memory of the known rank-one update, not compared with the paper; equation number |
 
 "Catalogue" means that title, pages and year are confirmed, but the equations in the code were not compared with the paper.
 

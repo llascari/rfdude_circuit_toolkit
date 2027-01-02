@@ -354,7 +354,7 @@ class Window(Previewed):
                 if o:
                     o.take(v)
                 else:
-                    self.text[a.key].set(" ".join(filter(None, (self.text[a.key].get() if a.many else "", v))))
+                    self.text[a.key].set(a.join.join(filter(None, (self.text[a.key].get() if a.many else "", v))))
             else:
                 rest.append(w)
         self.extra.set(shlex.join(rest))

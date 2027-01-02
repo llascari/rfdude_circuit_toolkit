@@ -203,6 +203,12 @@ def compare(d, out, title, base, refs, failed, sch=None, measured=False, how=Non
     print("Report: %s" % run_report.write(d, out, (about or {}).get("title") or title, results, base, failed, how or {}, sheets, about))
 
 
+class Goals(argparse.Action):
+    """Several --goal become one text with ; between them, as it stands in sweep.toml and in a window."""
+    def __call__(self, parser, a, value, option=None):
+        setattr(a, self.dest, "; ".join(filter(None, (getattr(a, self.dest), value))))
+
+
 def circuit(a):
     """A folder with circuit.toml stands for its board: fill in what the command line leaves open."""
     folder = Path(a.board).resolve()
@@ -974,7 +980,7 @@ def parser():
     t.add_argument("schematic", nargs="?", help="a .sch, .FCStd or .sonx with names, a .kicad_pcb with R, L or C, or a circuit folder with one. A sweep.toml in the folder holds the settings")
     t.add_argument("--settings", metavar="FILE", help="a sweep.toml at another place")
     t.add_argument("--vary", action="append", metavar="NAME=VALUES", help="start:stop:step as W1=0.8:1.2:0.1mm, or a list as W1=0.8,1,1.3mm. R, L and C of the board by their names: C1=3.3,3.9,4.7pF, or files of their makers, C1=a.s2p,b.s2p. Without a unit: as in the schematic, where a length is in m. Repeat it")
-    t.add_argument("--goal", metavar="EDGE=GHZ", help="search the value that puts a band edge there: --vary Ls=7:9mm --goal 'S21 -20 dB rising = 4.6 GHz'. Also centre or width. One size, or one R, L or C")
+    t.add_argument("--goal", metavar="EDGE=GHZ", action=Goals, help="search the value that puts a band edge there: --vary Ls=7:9mm --goal 'S21 -20 dB rising = 4.6 GHz'. Also centre or width. Several sizes, or R, L and C, each with its --vary; several goals with ; between them, or repeat it")
     t.add_argument("--only", metavar="NAMES", help="switch the others off")
     t.add_argument("--grid", action=argparse.BooleanOptionalAction, help="every combination of the values. Usual: one name at a time, the others as in the schematic")
     t.add_argument("--levels", metavar="DB", help="follow the edges this many dB below the best nominal value (default 3,20)")

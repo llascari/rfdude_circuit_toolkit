@@ -63,6 +63,7 @@ class Recipes(unittest.TestCase):
                             (("schematic", b), [["convert", b, "--to", "qucs"]]), (("schematic", b, "--to=ltspice"), [["convert", b, "--to=ltspice"]]),
                             (("tolerances", b, "4:8", "height=5%", "er=0.05"), [["study", b, "--band", "4:8", "--tolerance", "height=5%", "--tolerance", "er=0.05"]]),
                             (("tolerances", sonx, "er=0.05"), [["study", sonx, "--tolerance", "er=0.05"]]), (("sizes", sch, "4:8", "W1=0.8:1.2:0.1mm"), [["sweep", sch, "--band", "4:8", "--vary", "W1=0.8:1.2:0.1mm"]]),
+                            (("target", sch, "4:8", "L1=7:9mm", "W1=1:2mm", "S21 -3 centre = 5.6", "S21 -3 width = 0.4"), [["sweep", sch, "--band", "4:8", "--vary", "L1=7:9mm", "--vary", "W1=1:2mm", "--goal", "S21 -3 centre = 5.6; S21 -3 width = 0.4"]]),
                             (("target", sch, "4:8", "L1=7:9mm", "S21 -3 dB falling = 5.6", "--fleet"), [["sweep", sch, "--band", "4:8", "--vary", "L1=7:9mm", "--goal", "S21 -3 dB falling = 5.6", "--fleet"]]),
                             (("new", "x", "3.66", "0.508", "0.0037"), [["new", "x", "--er", "3.66", "--height", "0.508", "--tand", "0.0037"]])):
             with self.subTest(words):

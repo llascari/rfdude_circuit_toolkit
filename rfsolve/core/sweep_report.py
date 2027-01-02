@@ -66,7 +66,10 @@ def curves(todo, nets, what, names, s, path):
     from study import curve
     paths = list(dict.fromkeys(v[0] for v in what.values()))
     groups = swept(todo, names, s) if not s["grid"] else {}
-    if any(len(c) > 1 for _, c in todo) or not groups:
+    case = s.get("found", {}).get("case")
+    if case:
+        groups["the answer"] = [(0, "nominal")] + [(1, case)] * (case != "nominal")
+    elif any(len(c) > 1 for _, c in todo) or not groups:
         groups = {"every combination": [(i, c) for i, (c, _) in enumerate(todo)]}
     plt, fig, ax = _figure(len(paths), len(groups), figsize=(max(7, 6 * len(groups)), 4 * len(paths)), squeeze=False, sharey="row", sharex=True)
     for row, p in zip(ax, paths):
@@ -75,7 +78,7 @@ def curves(todo, nets, what, names, s, path):
                 g, y = curve(nets[case], p)
                 if case != "nominal":
                     few = len(line) <= 8 or i in (0, len(line) - 1)
-                    a.plot(g, y, color=_colour(i, len(line)), lw=1.4, label=(shown(v, s, n) if n in names else None) if few else None)
+                    a.plot(g, y, color=_colour(i, len(line)), lw=1.4, label=(shown(v, s, n) if n in names else n if n == "the answer" else None) if few else None)
             g, y = curve(nets["nominal"], p)
             a.plot(g, y, color=INK, lw=1.5, ls="--", label="nominal" + (", " + shown(names[n][1], s, n) if n in names else ""))
             a.set(ylim=(max(-60, y.min() - 5), 3), xlim=(g[0], g[-1]))
@@ -125,10 +128,11 @@ def designs(kept, names, s, title, out, source):
         link = lambda f: "[%s](<designs/%s/%s>)" % (f.name, case, f.name) if f else "-"
         o.append("| %s | %s | [designs/%s/](<designs/%s/>) | %s |" % (case, " | ".join(("**%s**" if n in c else "%s") % shown(c.get(n, names[n][1]), s, n) for n in on), case, case, " | ".join(
             link(next(iter(sorted(here.glob(title + e))), None)) for e in (*([] if source[0] == "board" else [".sch" if source[0] == "schematic" else ".FCStd"]), ".kicad_pcb", ".s[0-9]*p"))))
+    go = s.get("found", {}).get("case") or kept[-1][0]
     if source[0] == "board":
-        return o + ["", "**To go on with one:** solve it with other solvers: `rfsolve run designs/%s` in the folder of this report. To take it over, type the bold values into your schematic or board, or put them under `[parts]` in the `circuit.toml` of your design." % kept[-1][0], ""]
+        return o + ["", "**To go on with one:** solve it with other solvers: `rfsolve run designs/%s` in the folder of this report. To take it over, type the bold values into your schematic or board, or put them under `[parts]` in the `circuit.toml` of your design." % go, ""]
     return o + ["", "**To go on with one:** open its %s in %s, or its board in KiCad, or solve it with other solvers: `rfsolve run designs/%s` in the folder of this report. "
-                "To take it over into your own %s, type the bold values there." % (*source, kept[-1][0], source[0]), ""]
+                "To take it over into your own %s, type the bold values there." % (*source, go, source[0]), ""]
 
 
 def write(s, d, todo, nets, what, got, noise, names, failed, title, version, out, kept=(), source=("schematic", "Qucs-S")):
@@ -162,7 +166,7 @@ def write(s, d, todo, nets, what, got, noise, names, failed, title, version, out
         o.append("")
     both = [(c, x) for c, x in todo if len(x) > 1]
     if both:
-        o += ["## Every combination", "", "| Case | %s |" % " | ".join("%s, %s" % (r, v[4]) for r, v in what.items()), "| --- |" + " --- |" * len(what)]
+        o += ["## The steps of the search" if s.get("found") else "## Every combination", "", "| Case | %s |" % " | ".join("%s, %s" % (r, v[4]) for r, v in what.items()), "| --- |" + " --- |" * len(what)]
         o += ["| %s | %s |" % (", ".join("%s = %s" % (n, shown(v, s, n)) for n, v in x.items()) or "nominal", " | ".join("-" if got[c][r] is None else "%.4g" % got[c][r] for r in what)) for c, x in todo]
         o.append("")
     if failed:

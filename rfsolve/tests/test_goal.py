@@ -71,8 +71,8 @@ class Goal(unittest.TestCase):
     def test_what_cannot_be_searched(self):
         names = {"L": ("1", 8e-3, True), "W": ("1", 1e-3, True)}
         s = lambda vary, **k: sweep.settings(vary=vary, goal="S21 -3 = 5", **k)
-        self.assertEqual(sweep.sought(s(["L=7:9mm"]), names, None), "L")
-        for vary, more, why in ((["L=7:9mm", "W=1:2mm"], {}, "one size"), (["L=8mm"], {}, "needs a range"), (["L=7:9mm"], dict(grid=True), "without --grid")):
+        self.assertEqual([sweep.sought(s(v), names, None) for v in (["L=7:9mm"], ["L=7:9mm", "w=1:2mm"])], [["L"], ["L", "W"]])
+        for vary, more, why in ((["L=7:9mm", "W=1mm"], {}, "range for W"), (["L=7:9mm", "W=2:3mm"], {}, "W = .* outside its range"), (["L=8mm"], {}, "needs a range"), (["L=7:9mm"], dict(grid=True), "without --grid")):
             with self.assertRaisesRegex(SystemExit, why):
                 sweep.sought(s(vary, **more), names, None)
         with self.assertRaisesRegex(SystemExit, "licence"):
@@ -102,9 +102,7 @@ class Goal(unittest.TestCase):
                 todo.append((case, {} if case == "nominal" else {"L": x}))
             add("nominal", 8e-3), add("low", 7e-3), add("high", 9e-3)
             s = sweep.settings(vary=["L=7:9mm"], goal="S21 -3 dB centre = 6.4", mesh_check=False, band="2:10", points=161)
-            def more(c):
-                (_, change), = sweep.cases(c, names)[1:]
-                add("x%d" % len(todo), change["L"])
+            more = lambda case: add("x%d" % len(todo), case[1]["L"])
             said = io.StringIO()
             r = sweep.seek(s, names, todo, files, out, more, lambda *x: print(*x, file=said))
             self.assertTrue(r["found"]["reached"])
@@ -114,6 +112,112 @@ class Goal(unittest.TestCase):
             again = sweep.settings(out / "sweep.toml")                      # written before each step: nothing is lost after a stop
             self.assertEqual(again["goal"], s["goal"])
             self.assertEqual(len(sweep.values(again["sweep"]["L"]["values"])[0]), len(todo) - 1)
+
+
+class SeveralGoals(unittest.TestCase):
+    """L moves mostly the centre, W mostly the width, and each a little of the other."""
+    RANGES, NEAR = [(7e-3, 9e-3), (0.5e-3, 1.5e-3)], (8e-3, 1e-3)
+
+    @staticmethod
+    def band(x):
+        l, w = (v * 1e3 for v in x)
+        return 48 / l + 0.3 * (w - 1) - 0.1 * (l - 8) * (w - 1), 0.5 * w ** 1.4 + 0.05 * (8 - l)
+
+    def made(self, goals, f=None, ranges=None, near=None):
+        f, ranges, near = f or self.band, ranges or self.RANGES, near or self.NEAR
+        t = goal.Together(near, ranges, goals, [g * p for g, p in zip(goals, (0.001, 0.01, 0.001))], lambda i, x: MM(x))
+        ends = [tuple(v if k == i else n for k, n in enumerate(near)) for i, r in enumerate(ranges) for v in r]
+        t.got = {x: f(x) for x in [near, *ends]}
+        asked = []
+        t.search(lambda x: asked.append(x) or {x: f(x)})
+        return t, asked
+
+    def test_several_in_one_text(self):
+        self.assertEqual(goal.several("S21 -3 centre = 5; S21 -3 width = 0.4 ;"), ["S21 -3 centre = 5", "S21 -3 width = 0.4"])
+        s = sweep.settings(vary=["L=7:9mm", "W=1:2mm"], goal="S21 -3 centre = 5; S31 -10 = 4")
+        self.assertEqual((s["levels"], s["paths"], s["sweep"]["W"]["values"]), ([3, 10, 20], ["S21", "S31"], "1,2mm"))
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "sweep.toml"
+            f.write_text('[study]\ngoal = ["S21 -3 centre = 5", "S31 -10 = 4"]\n[sweep.L]\nvalues = "7:9mm"\n')
+            self.assertEqual(sweep.settings(f)["goal"], "S21 -3 centre = 5; S31 -10 = 4")
+        with self.assertRaisesRegex(SystemExit, "not understood"):
+            sweep.settings(vary=["L=7:9mm"], goal="S21 -3 centre = 5; wide")
+        import argparse
+        import main
+        p = argparse.ArgumentParser()
+        p.add_argument("--goal", action=main.Goals)
+        self.assertEqual((p.parse_args(["--goal", "a=1", "--goal", "b=2"]).goal, p.parse_args([]).goal), ("a=1; b=2", None))
+
+    def test_two_sizes_meet_two_goals(self):
+        for goals in ((6.3, 0.6), (5.7, 0.35), (6.0, 0.8)):
+            t, asked = self.made(goals)
+            self.assertTrue(t.reached(), (goals, t.got))
+            self.assertLessEqual(len(asked), 5)
+            self.assertTrue(all(lo <= v <= hi for x in asked for v, (lo, hi) in zip(x, self.RANGES)))
+            r = goal.together(t, ["L", "W"], ["centre", "width"], lambda i, v: "%.4g mm" % (1e3 * v), [0.0001, 0.05])
+            self.assertIn("meets both goals", r["lines"][0])
+            self.assertIn("less than", r["lines"][1])
+            self.assertIn("do not trust it", r["lines"][2])
+
+    def test_goals_outside_the_ranges_end_at_the_nearest_and_say_why(self):
+        t, asked = self.made((6.3, 2.0))
+        r = goal.together(t, ["L", "W"], ["centre", "width"], lambda i, v: "%.4g mm" % (1e3 * v), [None, None])
+        self.assertFalse(r["reached"])
+        self.assertAlmostEqual(r["value"][1], 1.5e-3)
+        self.assertRegex(" ".join(r["lines"]), "not reached together.*W = 1.5 mm is at the end of its range")
+
+    def test_sizes_that_do_the_same_and_too_few_sizes(self):
+        text = lambda t, n: " ".join(goal.together(t, n, ["centre", "width"], lambda i, v: "%.4g" % v, [None, None])["lines"])
+        t, _ = self.made((6.3, 0.4), lambda x: (48e-3 / (x[0] + x[1] - 1e-3), 4e-3 / (x[0] + x[1] - 1e-3)))
+        self.assertIn("nearly the same way", text(t, ["L", "W"]))
+        t, _ = self.made((6.3, 0.9), lambda x: self.band((x[0], 1e-3)), self.RANGES[:1], self.NEAR[:1])
+        self.assertIn("fewer sizes than goals", text(t, ["L"]))
+
+    def test_one_goal_with_two_sizes_changes_as_little_as_it_can(self):
+        t, _ = self.made((6.1,), lambda x: self.band(x)[:1])
+        self.assertTrue(t.reached())
+        self.assertLess(abs(t.best()[1] - 1e-3), 0.3e-3)
+
+    def test_a_lost_edge_and_a_board_that_cannot_be_drawn(self):
+        def f(x):                                                           # the far corner has no board, and the end of W no edge
+            return (None, None) if x[1] < 0.6e-3 or x[0] < 7.2e-3 and x[1] > 1.3e-3 else self.band(x)
+        t, asked = self.made((6.6, 0.8), f)
+        self.assertIn((8e-3, 0.75e-3), asked)                               # half way to the end that was lost
+        self.assertTrue(t.reached(), t.got)
+
+    def test_an_edge_that_leaves_the_band_is_the_reason_and_the_search_gives_up_soon(self):
+        t, asked = self.made((6.8, 2.0), lambda x: (None, None) if x[0] < 7.4e-3 else self.band(x))
+        r = goal.together(t, ["L", "W"], ["centre", "width"], lambda i, v: "%.4g mm" % (1e3 * v), [None, None])
+        self.assertFalse(r["reached"])
+        self.assertLessEqual(len(asked), 6)
+        self.assertIn("L below 7.5 mm was not searched", " ".join(r["lines"]))
+
+    def test_the_whole_way_with_a_made_up_solver(self):
+        import skrf
+        f = np.linspace(2, 10, 401)
+        names = {"L": ("8", 8e-3, True), "W": ("1", 1e-3, True)}
+        with tempfile.TemporaryDirectory() as t:
+            out, files, todo = Path(t), {}, []
+            def add(case):
+                x = tuple(case[1].get(n, v[1]) for n, v in names.items())
+                mid, wide = self.band(x)
+                s = np.zeros((401, 2, 2), complex)
+                s[:, 1, 0] = s[:, 0, 1] = 1 / (1 + 1j * (f - mid) / (wide / 2))
+                skrf.Network(f=f, s=s, f_unit="GHz").write_touchstone(str(out / ("case%d" % len(todo))))
+                files[case[0]] = out / ("case%d.s2p" % len(todo))
+                todo.append(case)
+            s = sweep.settings(vary=["L=7:9mm", "W=0.5:1.5mm"], goal="S21 -3 dB centre = 6.3; S21 -3 width = 0.6", mesh_check=False, band="2:10", points=401)
+            for case in sweep.cases(s, names):
+                add(case)
+            said = io.StringIO()
+            r = sweep.seek_together(s, names, todo, files, add, lambda *x: print(*x, file=said))["found"]
+            self.assertTrue(r["reached"], said.getvalue())
+            self.assertRegex(r["case"], r"^L-7\.\d+_W-1\.\d+$")
+            self.assertLessEqual(len(todo), 10)
+            self.assertIn("meets both goals", said.getvalue())
+            self.assertEqual(sweep.settings(None, vary=["L=7:9mm"], goal=s["goal"])["goal"], s["goal"])
+            with self.assertRaisesRegex(SystemExit, "mean the same"):
+                sweep.seek_together(dict(s, goal="S21 -3 centre = 6; S21 -3 centre = 6.1"), names, todo, files, add, str)
 
 
 if __name__ == "__main__":

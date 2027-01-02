@@ -135,11 +135,12 @@ def settings(file=None, vary=None, only=None, grid=None, board=None, **typed):
     own = dict(t.get("study", {}))
     wanted = typed.get("goal") or own.get("goal")
     if wanted:
-        path, level, *_ = goal.read(wanted)
+        own["goal"] = wanted = wanted if isinstance(wanted, str) else "; ".join(wanted)
+        goals = [goal.read(x) for x in goal.several(wanted)]
         for v in sweep.values():
             v["values"] = goal.ends(v["values"])
-        own["levels"] = sorted({*(typed.pop("levels", None) or own.get("levels") or study.KEYS["levels"]), level})
-        own["paths"] = list(dict.fromkeys([*(typed.pop("paths", None) or own.get("paths") or []), path]))
+        own["levels"] = sorted({*(typed.pop("levels", None) or own.get("levels") or study.KEYS["levels"]), *(g[1] for g in goals)})
+        own["paths"] = list(dict.fromkeys([*(typed.pop("paths", None) or own.get("paths") or []), *(g[0] for g in goals)]))
     s = study.settings(None, **{**{k: v for k, v in own.items() if k != "grid"}, **{k: v for k, v in typed.items() if v is not None}})
     s.update(limits=study.checked_limits(t.get("limits", [])), sweep=sweep, board={**t.get("board", {}), **{k: v for k, v in (board or {}).items() if v is not None}}, grid=bool(own.get("grid", False) if grid is None else grid))
     for n, v in sweep.items():
@@ -185,10 +186,14 @@ def cases(s, names, word="schematic"):
     sets = [c for c in sets if c]
     if len(sets) > MOST:
         raise SystemExit("%d cases are too many (at most %d). Take a larger step." % (len(sets), MOST))
+    return [("nominal", {})] + [(tag(c, names), c) for c in sets]
+
+
+def tag(c, names):
+    """The name of a case."""
     def one(n, x):
         return Path(x.label).stem if isinstance(x, Choice) else formulas.scaled(x, part_values.NAMES[names[n][3] or "R"], 6).replace(" ", "")
-    tag = lambda c: "_".join("%s-%s" % (n, re.sub(r"[^\w.+-]", "_", one(n, x)) if part(names, n) else ("%.6g" % (x * 1e3 if names[n][2] else x)).replace("-", "m")) for n, x in c.items())
-    return [("nominal", {})] + [(tag(c), c) for c in sets]
+    return "_".join("%s-%s" % (n, re.sub(r"[^\w.+-]", "_", one(n, x)) if part(names, n) else ("%.6g" % (x * 1e3 if names[n][2] else x)).replace("-", "m")) for n, x in c.items())
 
 
 def boards(sch, todo, out, tell=print, model=None):
@@ -297,35 +302,87 @@ def measured(nets, todo, what, names, s):
     got = {"nominal": study.measure(nets["nominal"], what)}
     if s["grid"]:
         return {n: study.measure(x, what) for n, x in nets.items()}
+    seen = [({}, what)]
     for n in dict.fromkeys(k for _, c in todo for k in c):
         line = sorted(((c[n], case) for case, c in todo if list(c) == [n] and case in nets), key=lambda v: v[0])
         for way in ([v for v in line if v[0] > names[n][1]], [v for v in reversed(line) if v[0] < names[n][1]]):
             now = what
             for _, case in way:
                 got[case], now = study.track(nets[case], now)
+                seen.append((dict(todo)[case], now))
+    for case, c in todo:                                                    # combinations of a search: from the nearest case before it
+        if len(c) > 1 and case in nets:
+            wide = lambda n: max(abs(x[n] - names[n][1]) for _, x in todo if n in x)
+            far = lambda o: sum(((c.get(n, names[n][1]) - o.get(n, names[n][1])) / wide(n)) ** 2 for n in {*c, *o})
+            got[case], now = study.track(nets[case], min(seen, key=lambda v: far(v[0]))[1])
+            seen.append((c, now))
     return got
 
 
 def sought(s, names, native):
-    """Can a goal be searched with these settings? Returns the name of the size."""
+    """Can a goal be searched with these settings? Returns the names of the sizes."""
     on = [next(k for k in names if k.lower() == n.lower()) for n, v in s["sweep"].items() if v["on"]]
     if native:
         raise SystemExit("--goal does not work with a Sonnet project: each step would need Sonnet and its licence. Use --vary with several values, and read the size from the report.")
-    if len(on) != 1 or s["grid"]:
-        raise SystemExit("--goal searches one size or part, without --grid. Now: %s. Choose one with --only %s" % (", ".join(on), on[0]))
-    v, unit = values(next(v["values"] for v in s["sweep"].values() if v["on"]), on[0])
-    if unit == "file":
-        raise SystemExit("--goal needs a range of numbers for %s, for example %s=3.3:4.7pF, and no files" % (on[0], on[0]))
-    if max(v) <= min(v):
-        raise SystemExit("--goal needs a range for %s, for example --vary %s=7:9mm" % (on[0], on[0]))
-    return on[0]
+    if s["grid"]:
+        raise SystemExit("--goal searches by itself, without --grid")
+    for n, text in zip(on, (v["values"] for v in s["sweep"].values() if v["on"])):
+        v, unit = values(text, n)
+        if unit == "file":
+            raise SystemExit("--goal needs a range of numbers for %s, for example %s=3.3:4.7pF, and no files" % (n, n))
+        if max(v) <= min(v):
+            raise SystemExit("--goal needs a range for %s, for example --vary %s=7:9mm" % (n, n))
+        if (len(on) > 1 or len(goal.several(s["goal"])) > 1) and not min(v) <= names[n][1] <= max(v):
+            import sweep_report
+            raise SystemExit("--goal with several sizes or goals begins at the design as it is, and %s = %s is outside its range. Take a range with it inside" % (n, sweep_report.shown(names[n][1], s, n)))
+    return on
+
+
+def seek_together(s, names, todo, files, more, tell):
+    """Solve combinations of several sizes until all goals are met. Returns the settings with the answer in s["found"]."""
+    import skrf
+    import sweep_report
+    on = sought(s, names, None)
+    nets = lambda: {c: skrf.Network(str(f)) for c, f in files.items()}
+    now, near = nets(), tuple(names[n][1] for n in on)
+    what = study.looked_for(now["nominal"], s)
+    texts = goal.several(s["goal"])
+    edges, goals = [goal.edge(x, what) for x in texts], [goal.read(x)[3] for x in texts]
+    if len(set(edges)) < len(edges):
+        raise SystemExit("--goal: two goals mean the same result, “%s”. Add rising, falling, centre or width" % next(e for e in edges if edges.count(e) > 1))
+    ranges = [(min(v), max(v)) for v in (values(next(v["values"] for k, v in s["sweep"].items() if k.lower() == n.lower()), n)[0] for n in on)]
+    t = goal.Together(near, ranges, goals, [g * goal.WITHIN[what[e][1]] for g, e in zip(goals, edges)], lambda i, x: goal.rounded(x, True, names[on[i]][2] and not part(names, on[i])))
+    shown = lambda i, x: sweep_report.shown(x, s, on[i])
+    said = lambda x, y: tell("  %s: %s" % (", ".join("%s = %s" % (n, shown(i, v)) for i, (n, v) in enumerate(zip(on, x))), ", ".join("%.5g GHz" % v if v is not None else "no such edge" for v in y)))
+    tell("Goals: %s. Searched: %s" % (", ".join("%s at %.5g GHz" % v for v in zip(edges, goals)), ", ".join(on)))
+    point = lambda c: tuple(c.get(n, x) for n, x in zip(on, near))
+
+    def at():
+        x = nets()
+        res = measured({c: v for c, v in x.items() if c != "mesh"}, [c for c in todo if c[0] in x], what, names, s)
+        return {point(c): tuple(res[case][e] if case in res else None for e in edges) for case, c in todo}
+
+    def one(x):
+        c = {n: v for n, v, o in zip(on, x, near) if v != o}
+        more((tag(c, names), c))
+        return at()
+    t.got = at()
+    for x in t.got:
+        said(x, t.got[x])
+    t.search(one, said)
+    m = study.measure(nets()["mesh"], what) if "mesh" in files else {}
+    r = goal.together(t, on, edges, shown, [None if m.get(e) is None else abs(m[e] - y) for e, y in zip(edges, t.got[near])])
+    s = dict(s, found=dict(r, case=next(case for case, c in todo if point(c) == r["value"])))
+    for x in r["lines"]:
+        tell(x.replace("**", ""))
+    return s
 
 
 def seek(s, names, todo, files, out, more, tell):
     """Solve more values of the one size until the edge is where --goal wants it. Returns the settings with all values that were tried, and the answer in s["found"]."""
     import skrf
     import sweep_report
-    n = sought(s, names, None)
+    n, = sought(s, names, None)
     key = next(k for k, v in s["sweep"].items() if v["on"])
     unit, near = values(s["sweep"][key]["values"], n)[1], names[n][1]
     nets = lambda: {c: skrf.Network(str(f)) for c, f in files.items()}
@@ -350,7 +407,7 @@ def seek(s, names, todo, files, out, more, tell):
     def one(x):
         tried.add(x)
         (out / "sweep.toml").write_text(as_toml(listed(tried)), encoding="utf-8")       # for the browser, and to go on after a stop
-        more(listed([x]))
+        more(cases(listed([x]), names)[-1])
         return at()
     goal.search(one, got, want, want * goal.WITHIN[what[name][1]], near, lambda x: goal.rounded(x, True, names[n][2] and not part(names, n)),
                 lambda x, f: tell("  %s = %s: %s" % (n, sweep_report.shown(x, s, n), "%.5g GHz" % f if f is not None else "no such edge")))
@@ -425,9 +482,8 @@ def run(a, s, sch, out, version, tell=print, rough=None, base=None):
         todo_ok.append(("mesh", {}))
     files, not_solved = study.solve(s, todo_ok, d.model, d, out, version, a, tell, texts)
     if s.get("goal") and "nominal" in files and not getattr(a, "so_far", False):
-        def more(c):
+        def more(case):
             """Draw and solve one more case. Returns its name."""
-            case = cases(c, names, word)[-1]
             new, bad, whose = drawn_with_parts(sch, [case], names, out, tell, model, base)
             failed.update(bad)
             todo.append(case)
@@ -442,7 +498,8 @@ def run(a, s, sch, out, version, tell=print, rough=None, base=None):
                     files.update(found)
                     not_solved.update(lost)
             return case[0]
-        s = seek(s, names, todo, files, out, more, tell)
+        several = len(sought(s, names, native)) > 1 or len(goal.several(s["goal"])) > 1
+        s = seek_together(s, names, todo, files, more, tell) if several else seek(s, names, todo, files, out, more, tell)
         sweep_report.geometry([c for c in todo if c[0] in drawn], drawn, names, sch.stem, out / "geometry.png", s)
     version = study.made_by(files, s["solver"], version)
     d.warnings += study.own_mesh(files, s["solver"])
@@ -475,5 +532,5 @@ def _report(s, sch, todo, todo_ok, d, drawn, names, files, failed, out, version,
     if failed and not so_far:
         raise SystemExit("NOT EVERY CASE has a result: %d of %d are missing." % (len(failed), len(todo)))
     if s.get("found") and not s["found"]["reached"]:
-        raise SystemExit("THE GOAL IS NOT REACHED.")
+        raise SystemExit("THE GOAL IS NOT REACHED." if len(goal.several(s["goal"])) == 1 else "NOT ALL GOALS ARE REACHED.")
     return report

@@ -63,7 +63,7 @@ The browser opens with **Browse** in the start window, with **Browse the cases**
 | take designs from one program to another | `rf-window` | [`rfsolve convert`](#translate-designs) |
 | know what the tolerances of the board maker do, and the yield | `rf-tolerances --window` | [`rfsolve study`](#tolerances-and-yield) |
 | try other sizes of a Qucs-S schematic or a FreeCAD model | `rf-sizes --window` | [`rfsolve sweep`](#other-sizes-of-a-schematic) |
-| find the size that puts a band edge where I want it | `rf-target --window` | [`rfsolve sweep --goal`](howto.md#find-the-size-for-a-wanted-band-edge) |
+| find the size, or sizes, that put band edges where I want them | `rf-target --window` | [`rfsolve sweep --goal`](howto.md#find-the-size-for-a-wanted-band-edge) |
 | get the whole job as a Python script | `rf-script` | [`rfsolve script`](howto.md#the-whole-job-as-a-python-script) |
 | look through the cases of a run | `rf-browse` | [`rfsolve browse`](howto.md#follow-a-run-and-look-through-its-cases) |
 | draw a new board | KiCad | [`rfsolve new`](#solve-a-board) |

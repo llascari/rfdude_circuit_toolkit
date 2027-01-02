@@ -37,6 +37,7 @@ class Ask:
     example: str = ""
     option: str = ""                                            # the option of rfsolve that gives the same
     many: bool = False                                          # several words
+    join: str = " "                                             # what stands between them
     word: bool = True                                           # may stand on the command line as a bare word; else only as its option
     needed: Callable = lambda g: True                           # with what is known so far
     choices: tuple = ()                                         # formats: the form has a box to tick for each, and not a field for words
@@ -165,8 +166,8 @@ RECIPES = {
                     (DESIGN, THE_BAND, Ask("vary", "Sizes or parts to try, NAME=START:STOP:STEP or NAME=A,B,C with a unit", r"[^\W\d]\w*=\S+", example="W1=0.8:1.2:0.1mm", option="--vary", many=True, needed=lambda g: not (Path(g.get("file", "")) / "sweep.toml").exists())),
                     lambda g: [["sweep", g["file"], *band(g), *split("vary", "--vary")(g)]], "sweep", (".sch", ".FCStd", ".sonx", ".kicad_pcb")),
     "target": Recipe("Search the size, or the value of an R, L or C, that puts a band edge where you want it",
-                     (DESIGN, THE_BAND, Ask("vary", "One size or part and the range it may have, NAME=FROM:TO with a unit", r"[^\W\d]\w*=[-+\d.eE]+[a-zA-Zµ]*:[-+\d.eE]+[a-zA-Zµ]*", example="L1=7:9mm", option="--vary"),
-                      Ask("goal", "The edge and its frequency in GHz: dB below the best value, then rising, falling, centre or width", r"[sS]\d\d.*=.*\d.*", example="S21 -3 dB falling = 5.6", option="--goal")),
+                     (DESIGN, THE_BAND, Ask("vary", "Sizes or parts and the range that each may have, NAME=FROM:TO with a unit", r"[^\W\d]\w*=[-+\d.eE]+[a-zA-Zµ]*:[-+\d.eE]+[a-zA-Zµ]*", example="L1=7:9mm", option="--vary", many=True),
+                      Ask("goal", "The edge and its frequency in GHz: dB below the best value, then rising, falling, centre or width. Several with ; between them", r"\s*[sS]\d\d[^;=]*=[^;=]*\d[^;=]*", example="S21 -3 dB falling = 5.6", option="--goal", many=True, join="; ")),
                      lambda g: [["sweep", g["file"], *band(g), *split("vary", "--vary")(g), *(["--goal", g["goal"]] if g.get("goal") else [])]], "form", (".sch", ".FCStd", ".kicad_pcb")),
     "script": Recipe("The whole job as a Python script, to learn from and to change. It is only written, not started",
                      (DESIGN, Ask("steps", "Steps: " + ", ".join(STEPS), "(%s)(,(%s))*" % (("|".join(STEPS),) * 2), usual="look,solve", option="--steps", choices=tuple(STEPS)),
@@ -211,7 +212,7 @@ def wrong(r, a, value, g):
             return "%s: a board without R, L or C has nothing with a name that could get other values. Sizes need a schematic or a FreeCAD model" % f.name
         if not r.takes and not table.kind(f):
             return "%s is no design that can be read. Known files: rfsolve formats. Gerber, GDSII, STEP, SVG and PDF need one step before: docs/other-formats.md" % f.name
-    elif not all(re.fullmatch(a.pattern, v) for v in (value.split() if a.many else [value])):
+    elif not all(re.fullmatch(a.pattern, v) for v in (value.split(a.join.strip() or None) if a.many else [value])):
         return "%s does not fit here. %s%s" % (value, a.text, ", for example " + (a.example or a.usual) if a.example or a.usual else "")
     elif a.key == "band" and not 0 < (ends := [float(x) if x.count(".") < 2 and x != "." else 0 for x in value.split(":")])[0] < ends[1]:
         return "%s: the band goes from a lower to a higher frequency in GHz, for example %s" % (value, a.example)
@@ -228,7 +229,7 @@ def typed(name, words):
         a = next((a for a in r.asks if a.word and (a.key not in g or a.many) and re.fullmatch(a.pattern, w) and not (a.key == "file" and re.fullmatch(BAND, w) and not Path(w).exists())), None)
         if not a:
             raise SystemExit("rf-%s: what is %s? Help: rf-%s --help" % (name, w, name))
-        g[a.key] = "%s %s" % (g[a.key], w) if a.key in g else w
+        g[a.key] = g[a.key] + a.join + w if a.key in g else w
     return g, extra
 
 
