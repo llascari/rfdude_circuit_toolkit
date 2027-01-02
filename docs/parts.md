@@ -8,6 +8,7 @@ Words: [port across a part, co-simulation](../GLOSSARY.md#ports-and-results).
 | to use the file of a maker for a capacitor | [In four steps](#a-makers-file-in-four-steps) |
 | to know what the file replaces and what it does not | [What is replaced](#what-is-replaced-and-what-stays) |
 | to know which files are good | [Which files](#which-files-can-be-used) |
+| to see it in a schematic, tune by hand, or add a diode with bias | [The copper as a block](#the-copper-as-a-block-in-a-schematic) |
 | to use an amplifier or a filter module | [Not possible yet](#parts-with-more-than-two-pads) |
 | to know how far to trust it | [Checks](#how-it-was-checked), [limits](#what-is-not-in-the-result) |
 
@@ -108,6 +109,44 @@ A file holds all that lay between the calibration planes of the maker. Look at t
 To check a board with files by another method, give the parts values that are close, `--part C1=3.6pF`, and run `rf-compare`: that checks the copper, and the files are then the only thing that one solver alone has.
 A [translation](translate.md) to another program writes the value of the part and says so; a part with a file and no value that can be read is left out, with a message.
 
+## The copper as a block in a schematic
+
+```bash
+rf-solve my_filter.kicad_pcb 0.1:4 --sheet
+```
+
+A second way to look at the same thing, for debugging, for tuning by hand and for what belongs in a circuit simulator. It separates the two halves: **the block changes when the metal changes, and all the rest is circuit.** In the results folder, under `block/`:
+
+```text
+P1 ---|1           3|--- C1 --- ground
+      |  copper.s5p 4|--- L1 --- ground
+P2 ---|2           5|--- L2 --- ground
+```
+
+| File | What it is |
+| --- | --- |
+| `my_filter_block.sch` | for Qucs-S: the solved copper as one block with N ports, and every part connected to it |
+| `circuitrf/` | the same for circuitRF: open the folder as a workspace, cell `my_filter_block` |
+| `my_filter.sch`, and the cell `my_filter` | beside them, the usual schematic of the board, with a [circuit model for each line](../rfsolve/README.md#a-schematic-from-a-layout). Simulate both: the difference is what the field solver knows and the models do not, and the packages of the parts, which this one leaves out |
+| `copper.sNp` | the block. Its first line names the ports |
+
+- **What looks odd and is right:** each part goes from its pin to ground, also one that is in series on the board. The port of the block lies between the two pads already, so "ground" is only the second pad here.
+- **The sheets are yours.** They are written once. A later run of the board, with or without `--sheet`, renews only `copper.sNp`, so what you tuned or added stays. It says which parts have another value on the board than when the sheets were made. When parts were added or left out on the board, nothing is renewed and a message says so: rename the folder `block`, and run with `--sheet` again.
+- **The usual schematic is a proposal made once.** It does not follow the board when that changes.
+- **The check:** when the sheets are made, both programs calculate the block, if they are on the computer, and the output says how far they are from `rfsolve`.
+- **Inductance and loss of the package** are parts of their own, `C1_L` and `C1_R`. Set them to what you know.
+
+### Bias, diodes and other nonlinear parts
+
+They need the block at direct current too, which no field solver gives here. But copper at direct current is only connections: which pads and ports lie on the same piece, and which piece has a hole to ground. From that the row at 0 Hz in `copper.sNp` is calculated, exactly and without loss. So it is not extrapolated, and also right when the band begins at several GHz.
+
+| | The row at 0 Hz |
+| --- | --- |
+| circuitRF 1.11.10 | used for the operating point. Checked with a diode biased through the block |
+| Qucs 26.2.0 | **not used:** it takes the block as open at direct current, whatever the file says. Use its sheet for S-parameters only, or bring the bias in beside the block |
+
+Between 0 Hz and your lowest frequency each program draws its own line. Begin the band low, for example at 0.05 GHz, when that matters. A part from a file gets its row at 0 Hz from its kind: a capacitor is open, an inductor a short. A file for a part of another kind, such as a diode, has none.
+
 ## Parts with more than two pads
 
 An amplifier, a transistor or a filter module works on the same principle, and **is not possible yet**. Its port lies from a pad to ground and not between two pads, which also brings the way to ground into the result. Three things have to be said for each part, and a file says none of them:
@@ -116,7 +155,7 @@ An amplifier, a transistor or a filter module works on the same principle, and *
 - where its ground is: the pads and vias that carry it;
 - at which plane its maker measured: the edge of the pad, or its middle.
 
-Until then: put ports P1, P2 and so on where the part sits, solve the copper, and join the two files in a circuit simulator, as [`uhf-pin-filter`](../circuits/uhf-pin-filter/README.md) does it.
+Until then: put ports P1, P2 and so on where the part sits, solve the copper, and join the two files in a circuit simulator.
 
 ## How it was checked
 
@@ -131,6 +170,8 @@ On [`lc-lowpass`](../circuits/lc-lowpass/README.md) with mom25d 0.3.1, on 2027-0
 | C1 = 4.7 pF: mom25d with the part added, against EMerge 3.1.0 with the part in the field, 21 frequencies | 0.077 | 0.052 |
 | For scale: what the change from 3.6 to 4.7 pF itself does | 0.33 | 0.032 |
 
+- **The block sheets**, \|dS\| between each program and the sum that `rfsolve` makes, on this board with C1 from a file: 0.00005 in Qucs 26.2.0, 0.0000015 in circuitRF 1.11.10. The tests do it for blocks with 2 to 12 ports.
+- **Bias through the block** in circuitRF: 5 V over 50 ohm at P1, a diode from P2 to ground. \|S21\| at 0.1 GHz is 0.017 (linear, no unit), and 0.017 with plain inductors in place of the block; with the supply at 0 V both give 0.66.
 - The file was calculated from R, L and C, with 0.05 pF from each pad to ground, which was found and left out as it should be. **No file of a maker and no measured board has been compared yet.** If you have both for one board: [what helps](ideas.md#measured-data).
 - The 0.0013 on an open board comes from the [impedance of the port lines](solver-notes.md#traps), not from the parts.
 - Adding the parts takes about a millisecond.
@@ -150,19 +191,7 @@ The [first new thing of 0.2.0](ideas.md#next-in-this-order), chosen by the maint
    ```
 
 4. **A table of the parts in the browser:** type a value, and the curves follow.
-5. **The copper as a block in a schematic, made automatically** (the maintainer's idea of 2027-01-01; a second way, for debugging and for work in a circuit simulator, not the usual one). Beside the result, a sheet for circuitRF and Qucs-S: one block with N ports for the solved copper (`copper.sNp`), and every part connected to it.
-
-   ```text
-   P1 ---|1           3|--- C1 --- ground
-         |  copper.s5p 4|--- L1 --- ground
-   P2 ---|2           5|--- L2 --- ground
-   ```
-
-   - **What it makes clear:** the block changes when the metal changes, and the rest is circuit: tuning parts, switching banks, diodes and other nonlinear parts.
-   - **What looks odd and is right:** each part goes from its pin to ground, also one that is in series on the board. The port of the block lies between the two pads already, so "ground" in the sheet is only the second pad.
-   - **The check:** the sheet must give the same S-parameters as `rf-solve`, by another program.
-   - **To find out first:** the block has no values at direct current, which a nonlinear simulation needs for its operating point.
-   - The sheet is made by hand for `uhf-pin-filter` today. Its own script goes when mom25d needs [fewer cells](ideas.md#next-in-this-order) for that board.
+5. **Done, 2027-01-01. The copper as a block in a schematic** (the maintainer's idea): [how](#the-copper-as-a-block-in-a-schematic). The bench of `uhf-pin-filter` stays as it is: mom25d needs [fewer cells](ideas.md#next-in-this-order) for that board first.
 
 Proposed on the same day, and not decided:
 

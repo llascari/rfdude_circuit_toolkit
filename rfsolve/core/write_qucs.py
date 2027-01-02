@@ -13,8 +13,9 @@ from pathlib import Path
 from urllib.parse import quote
 
 import devices
+from formats.records import FROM_LAYOUT
 from wiring import Wiring
-from formulas import number
+from formulas import number, scaled
 from schematic import IDEAL, NO_MODEL, NONE, PREFIX, Boxes, Drawing, Values, box_shape, in_air, one_dielectric, same_nets
 
 SCALE, GRID = 0.18, 10                                      # px for one unit of a Genesys drawing: its pins then fall on the grid of Qucs
@@ -85,6 +86,8 @@ def write(sch, path, steps=3):
     board, more = one_dielectric(sch.board or NONE, "Qucs-S")            # a circuit of R, L and C only has none
     diel, substrate = board.under, board.formulas
     d, val, comps, expect = Drawing(sch, SCALE, GRID), Values(sch.formulas, TAKEN), [], {}
+    if sch.source == FROM_LAYOUT:                                           # nobody typed these values
+        val.scaled = lambda v, kind: scaled(v, {"R": "Ohm", "L": "H", "C": "F"}[kind])
     boxes, told, remarks = Boxes(), [], []
     notes = d.notes
     notes += more
@@ -138,7 +141,7 @@ def write(sch, path, steps=3):
             notes += said
             continue
         up = deg % 180 == 90
-        text = "15 -26" if up else "-26 15"
+        text = ("34 -13" if kind == "MVH" else "15 -26") if up else "-26 15"
         v = {k: val.get(*own) for k, own in p.sizes.items()}
         q = {k: '"%s" 1' % x for k, x in v.items()}
         if kind == "MTAPER":                                            # Qucs has no taper: three lines, each as wide as the taper in its middle

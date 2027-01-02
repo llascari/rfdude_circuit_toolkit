@@ -13,7 +13,7 @@ Work to pick up later, for us or for anybody who wants to help: [how to contribu
 
 Chosen by the maintainer on 2027-01-01 for 0.2.0. All else on this page waits.
 
-1. **Parts after the field solver:** change a value, or take a maker's file, without solving again. [What works and the steps](parts.md#steps); 1 and 2 of 5 are built.
+1. **Parts after the field solver:** change a value, or take a maker's file, without solving again. [What works and the steps](parts.md#steps); 1, 2 and 5 of 5 are built.
 2. **Small cells only where they are needed** in mom25d. [Why](#edges-on-the-grid-of-mom25d).
 3. **Sweeps without small jumps:** one grid that follows the size that changes. [Why](#edges-on-the-grid-of-mom25d).
 

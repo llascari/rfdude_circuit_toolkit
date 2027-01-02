@@ -164,3 +164,9 @@ def with_numbers(text, given=None):
             return p[0] if v is None else '"%.9g"' % v if m[1] == "SUBST" and i in (0, 3, 4) else '"%.9g mm"' % (v * 1e3)      # er, tan d and rho are no lengths
         return re.sub(PROPERTY, one, m[0])
     return COMPONENT.sub(line, text) if names else text
+
+
+def scaled(v, unit, digits=9):
+    """A positive value for people: 8.2 nH."""
+    p, factor = next(((p, 10.0 ** e) for p, e in (("G", 9), ("M", 6), ("k", 3), ("", 0), ("m", -3), ("u", -6), ("n", -9), ("p", -12)) if v >= 10.0 ** e * 0.9999999), ("f", 1e-15))
+    return "%.*g %s%s" % (digits, v / factor, p, unit)

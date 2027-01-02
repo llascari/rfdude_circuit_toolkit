@@ -6,6 +6,8 @@ What changed for the user, newest first. The rules for versions: [docs/releases.
 
 - **Another value for a part, at once:** `rf-solve my_filter.kicad_pcb --part C1=4.7pF`. mom25d solves the copper once, keeps it beside the result, and adds the parts afterwards, so a new value takes no new solution. `open`, `short`, and another kind of part (`C1=10ohm`) work too. EMerge and openEMS take the same option and solve again. [How](docs/howto.md#try-other-values-of-the-parts).
 - **The S-parameter file of a maker in place of a value:** `--part C1=c_maker.s2p`, or a field `S-parameters` on the part in KiCad. `.s1p` and `.s2p`, for parts with two pads, with mom25d; the other solvers are skipped with the reason. [Step by step, and what is left out](docs/parts.md).
+- **The solved copper as one block in a schematic:** `rf-solve my_filter.kicad_pcb --sheet` writes sheets for Qucs-S and circuitRF with every part connected to the block, and beside them the usual schematic with circuit models. They are yours to change: later runs renew only the copper. In circuitRF a bias can go through the block, for diodes. [How](docs/parts.md#the-copper-as-a-block-in-a-schematic).
+- A schematic made from a layout shows `8.2 nH` in Qucs-S and circuitRF, and no longer `8.2e-09`.
 - The report lists the parts with the values or files that the solvers got.
 - A translation of a KiCad board names each part with two pads and no value of R, L or C, and leaves it out.
 - **Corrected:** a part with two pads and no value of R, L or C, such as a diode, was a short circuit in mom25d. It is open now, as in EMerge and openEMS, and a warning names it. `--part D1=0.3pF` gives it a value.

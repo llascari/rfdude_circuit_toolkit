@@ -656,6 +656,8 @@ The two computers are not the same speed: 4 threads took 2369 s on the first and
 - **circuitRF** opens its window for unknown options such as `--help`. It also updates itself when its window was used, even with a
   `no-auto-update` file beside it. That is no fault: the new version stays, and the results name it.
 - **Different computers give the same answer:** mom25d on three machines differed by less than 1e-8.
+- **Qucs does not read an S-parameter file at direct current.** The setting `duringDC` of an `SPfile` offers open, short and so on, but also with a row at 0 Hz in the file no current went through the block (26.2.0, 2027-01-01). circuitRF 1.11.10 takes that row
+  for the operating point, and the lowest frequency, with a message, when there is none.
 - **mom25d finds the impedance of a port line in two ways.** With ports at the ends of lines only, from the potential of the line; with a port inside the board too (`add_gap_port`), from reciprocity with that port. On
   [`lc-lowpass`](../circuits/lc-lowpass/README.md) at 0.1 GHz that gave 50.00 and 50.35 ohm (0.3.1, 2027-01-01), which changes S by \|dS\| 0.001 to 0.002 (linear, no unit). So a board whose parts are added after the field solver differs that much from one
   with the parts in the field (`add_lumped`). In a metal box, where no line is fitted, both agree within 0.0001. Which of the two impedances is nearer to the truth was not looked into.

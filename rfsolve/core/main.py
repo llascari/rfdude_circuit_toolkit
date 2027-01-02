@@ -329,6 +329,11 @@ def cmd_run(a):
     how = dict(band=a.band, points=a.points, quality=a.quality, known=list(SOLVERS), failed=failed, part=values, no_parts=a.no_parts)
     (out / "run.json").write_text(json.dumps(how, indent=1))                    # for `compare` later
     compare(d, out, "%s, %s GHz" % (src.stem, a.band), a.baseline, a.reference or [], failed, src.with_suffix(".sch"), getattr(a, "measured", False), how, getattr(a, "sheets", None) or sheets(src.parent, {"board": src.name}), getattr(a, "about", None))
+    if "mom25d" in names and "mom25d" not in failed:
+        import block_sheet
+        block_sheet.after_run(d, out, src.stem, getattr(a, "sheet", False))
+    elif getattr(a, "sheet", False):
+        print("NOTE: --sheet needs a result of mom25d. No sheet was made.")
     opened(a, out / "report.pdf", out / "report.md")
     broken = [n for n, why in failed.items() if "skipped: " not in why]           # a solver that cannot take this board is no failure
     if broken:
@@ -854,6 +859,7 @@ def parser():
     p.add_argument("--box", action="store_true", help="in the metal box of circuit.toml, with the solvers that can: " + ", ".join(BOXED))
     p.add_argument("--no-parts", action="store_true", help="leave R, L and C out, so that every solver can solve the copper alone")
     p.add_argument("--part", action="append", metavar="NAME=VALUE", help="another value for a part than the board has: C1=4.7pF, L2=8.2nH, R3=50ohm, R3=open, L2=short, or the S-parameter file of its maker, C1=maker_file.s2p (mom25d only). Repeat it. mom25d does not solve the copper again for it")
+    p.add_argument("--sheet", action="store_true", help="also schematics for Qucs-S and circuitRF: the solved copper as one block with every part connected to it, and the board with circuit models for its lines. Later runs renew only the copper in them")
     p.add_argument("--close-gaps", type=float, default=0.0, metavar="MM", help="where copper should touch and does not, add copper across gaps up to this, only in the copy that is solved: 0.05")
     p.add_argument("--allow-gaps", action="store_true", help="solve the board as drawn, although a part or port is not connected")
     p.add_argument("--redraw", action="store_true", help="make the board again from the schematic")

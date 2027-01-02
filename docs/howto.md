@@ -6,7 +6,7 @@ Short answers, each with a command and a link to the details. Windows, step by s
 
 **Get a design in:** [KiCad](#a-kicad-board) · [Gerber](#gerber-files) · [FreeCAD](#a-freecad-model-also-with-other-sizes) · [DXF, SVG, PDF](#a-drawing-dxf-svg-or-pdf) · [STEP, GDSII](#step-or-gdsii) · [Altium, Eagle and others](#a-board-of-altium-eagle-or-another-program) · [Sonnet, Genesys, Qucs-S, circuitRF, LTspice](#a-design-of-another-rf-program)
 
-**Solve and understand:** [first look](#solve-a-board-for-the-first-time) · [which solver](#choose-a-solver) · [is it right?](#know-whether-a-result-is-right) · [solver or circuit model](#know-whether-a-circuit-simulator-is-enough) · [parts R, L, C](#solve-a-board-with-r-l-and-c) · [other values of parts](#try-other-values-of-the-parts) · [S-parameter file of a part](#use-the-s-parameter-file-of-a-part) · [tolerances, yield](#see-what-tolerances-do) · [other sizes](#try-other-sizes) · [follow a run, look through its cases](#follow-a-run-and-look-through-its-cases) · [long work on other computers](#give-long-work-to-other-computers) · [without translation](#know-which-designs-can-be-varied-in-their-own-format) · [compare with a measurement](#compare-with-a-measurement)
+**Solve and understand:** [first look](#solve-a-board-for-the-first-time) · [which solver](#choose-a-solver) · [is it right?](#know-whether-a-result-is-right) · [solver or circuit model](#know-whether-a-circuit-simulator-is-enough) · [parts R, L, C](#solve-a-board-with-r-l-and-c) · [other values of parts](#try-other-values-of-the-parts) · [S-parameter file of a part](#use-the-s-parameter-file-of-a-part) · [the copper as a block](#put-the-solved-copper-into-a-schematic) · [tolerances, yield](#see-what-tolerances-do) · [other sizes](#try-other-sizes) · [follow a run, look through its cases](#follow-a-run-and-look-through-its-cases) · [long work on other computers](#give-long-work-to-other-computers) · [without translation](#know-which-designs-can-be-varied-in-their-own-format) · [compare with a measurement](#compare-with-a-measurement)
 
 **Get something out:** [other RF programs](#take-a-design-to-another-rf-program) · [a Python script for EMerge](#experiment-with-emerge-in-python) · [Gerber, STEP, PDF, a picture](#make-gerber-step-pdf-or-a-picture-of-a-board) · [GDSII](other-formats.md#gdsii) · [a schematic from a layout](#make-a-schematic-from-a-layout)
 
@@ -218,6 +218,14 @@ rf-solve my_filter.kicad_pcb --part C1=c_maker.s2p              # for this run
 
 For every run of the board: give C1 a field `S-parameters` in KiCad with the name of the file. The file takes the place of the value; the copper still comes from the field solver. For parts with two pads, with mom25d. Take the file of the part in series, for your whole band.
 [Step by step, and what is left out](parts.md#a-makers-file-in-four-steps).
+
+### Put the solved copper into a schematic
+
+```bash
+rf-solve my_filter.kicad_pcb --sheet                            # my_filter_results/block/, for Qucs-S and circuitRF
+```
+
+One block with N ports for the copper, and every part connected to it: to debug, to tune by hand, or to add a diode with its bias in circuitRF. The usual schematic with circuit models lies beside it. Later runs renew only the copper. [More](parts.md#the-copper-as-a-block-in-a-schematic).
 
 ### See what tolerances do
 

@@ -137,6 +137,7 @@ Files that are no designs:
 - **Operating point**: the direct voltages and currents of a circuit with diodes or transistors. Its S-parameters are those of small signals around this point, so a missing DC source changes them.
 - **Port**: a footprint P1, P2, ... with one pad at the end of a line. Every solver has its own way to drive it. In a schematic it is a numbered pin with an impedance to ground; it gives no direct voltage.
 - **Port across a part**: a port between the two pads of a part, in place of the part. A board that is solved once with them can take any values of the parts afterwards, in a circuit simulator or in `rfsolve run --part` with mom25d. That is a **co-simulation**.
+- **Block sheet**: a schematic with the solved copper as one block with N ports, and every part connected to it ([example](docs/parts.md#the-copper-as-a-block-in-a-schematic)). Its **row at 0 Hz** is not from the solver, but from what touches what.
 - **Part from a file**: a part with two pads whose [S-parameter file](docs/parts.md) stands in the place of its value. In a `.s2p` file the part is measured **in series**, between two lines, or **in shunt**, from the line to ground; only the first is used here. Its **way to ground**, the small capacitance from each side to the ground of the maker's board, is left out.
 - **Reference plane**: the centre of the port's pad. All results are moved there, and are in 50 ohm.
 - **Port line**: line that a solver adds between the pad and its own port, for example to the wall of the box. It is removed from the result.

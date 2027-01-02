@@ -10,6 +10,8 @@ from pathlib import Path
 
 import numpy as np
 
+from formulas import scaled
+
 UNITS = {"ohm": "R", "h": "L", "f": "C"}
 NAMES = {"R": "ohm", "L": "H", "C": "F"}
 PREFIX = {"f": 1e-15, "p": 1e-12, "n": 1e-9, "u": 1e-6, "m": 1e-3, "": 1.0, "k": 1e3, "M": 1e6, "G": 1e9}
@@ -111,8 +113,7 @@ def words(e):
         return "no value, open"
     if e["type"] == "R" and not e["value"]:
         return "short"
-    scale = next((k for k in ("G", "M", "k", "", "m", "u", "n", "p", "f") if e["value"] >= PREFIX[k] * 0.9999999), "f")
-    return "%.4g %s%s" % (e["value"] / PREFIX[scale], scale, NAMES[e["type"]])
+    return scaled(e["value"], NAMES[e["type"]], 4)
 
 
 def put(model, given):

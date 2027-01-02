@@ -86,6 +86,7 @@ class Values:
     def __init__(self, formulas, taken=(), plain="%.6g mm"):
         self.taken, self.plain = set(taken), plain                      # names that mean something else there; how it wants a length in mm
         self.formulas, self.values, self.used, self.notes = {}, {}, {}, []
+        self.scaled = None                                              # how to write a plain R, L or C: 8.2 nH; else as a number in ohm, H, F
         self.inside = []                                                # names whose formula is being written: one of them again would define itself
         for k, (text, v) in formulas.items():
             self.formulas[k], self.values[k] = text, v
@@ -126,7 +127,7 @@ class Values:
         t = None if re.fullmatch(r"=?[-+\d.eE]+", formula.strip()) or w is None or not math.isclose(w, v, rel_tol=1e-9) else self.text(formula)
         if t and not re.fullmatch(r"[A-Za-z_]\w*", t):
             return self.fresh(re.sub(r"\W", "_", part.lower()) + "_value", t)
-        return t or plain % v
+        return t or (self.scaled(v, part[0]) if self.scaled and v > 0 and part[0] in "RLC" else plain % v)
 
     def get(self, part, par, formula, mm):
         """Property text of a length. `mm` is what the layout has, or None."""

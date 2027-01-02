@@ -10,6 +10,7 @@ from collections import Counter
 
 import devices
 from formats.records import FROM_LAYOUT
+from formulas import scaled
 from schematic import IDEAL, NO_MODEL, NONE, Boxes, Drawing, Values, angle_at_1_ghz, box_shape, mode, same_nets, turn
 
 SCALE, GRID = 1.2, 100
@@ -113,6 +114,8 @@ def write(sch, root, name):
     _json(root / name / ".ccell", {"FormatVersion": 1, "Parameters": [], "PrimarySchematic": name + ".csch", "IsTestBench": True, "NumPorts": 0})
 
     d, val, comps, expect = Drawing(sch, SCALE, GRID), Values(sch.formulas, TAKEN, "%.6gmm"), [], {}
+    if sch.source == FROM_LAYOUT:                                           # nobody typed these values
+        val.scaled = lambda v, kind: scaled(v, {"R": "", "L": "H", "C": "F"}[kind]).replace(" ", "")
     boxes, remarks = Boxes(), []
     used = Counter(k for p in d.parts if p.kind != "MEN" for k in p.nets)
     step = {}                                                           # the two nets of a step are one net here
