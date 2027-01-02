@@ -117,8 +117,8 @@ class Study(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "another circuit"):
                 study.prepared(study.changed(d.model, {"etch": etch}, d))
 
-    def test_only_a_study_whose_copper_stays_gets_triangles(self):
-        """A new triangle mesh for each length made the curves eight times rougher than the grid does."""
+    def test_which_studies_move_their_copper(self):
+        """A new triangle mesh for each length made the curves eight times rougher than the grid does: these get the nominal one, moved."""
         on = lambda *names: dict(tolerance={n: dict(plus_minus="1", on=n != "etch") for n in names})
         for names, grid in ((("er", "height", "copper", "tand", "C1"), False), (("er", "etch"), True), (("shift",), True), (("drill",), True), (("scatter",), True)):
             self.assertEqual(study.moves(on(*names), None), grid, names)        # etch counts although it is switched off
@@ -126,6 +126,54 @@ class Study(unittest.TestCase):
         for change, grid in (({}, False), (dict(dielectric_layers=[2]), False), (dict(vias=[dict(x=0, y=0, r=0.1, z1=0.6)]), False),
                              (dict(vias=[dict(x=0.1, y=0, r=0.1, z1=0.5)]), True), (dict(polygons={"F.Cu": [[[0, 0], [2, 0], [1, 1]]]}), True)):
             self.assertEqual(study.moves(on(), {"nominal": json.dumps(board), "a": json.dumps(dict(board, **change))}), grid, change)
+
+    @KICAD
+    def test_one_triangle_mesh_follows_the_copper_of_all_cases(self):
+        """Etching, a hole that moves or grows, other lengths, and parts: always the same triangles, and they cover the copper of their own case."""
+        import numpy as np
+        import solve_mom25d
+        from shapely.geometry import box
+        f = np.array([5e9, 6.6e9])
+
+        def mesh(model, nominal):
+            d = study.prepared(dict(model, mesh_of=dict(model["mesh_of"], nominal=study.nominal_of(json.dumps(nominal)))))
+            lay, _, _, cells = solve_mom25d.layout(d, f, "fast")
+            m, word = solve_mom25d.followed(d, lay, cells, f, "fast")
+            x0, y0, x1, y1 = d.copper.bounds
+            inside = m.verts.mean(1) * 1e3
+            on = (inside[:, 0] > x0) & (inside[:, 0] < x1) & (inside[:, 1] > y0) & (inside[:, 1] < y1)
+            return word, len(m.tris), m.area[on].sum() * 1e6 / d.copper.area
+        for name, changes in (("shorted-stubs/shorted_stubs", [{}, {"etch": 0.05}, {"etch": -0.05}, {"shift_x": 0.1}, {"drill": 0.1}, {"etch": 0.02, "shift_y": -0.05, "drill": -0.05}]),
+                              ("lc-lowpass/lc_lowpass", [{}, {"etch": 0.03}, {"etch": -0.03}])):
+            d = main.read(ROOT.parent / ("circuits/%s.kicad_pcb" % name), self.dir / name.split("/")[0], None)
+            nominal, got = study.changed(d.model, {}, d), {}
+            for c in changes:
+                got[str(c)] = mesh(study.changed(d.model, c, d), nominal)
+            self.assertEqual({g[:2] for g in got.values()}, {("triangles", got["{}"][1])}, name)
+            for c, (_, _, area) in got.items():
+                self.assertAlmostEqual(area / got["{}"][2], 1, delta=0.01, msg=(name, c))
+        # so far away that its triangles would be squashed: its own ones, and a word about it
+        d = main.read(ROOT.parent / "circuits/open-stub/open_stub.kicad_pcb", self.dir / "far", None)
+        short = study.changed(d.model, {}, d)
+        layer, (x0, y0, x1, y1) = d.signal, d.copper.bounds
+        cut = d.copper.difference(box(x0, y0 if abs(y0 - d.ports[0]["y"]) > 5 else y1 - 14, x1, y0 + 14 if abs(y0 - d.ports[0]["y"]) > 5 else y1))
+        other = json.loads(json.dumps(short))
+        other["polygons"][layer] = [[list(p) for p in cut.exterior.coords[:-1]]]
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            word, _, _ = mesh(other, short)
+        self.assertEqual(word, "its own triangles")
+        self.assertIn("NOTE: this case has its own triangles", said.getvalue())
+
+    def test_a_report_names_the_cases_with_their_own_triangles(self):
+        with tempfile.TemporaryDirectory() as t:
+            files = {}
+            for n, word in (("nominal", "triangles"), ("a", "its own triangles"), ("b", "grid")):
+                (Path(t) / n).mkdir()
+                files[n] = Path(t) / n / "mom25d.s2p"
+                files[n].with_name("mom25d.json").write_text(json.dumps(dict(info=dict(mesh=word))))
+            said, = study.own_mesh(files, "mom25d")
+            self.assertIn("copper of a: these", said)
+            self.assertEqual(study.own_mesh({"nominal": files["nominal"]}, "mom25d"), [])
 
     @KICAD
     def test_the_grid_of_mom25d_follows_the_etched_copper(self):

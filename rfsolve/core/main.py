@@ -1132,7 +1132,7 @@ def parser():
             sub.choices[n].add_argument("--so-far", action="store_true", help=argparse.SUPPRESS)
         if n != "check":
             sub.choices[n].add_argument("--large", action="store_true", help="begin also a board that is too large for a quick solve with mom25d: many minutes to hours, and tens of GB")
-            sub.choices[n].add_argument("--mesh", choices=("triangles", "grid"), default="triangles", help="of mom25d: triangles that follow the copper, or its rectangular grid, as before version 0.2.0%s" % (". A study whose copper moves always takes the grid" if n != "run" else ""))
+            sub.choices[n].add_argument("--mesh", choices=("triangles", "grid"), default="triangles", help="of mom25d: triangles that follow the copper, or its rectangular grid, as before version 0.2.0")
         sub.choices[n].add_argument("--show", action="store_true", help="open the picture" if n == "check" else "open the picture of the copper before, and the report at the end" if n == "run" else "open the report at the end")
     return ap, sub.choices
 

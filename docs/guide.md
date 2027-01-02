@@ -180,7 +180,7 @@ rfsolve study circuits/shorted-stubs --window     # with a circuit folder or a K
 
 ### Good to know
 
-- **Line width (etching) with mom25d:** the grid [follows the copper](../GLOSSARY.md#solvers). Such a study solves its own nominal board, which can differ a little from the one of `rfsolve run`.
+- **Line width, holes and sizes with mom25d:** one mesh for all cases, which [moves with the copper](../GLOSSARY.md#solvers).
 - **Stop …** asks first, keeps the solved cases, and **Start** goes on from there. **Browse the cases** shows the run [while it works, with the log of the solver](howto.md#follow-a-run-and-look-through-its-cases). Earlier settings show their earlier results again.
 - **Open report** opens the PDF, or the Markdown file if there is none. Every run has a folder of its own with the time in its name; nothing is replaced.
 - With **Solver: sonnet**, Start writes Sonnet projects, and the browser opens with the cases that wait. If Sonnet is on this computer, **Solve in Sonnet** there solves them with your licence and makes the report. Else solve them where it is, then press Start again.

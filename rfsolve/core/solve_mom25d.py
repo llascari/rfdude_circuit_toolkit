@@ -123,10 +123,24 @@ def etched(d, lay, freqs, quality):
 
 
 def on_grid(d):
-    """Is the copper cut on mom25d's rectangular grid, and not into triangles? The grid draws slanted and round copper as a staircase. But a new triangle mesh for each
-    length made the curves of a study eight times rougher than the grid does, so a study whose copper moves takes the grid (docs/solver-notes.md)."""
+    """Is the copper cut on mom25d's rectangular grid, and not into triangles? The grid draws slanted and round copper as a staircase. Only on request, --mesh grid."""
     like = d.model.get("mesh_of") or {}
-    return bool(os.environ.get("RFSOLVE_GRID") or like.get("grid") or like.get("etching") or d.model.get("etch"))
+    return bool(os.environ.get("RFSOLVE_GRID") or like.get("grid") or like.get("etching"))
+
+
+def followed(d, lay, cells, freqs, quality):
+    """(mesh, word for it) of a case of a study whose copper moves: the triangles of the nominal board, moved with the copper, because new ones change S as much as a small step does.
+    Where the copper has become too different it gets its own, and the report names the case."""
+    import copy
+    import follow
+    import study
+    nominal = dict(copy.deepcopy({k: v for k, v in d.model.items() if k not in ("etch", "added")}), **copy.deepcopy(d.model["mesh_of"]["nominal"]))
+    was, _, _, same = layout(study.prepared(nominal), freqs, quality)
+    mesh = follow.moved(triangles(was, same), was, lay)
+    if isinstance(mesh, str):
+        print("NOTE: this case has its own triangles, and not those of the nominal board moved with the copper: %s" % mesh, flush=True)
+        return triangles(lay, cells), "its own triangles"
+    return mesh, "triangles"
 
 
 def triangles(lay, cells):
@@ -267,9 +281,13 @@ def copper(d, freqs, quality):
     from mom25d import Solver
     lay, stack, to_wall, cells = layout(d, freqs, quality)
     grid = on_grid(d)
-    mesh = etched(d, lay, freqs, quality) if (d.model.get("mesh_of") or {}).get("etching") else lay.mesh(**cells) if grid else triangles(lay, cells)
+    like, word = d.model.get("mesh_of") or {}, "grid" if grid else "triangles"
+    if like.get("nominal") and not grid:
+        mesh, word = followed(d, lay, cells, freqs, quality)
+    else:
+        mesh = etched(d, lay, freqs, quality) if like.get("etching") else lay.mesh(**cells) if grid else triangles(lay, cells)
     sized(int(mesh.n_basis), cells["max_cell"] * 1e3, grid)
-    about = {"mesh": "grid" if grid else "triangles", "unknowns": int(mesh.n_basis)}
+    about = {"mesh": word, "unknowns": int(mesh.n_basis)}
     res = Solver(mesh, stack, verbose=True).sweep(freqs, adaptive=True)          # its lines are the log that somebody can follow
     s50 = np.array(res.renormalize(50))
     if d.box:                                          # back from the walls to the pads

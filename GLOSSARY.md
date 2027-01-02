@@ -75,7 +75,8 @@ Never use these alone if the reader could take them for something else.
 - **Mesh cell**: one piece of a mesh. A **grid** is a mesh of equal rectangles, as in Fieldforge: a line can only be whole cells wide.
 - **Triangle mesh** of mom25d: triangles whose sides lie on the copper edges, also slanted and round ones, small at the edges and large inside. The usual one since 2027-01-01.
   `--mesh grid` takes its rectangular grid, which draws such edges as a staircase. [What each is good at](docs/solver-notes.md#triangles-or-the-grid-in-mom25d).
-- **Following grid**: the grid of mom25d in a study with etching. Every straight copper edge lies on a grid line, the lines are those of the nominal board, moved with the copper, and every cell that is copper there stays copper.
+- **Moved mesh**: the triangle mesh of the nominal board, moved with the copper, in each case of a study or sweep. So no case has a triangle more or less. A case whose copper is too different gets its own triangles, and the report names it.
+- **Following grid**: with `--mesh grid`, the grid of mom25d in a study with etching. Every straight copper edge lies on a grid line, the lines are those of the nominal board, moved with the copper, and every cell that is copper there stays copper.
 - **Edge cells**: narrow cells along a copper edge. The **edge correction** in openEMS is something else: the copper is drawn slightly narrower, because a
   line in a coarse mesh acts wider than it is.
 - **Box resonance**: a frequency where a closed box rings by itself. Real for the metal box, an artefact in Fieldforge's own box.

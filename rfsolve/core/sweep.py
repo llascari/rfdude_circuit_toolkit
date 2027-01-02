@@ -356,6 +356,7 @@ def run(a, s, sch, out, version, tell=print, rough=None, base=None):
         todo_ok.append(("mesh", {}))
     files, not_solved = study.solve(s, todo_ok, d.model, d, out, version, a, tell, texts)
     version = study.made_by(files, s["solver"], version)
+    d.warnings += study.own_mesh(files, s["solver"])
     failed.update(not_solved)
     return _report(s, sch, todo, todo_ok, d, drawn, names, files, failed, out, version, tell, rough, model, word, getattr(a, "so_far", False), which)
 

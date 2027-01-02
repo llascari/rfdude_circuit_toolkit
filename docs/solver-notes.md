@@ -110,7 +110,17 @@ A stub that ends in a round pad of 4.4 mm has its notch at 3.250 GHz with triang
 
 - **On the diplexer most of it is phase,** and the grid had not settled there. The triangles settle, but that is the same method with another mesh, and no proof by another one. In its metal box it is the same (11 frequencies, 18 to 33 GHz): normal to fine 0.643 on the grid and 0.060 with triangles, 0.351 between the two fine ones.
 - **Unknowns and time** (`normal`, 4 threads, lab computers of different speed): `filter-29ghz` 2557 → 1267, 89 → 17 s; `lc-lowpass` 8405 → 3067, 76 → 16 s; `line-50ohm` 1415 → 1429, 15 → 27 s. `bandpass-9th-kicad` had 478,000 unknowns on the grid, which nobody tried, and has 7284 now. Boards of straight lines gain nothing.
-- **A study whose copper moves keeps the grid.** An open stub from 8.5 to 9.5 mm in steps of 0.1 mm, S21 at 4.5 GHz, largest \|dS\| from a smooth curve (third order): grid 0.0001, a new triangle mesh for each length 0.0008, one triangle mesh moved with the copper 0.00005. One step moves S21 by 0.028. So steps of a few micrometres would drown in new triangles.
+- **A study whose copper moves needs one mesh for all cases.** An open stub from 8.5 to 9.5 mm in steps of 0.1 mm, S21 at 4.5 GHz, largest \|dS\| from a smooth curve (third order), linear, no unit: grid 0.0001, a new triangle mesh for each length 0.0008, one triangle mesh moved with the copper 0.00005. One step moves S21 by 0.028. So `rfsolve` moves the triangles of the nominal board since 2027-01-01.
+  Nine etch values from −0.025 to +0.025 mm, 61 frequencies, mom25d 0.3.1. Roughness is the largest distance of a −3 or −20 dB edge from a smooth curve (second order) through its nine values, in MHz; the shift is that of the lowest −3 dB edge of \|S21\| at the two limits, in MHz:
+
+  | Circuit, mesh | Roughness: [following grid](../GLOSSARY.md#solvers) | new triangles each time | moved triangles | Shift: following grid | moved triangles |
+  | --- | --- | --- | --- | --- | --- |
+  | `coupled-line-filter`, normal | 1.6 | 1.7 | 0.3 | +19 / −15 | +19 / −17 |
+  | `coupled-line-filter`, fine | 0.9 | 2.0 | 0.2 | +19 / −17 | +19 / −17 |
+  | `filter-29ghz`, normal | 15.6 | 22.2 | 6.8 | +488 / −383 | +477 / −402 |
+  | `diplexer-kband` in its box, normal | 5.6 | 14.0 | 5.0 | +647 / −559 | +643 / −624 |
+
+- **How far a mesh can be moved:** a stub of 9 mm made 4 to 16 mm long, or 1.11 mm made 0.5 to 1.6 mm wide, was as close to a fine mesh as with new triangles (largest \|dS\| 0.003 to 0.010 against 0.004 to 0.010). Where the longest side of a triangle grew by more than half it was worse. `rfsolve` stops at 1.35 times and gives such a case its own triangles. mom25d's own way (`mesh(kind="tri", like=...)`) needs the same corners in both boards, which etching does not give, and no parts; `follow.py` matches the corners itself.
 - **Holes:** a hole of 0.3 mm at the end of a line has 0.015 nH more with triangles and mom25d's plain model of a hole than on the grid, and 0.006 nH more with its finer one (`wall=True`), which `rfsolve` takes for boards with up to 50 holes.
 - **A trap in that finer model:** where a hole is nearly as wide as its track (0.4 mm, in the ground areas of `bandpass-9th-kicad`, fine) it leaves a triangle without area, and the solver stops with `matrix is singular`. *How to notice it in your own script:* `min(mesh.area)` is 0. `rfsolve` looks for it and gives such a hole the plain model.
 

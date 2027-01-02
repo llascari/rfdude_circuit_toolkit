@@ -289,18 +289,35 @@ def changed(model, change, d, cells=1.0, etching=False):
 
 # ---- solving
 
-INPUT = {"mom25d": [3]}                                                     # goes up when our own input for a solver changes its results: cases solved before are solved again. 2: exact copper edges, 2026-12-29. 3: triangles where the copper is the same in all cases, 2027-01-01
+INPUT = {"mom25d": [3]}                                                     # goes up when our own input for a solver changes its results: cases solved before are solved again. 2: exact copper edges, 2026-12-29. 3: triangles, 2027-01-01
 PARTS = ["parts 1"]                                                         # the same, only for mom25d and boards with parts. 1: parts are added after the field solver, 2027-01-01
 
 
 def moves(s, texts):
-    """Does the copper, a hole or a port differ between the cases? Then mom25d gets its grid: a new triangle mesh for each case looks like an effect. By what the study lists,
-    not by what is switched on, or else every other case would be solved again."""
+    """Does the copper, a hole or a port differ between the cases? Then mom25d gets the nominal board with each one, to move its triangles: new ones for each case look like an effect.
+    By what the study lists, not by what is switched on, or else every other case would be solved again."""
     if not texts:
         return any(n in s["tolerance"] for n in ("etch", *HOLES))
     where = lambda m: [m.get("polygons"), [[v.get(k) for k in "xyr"] for v in m.get("vias", [])], m.get("ports"), m.get("etch"),
                        [[e["ref"], e.get("pads"), e["start"][:2], e["stop"][:2]] for e in part_values.every(m)]]
     return len({json.dumps(where(json.loads(t)), sort_keys=True) for t in texts.values()}) > 1
+
+
+def nominal_of(text):
+    """What the solver needs of the nominal board to make its mesh again: no values of parts, which would hide that two cases have the same copper."""
+    m = json.loads(text)
+    o = {k: m[k] for k in ("polygons", "added", "vias", "ports", "port_names", "copper_layers", "dielectric_layers", "edge") if k in m}
+    return dict(o, lumped_elements=[{k: e[k] for k in ("ref", "ny", "pads", "start", "stop") if k in e} for e in part_values.every(m)], open_parts=[])
+
+
+def own_mesh(files, solver):
+    """A warning that names the cases whose copper the nominal mesh could not follow, or nothing."""
+    names = []
+    for n, f in files.items():
+        said = f.with_name(solver + ".json")
+        if said.exists() and (json.loads(said.read_text(encoding="utf-8")).get("info") or {}).get("mesh") == "its own triangles":
+            names.append(n)
+    return ["The triangles of the nominal board could not follow the copper of %s: these cases have their own. Against the nominal case, a shift that is not clearly larger than that of the mesh check is no result." % ", ".join(names)] if names else []
 
 
 def broken_out(boards):
@@ -323,13 +340,14 @@ def solve(s, todo, model, d, out, version, a, tell=print, texts=None):
     band, folder = s["band"], out / "cases"
     folder.mkdir(parents=True, exist_ok=True)
     files, failed, new, keys, so_far = {}, {}, [], {}, getattr(a, "so_far", False)
-    etching = s["solver"] == "mom25d" and "etch" in s["tolerance"]           # also when it is switched off: else every other case would be solved again
-    grid = s["solver"] == "mom25d" and (moves(s, texts) or getattr(a, "mesh", None) == "grid")
+    grid = s["solver"] == "mom25d" and getattr(a, "mesh", None) == "grid"
+    etching = grid and "etch" in s["tolerance"]                             # also when it is switched off: else every other case would be solved again
+    like = nominal_of(texts["nominal"] if texts else json.dumps(changed(model, {}, d))) if s["solver"] == "mom25d" and not grid and moves(s, texts) else None
     for name, change in todo:
         text = texts[name] if texts else json.dumps(changed(model, change, d, 0.93 if name == "mesh" else 1.0, etching), sort_keys=True)
-        if grid:
+        if grid or like:
             text = json.loads(text)
-            text = json.dumps(dict(text, mesh_of=dict(text.get("mesh_of") or {}, grid=True)), sort_keys=True)
+            text = json.dumps(dict(text, mesh_of=dict(text.get("mesh_of") or {}, **(dict(grid=True) if grid else dict(nominal=like)))), sort_keys=True)
         key = hashlib.sha256(json.dumps([text, s["solver"], s["quality"], band, s["points"], version, *INPUT.get(s["solver"], ()), *PARTS * (s["solver"] == "mom25d" and bool(json.loads(text).get("lumped_elements")))]).encode()).hexdigest()
         here, keys[name] = folder / name, key
         done = next(here.glob(s["solver"] + ".s*p"), None) if (here / "key").exists() and (here / "key").read_text() == key else None
@@ -682,6 +700,7 @@ def run(a, s, d, out, title, version, tell=print):
     else:
         files, failed = solve(s, todo, model, d, out, version, a, tell)
         version = made_by(files, s["solver"], version)
+        d.warnings += own_mesh(files, s["solver"])
     nets = {n: skrf.Network(str(f)) for n, f in files.items()}
     if "nominal" not in nets:
         raise SystemExit("There is no nominal result.")
