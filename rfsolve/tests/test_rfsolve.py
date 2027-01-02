@@ -786,6 +786,22 @@ class Board(unittest.TestCase):
                     self.assertEqual(i["mesh"], "grid" if grid else "triangles")
                     self.assertLess(abs(s[:, 1, 0]).min(), 0.1)
 
+    @KICAD
+    def test_the_signal_pin_of_a_connector_is_no_way_to_ground(self):
+        """Two band-pass filters showed -70 dB where they pass: the plated hole of the centre pin was taken for a via, and mom25d's line behind the port touched the ground pads beside it."""
+        for name, holes, cut in (("bandpass-9th-kicad", 18, ["P1", "P2"]), ("bandpass-kicad", 88, ["J1", "J2"])):
+            a = argparse.Namespace(board=str(ROOT.parent / "circuits" / name), band=None, reference=None, ports=None, box=False)
+            main.circuit(a)
+            d = main.read(Path(a.board), self.dir / name, a.ports)
+            self.assertEqual(len(d.vias), holes, name)
+            self.assertEqual(len([w for w in d.warnings if "2 plated holes are not on the ground net" in w]), 1)
+            copper, at = solve_mom25d.room_for_lines(d)
+            self.assertEqual(at, cut)
+            self.assertLess(d.copper.area - copper.area, 2.5)
+        d = self.load(ROOT.parent / "circuits/shorted-stubs/shorted_stubs.kicad_pcb")
+        self.assertTrue(d.vias)                                             # a board whose holes are all on the ground loses none
+        self.assertEqual(solve_mom25d.room_for_lines(d)[1], [])
+
     @MOM25D
     def test_a_slanted_line_is_as_long_as_it_is_drawn(self):
         """Two corners and 4.2 or 17 mm at 45 degrees between them: the corners are the same, so the electrical length must grow as the line does. On the grid it grew by 0.4 mm too much."""

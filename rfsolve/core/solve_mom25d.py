@@ -25,6 +25,20 @@ def reach_walls(d):
     return unary_union(parts).buffer(1e-4, join_style=2).buffer(-1e-4, join_style=2), ends
 
 
+def room_for_lines(d):
+    """Copper without what lies in the way of the port lines of mom25d, which lead 20 to 100 mm away from the board: the ground pads of a connector beside its pin, or a pour behind it,
+    shorted the line, and a filter showed -70 dB in its pass band. With a quarter of the board height to both sides. Also the ports where something was cut away."""
+    copper, cut = d.copper, []
+    for p in d.ports:
+        (dx, dy), w, far = p["d"], p["w"] / 2 + d.h / 4, 300.0
+        x, y = p["x"] - 0.03 * dx, p["y"] - 0.03 * dy                       # the end of the line itself stays
+        a, b = (0, w) if dx else (w, 0)
+        way = box(min(x, x - dx * far) - a, min(y, y - dy * far) - b, max(x, x - dx * far) + a, max(y, y - dy * far) + b)
+        if copper.intersection(way).area > 1e-3:
+            copper, cut = copper.difference(way), cut + [p["name"]]
+    return copper, cut
+
+
 def straight(lay):
     """[(coordinate, outward sign)] of the straight copper edges in x, and in y."""
     from shapely.geometry.polygon import orient
@@ -160,6 +174,10 @@ def layout(d, freqs, quality):
     if d.box:                                          # its ports sit on the walls: lengthen the port lines up to them
         lay.add_box(*(v * mm for v in d.box["walls"]))
         copper, to_wall = reach_walls(d)
+    else:
+        copper, cut = room_for_lines(d)
+        if cut:
+            print("NOTE: mom25d puts a long line behind each port. The copper in its way was left out, at %s: ground pads of a connector, or a pour." % ", ".join(cut))
     if (d.model.get("mesh_of") or {}).get("etching"):  # a corner left over in a straight edge gets a grid line at one etch value and none at the next
         copper = copper.simplify(1e-4)
     for p in getattr(copper, "geoms", [copper]):

@@ -44,7 +44,7 @@ Peak of \|S21\|, its frequency and the −3 dB points from the peak, both banks 
 
 ## The board
 
-`uhf_pin_filter.kicad_pcb` is the layout from Genesys. Each diode is a resistor of 1 Ω on it, so the board as it is means **setting 255** with ideal parts; take a resistor away and its capacitor is off. **A plain `rfsolve run` is no way to solve it:** on 2026-12-31 mom25d did not finish in 30 minutes, openEMS not in 60, and EMerge needed more than 48 GB. `solve_ports.py` takes about 3 minutes, with a mesh made for this board, and makes `board.s36p`:
+`uhf_pin_filter.kicad_pcb` is the layout from Genesys. Each diode is a resistor of 1 Ω on it, so the board as it is means **setting 255** with ideal parts; take a resistor away and its capacitor is off. `rfsolve run` with mom25d takes about 4 minutes (8 threads, since it has triangles: 2027-01-01) and peaks at −4.1 dB at 154 MHz, with ideal diodes of 1 Ω. On 2026-12-31 openEMS did not finish in 60 minutes, and EMerge needed more than 48 GB. `solve_ports.py` takes about 3 minutes, with a mesh made for this board, and makes `board.s36p`:
 
 ```bash
 ~/.local/share/rfsolve/main/bin/python circuits/uhf-pin-filter/solve_ports.py

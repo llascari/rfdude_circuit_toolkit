@@ -61,6 +61,30 @@ def touch(board, layer, ports):
     return {"pads": pads, "nets": {n: p for n, p in nets.items() if n not in below}}
 
 
+def apart(board, model):
+    """Marks each hole that is not joined to the ground: its net has a name and no area on the ground layer, such as the signal pin of a connector. RFsim lists all holes without their nets."""
+    low, grounds, net = board.GetLayerID(model["ports"][0]["ref_layer"]), set(), {}
+    for z in board.Zones():
+        if not z.GetIsRuleArea() and z.IsOnLayer(low):
+            grounds.add(z.GetNetname())
+    for d in board.GetDrawings():
+        if isinstance(d, pcbnew.PCB_SHAPE) and d.IsOnLayer(low):
+            grounds.add(d.GetNetname())
+    if not grounds or "" in grounds:                        # a ground without a name: every hole may belong to it
+        return
+    place = lambda v: (round(v.x / 1e6, 3), round(-v.y / 1e6, 3))
+    for t in board.GetTracks():
+        if isinstance(t, pcbnew.PCB_VIA):
+            net[place(t.GetPosition())] = t.GetNetname()
+    for fp in board.GetFootprints():
+        for p in fp.Pads():
+            net[place(p.GetPosition())] = p.GetNetname() if p.GetDrillSize().x else net.get(place(p.GetPosition()), "")
+    for v in model.get("vias", []):
+        name = net.get((round(v["x"], 3), round(v["y"], 3)))
+        if name and name not in grounds:
+            v["apart"] = name
+
+
 FILE = "S-parameters"                                       # the field of a part that names a file; docs/parts.md
 
 
@@ -104,6 +128,7 @@ def main(path, out, names, plugins):
     model["other_files"] = sorted(named)                    # of parts that are no part with two pads
     model["port_names"] = order
     model["port_nets"] = [p.GetNetname() for p in pads]
+    apart(board, model)
     model["touch"] = touch(board, model["ports"][0]["layer"], pads)
     e = board.GetBoardEdgesBoundingBox()
     model["edge"] = [e.GetLeft() / 1e6, -e.GetBottom() / 1e6, e.GetRight() / 1e6, -e.GetTop() / 1e6]

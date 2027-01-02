@@ -17,7 +17,9 @@ With ideal parts the filter goes from 0.245 to 1.117 GHz at −3 dB and has −2
 rfsolve examples bandpass-9th-kicad --truth
 ```
 
-- **No field solver has solved it, and it is no example for a quick solve:** its ground areas hold slanted tracks 0.25 mm wide, so mom25d wants cells of 0.08 mm and 478,000 unknowns with `--quality normal` (2027-01-01; 0.1 to 2 GHz). `rfsolve run` refuses it without `--large`. To try solving, take [`lc-lowpass`](../lc-lowpass/README.md). The curve is one of ideal parts: pads, lines and the losses of real parts will move it.
+- **The board is another filter than the schematic.** mom25d 0.3.1 (2027-01-01, 0.1 to 1.5 GHz, 201 points) has \|S21\| at most −6.5 dB, of which 6 dB are R1 and R2, and it is 3 dB below that at 0.198 GHz and, after a dip at 0.40 to 0.52 GHz, at 0.555 GHz: half the upper edge of ideal parts. Tracks of several millimetres lie in series with each part, and no value was changed for them. The finer mesh moves these points by 0.001 GHz or less (largest \|dS\| 0.029, linear, no unit). No other solver and no measurement has confirmed it.
+- **It takes 1.5 to 2 minutes** (7125 unknowns, normal, 8 threads). With `--mesh grid` it would be 478,000 unknowns, because of the slanted tracks 0.25 mm wide, and `rfsolve run` refuses that without `--large`.
+- **mom25d leaves out a little copper here** and says so: the ground pads of the connectors reach into the line that it puts behind each port.
 - **R1 and R2 are the source and the load** of the author's simulation, 50 Ω each, and they are on the board, in series with the connectors. A result of the board holds them; the comparison with the deck leaves them out.
 - **What was changed for the solvers** in `bandpass_filter.kicad_pcb`: a port P1 in the pad of J3 and P2 in the pad of J1, near its outer edge, because a port must be at the end of a line; and the value of R1 and R2 is written `50`, not `r=50`.
 

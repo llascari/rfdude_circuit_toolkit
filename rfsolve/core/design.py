@@ -134,7 +134,10 @@ def prepare(m, shapes):
     touching = [p for p in polygons(top)]
     d.copper = MultiPolygon(touching)
     d.vias = [dict(x=v["x"], y=v["y"], drill=2 * v["r"], diameter=v.get("pad", 2 * v["r"] + 0.3)) for v in m.get("vias", [])
-              if d.copper.distance(Point(v["x"], v["y"])) < v["r"]]
+              if d.copper.distance(Point(v["x"], v["y"])) < v["r"] and not v.get("apart")]
+    pins = [v["apart"] for v in m.get("vias", []) if v.get("apart")]
+    if pins:
+        d.warnings.append("%d plated holes are not on the ground net (%s), such as the signal pin of a connector: for the planar solvers and Hertzon they are copper without a hole." % (len(pins), ", ".join(sorted(set(pins)))))
     xs = [d.copper.bounds]
     d.bounds = xs[0]
     under = d.copper.buffer(3 * d.h).intersection(box(*m["edge"])) if m["edge"][2] > m["edge"][0] else d.copper
