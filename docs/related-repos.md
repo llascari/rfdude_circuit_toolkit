@@ -21,5 +21,4 @@ Only public ones. Look here before you write something new.
 
 Parameter sweeps and tolerance analysis: [plan](sweeps.md). Circuits from the website: [ideas.md](ideas.md).
 
-1. A board of our own, measured with our own analyzer: [not soon](ideas.md#measured-data).
-2. The stub geometry captured for `py/`, through `rfsolve from-dxf`.
+A board of our own, measured with our own analyzer: [not soon](ideas.md#measured-data).

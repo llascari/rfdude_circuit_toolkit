@@ -66,7 +66,6 @@ State a fact once and link to it. A change that makes a document wrong fixes tha
   folder](rfsolve/README.md#keep-results). For `*_results/` use `rfsolve keep`; put other
   files in `<subject>/<date>/`. Never change or delete what is there without asking, and never leave the only copy in a temporary folder.
 - **Designs enter Git only in `circuits/<name>/`**, with `source` and `licence` in `circuit.toml`. `.gitignore` and a test hold the list of formats. Never use `git add -f` for one.
-- The folder name `lib/` is ignored by Git here: do not use it for source code.
 
 ## Check your change
 

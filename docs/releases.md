@@ -1,6 +1,6 @@
 # Versions, updates and file formats that last
 
-Decided by the maintainer on 2026-12-29, and built step by step. It has to be there on the first public day, because a program that people already have cannot be changed afterwards.
+Decided by the maintainer on 2026-12-29, and built step by step. The rules are strict because a program that people already have cannot be changed afterwards.
 
 ## What there is today
 

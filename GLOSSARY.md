@@ -5,8 +5,6 @@ here. The [glossary skill](.github/skills/glossary/SKILL.md) says how to keep it
 
 **Use** gives the wording for new text, plots and messages. Commands, options, file fields and column names keep their names.
 
-Words about sample rates, captures, baseband boards and modems belong to other projects of the maintainer, which are not public.
-
 ## Words that need a second word
 
 Never use these alone if the reader could take them for something else.

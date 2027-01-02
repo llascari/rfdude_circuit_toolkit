@@ -5,7 +5,7 @@ description: "Use when comparing field solvers with each other, with a measureme
 
 # Solver comparison
 
-Generic counterpart: `measurement-performance` in the maintainer's [general skills](../../../AGENTS.md#skills), if you have them. Words: [`GLOSSARY.md`](../../../GLOSSARY.md). What we know so far: [`docs/solver-notes.md`](../../../docs/solver-notes.md).
+Words: [`GLOSSARY.md`](../../../GLOSSARY.md). What we know so far: [`docs/solver-notes.md`](../../../docs/solver-notes.md).
 Read that first; do not repeat an experiment that is recorded there.
 
 ## 1. Same problem for all

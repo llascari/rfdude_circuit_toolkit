@@ -1,11 +1,9 @@
 ---
 name: glossary
-description: "Use when a term is added, renamed or questioned, when one word is used for different things (for example box, reference, sweep, converged, edge), when writing plot labels, printed results or documents for a new feature, and at each substantial closeout to keep GLOSSARY.md current."
+description: "Use when a term is added, renamed or questioned, when one word is used for different things (for example box, reference, sweep, converged, edge), when writing plot labels, printed results or documents for a new feature, and before each release to keep GLOSSARY.md current."
 ---
 
 # Glossary
-
-Generic counterpart, with the full method: `project-glossary` in the maintainer's [general skills](../../../AGENTS.md#skills), if you have them.
 
 [`GLOSSARY.md`](../../../GLOSSARY.md) is the only list of terms. Other documents link to it.
 
@@ -13,11 +11,11 @@ Generic counterpart, with the full method: `project-glossary` in the maintainer'
 
 - **At once**, when the maintainer asks what a word means, or two people could read it differently.
 - **In the same change**, when a solver, option, result column, plot label or file field is new or renamed.
-- **At each substantial closeout.**
+- **Before each release.**
 
 ## Steps
 
-1. List the terms that changed: `git log -p <last closeout>..` for documents, plot labels, `summary.txt`, options and `circuit.toml` fields.
+1. List the terms that changed: `git log -p <tag of the last release>..` for documents, plot labels, `summary.txt`, options and `circuit.toml` fields.
 2. Read what the code does before you define a term. Result columns are defined in `rfsolve/core/report.py`, geometry in `rfsolve/core/design.py`.
    For a word of a solver, read that solver: the same word differs between them.
 3. If a word has several meanings, put it in "Words that need a second word", with the wording for each meaning.

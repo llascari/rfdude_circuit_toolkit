@@ -2,6 +2,12 @@
 
 *Session notes — 2026-10-07 (AI assist)*
 
+> **Note of 2027-01-02: an old record, kept as it was.** Since then:
+>
+> - `rfsolve` reads and writes `.sonx` directly: [from Sonnet](../../rfsolve/README.md#start-from-a-sonnet-project), [to Sonnet](../../rfsolve/README.md#to-sonnet). The "possible architecture" below is a plan from before that.
+> - The older `.son` is plain text, not binary ([glossary](../../GLOSSARY.md#file-formats)).
+> - `linebox.sonx` and `stub2_dxf_20260314a`, which the notes describe, are not in this repository.
+
 ## Sonnet in one paragraph
 
 Sonnet Suites is a 3D *planar* EM solver based on the shielded Method of Moments

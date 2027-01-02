@@ -1,6 +1,6 @@
 # `package`: the small installation on clean computers with Linux, Windows and macOS: build it, install it, use it, run all tests. No KiCad, Qucs-S, LTspice or solvers
 # there: tests that need one are skipped and say why (rfsolve/tests/needs.py). `everything`: all tests on Linux with KiCad 10, circuitRF, mom25d and Fieldforge.
-# GitHub's own computers cost nothing for a public repository. While this one is private, nothing starts by itself; by hand it can: Actions > tests > Run workflow.
+# They start with every push to main and every pull request, and by hand: Actions > tests > Run workflow. In a private copy only by hand, because GitHub's computers cost money there.
 name: tests
 on:
   push:
