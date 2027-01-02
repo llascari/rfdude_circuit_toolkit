@@ -103,6 +103,15 @@ class Windows(test_window.Base):
         self.assertIsNone(w.result())
 
     @KICAD
+    def test_a_board_with_parts_opens_in_the_mode_that_was_asked_for(self):
+        here = self.circuit("lc-lowpass")
+        for mode in ("study", "sweep"):
+            w = study_window.Window(self.root, here / "lc_lowpass.kicad_pcb", mode=mode)
+            self.wait(w)
+            self.assertEqual((w.mode, w.can), (mode, {"study", "sweep"}))
+            for x in self.root.winfo_children():
+                x.destroy()
+
     def test_parts_of_a_board_in_both_modes(self):
         here = self.circuit("lc-lowpass")
         (here / "study.toml").write_text('[tolerance]\nheight = "5%"\n"C*" = "2%"\n')

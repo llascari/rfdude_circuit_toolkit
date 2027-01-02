@@ -374,7 +374,7 @@ class Window:
                 except SystemExit:                                                              # no KiCad: the command says it
                     pass
             can = {m for m, ok in (("study", p.is_dir() or board.exists()), ("sweep", names)) if ok}
-            if p == source and "study" in can and names:
+            if p == source and not sweep.is_board(p) and "study" in can and names:            # a schematic was chosen: for its sizes
                 mode = "sweep"
             if not can:
                 raise SystemExit("%s has no named sizes and no board beside it. Put the sizes into an equation, for example W1=1.1 mm, and use W1 as the width of a line. In FreeCAD: into a VarSet." % p.name)
