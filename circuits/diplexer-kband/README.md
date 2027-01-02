@@ -38,6 +38,7 @@ The design was made with Genesys and Momentum; their curves are in the [publicat
 | the same, rough, `--quality fine` | 19.54 to 25.79 | 25.03 to 32.24 | −1.1 / −1.2 dB | −26.6 dB |
 | the same, smooth, `--quality fine` | 19.61 to 25.94 | 25.14 to 32.43 | −0.8 / −0.8 dB | −25.9 dB |
 | Fieldforge, in the box, smooth copper, 16 min | 19.36 to 26.25 | 25.38 to 32.94 | −0.5 / −0.4 dB | −22.5 dB |
+| the same, `--quality fine`, 124 min on an old computer with 6 threads | 19.18 to 26.31 | 25.20 to 32.61 | −0.4 / −0.5 dB | −20.5 dB |
 | Hertzon 3D, in the box, rough, `--quality fine`, 10 min | 19.53 to 26.11 | 25.29 to 32.65 | −1.1 / −1.1 dB | −26.4 dB |
 | the same, smooth copper | 19.55 to 26.17 | 25.32 to 32.73 | −0.8 / −0.7 dB | −25.6 dB |
 | mom25d, open board | 19.12 to 25.85 | 25.05 to 32.53 | −1.3 / −1.4 dB | −24.7 dB |
@@ -51,6 +52,9 @@ The design was made with Genesys and Momentum; their curves are in the [publicat
 - The mesh of mom25d moves the points by up to 0.3 GHz. The 3D result lies nearer to its normal mesh.
 - Fieldforge, the second method in the box, puts every −20 dB point within 0.32 GHz of mom25d with smooth copper (it has no roughness), but its coupling
   between ports 2 and 3 is 4 dB higher than in mom25d and in 3D, and its line impedance 57 Ω. It gave 24 solved points; its curve through them was not trusted.
+- **A finer mesh takes Fieldforge further from 3D, not nearer** (2027-01-02; Fieldforge 0.1.0, ba45a52, 24 solved points with a cubic curve between them, against Hertzon 3D with the fine mesh, smooth copper). The median of
+  \|dS\| (linear, no unit) rises from 0.145 to 0.201, and the coupling between ports 2 and 3 from −22.5 to −20.5 dB, where 3D has −25.5 and mom25d −26.0 dB. mom25d with the fine mesh is at 0.141. So two methods agree on this coupling
+  and Fieldforge does not. We do not know why: shifted port planes do not explain it.
 - openEMS (2026-12-30) agrees with mom25d on the open board in the band edges within 0.7 %. The rest is mostly phase, and mom25d's own mesh moves it as much ([comparison](../../docs/solver-notes.md#how-they-compare)). With its [flat cells beside the copper](../../docs/solver-notes.md#traps), which only the `fine` mesh gets here, its points moved up by 0.04 to 0.15 GHz.
 - The box matters: without it the lower edge moves down by 0.5 GHz and the coupling between the bands rises by 2 dB.
 - Roughness costs 0.3 to 0.4 dB in both methods. It moves the −20 dB points down by 0.07 to 0.19 GHz in mom25d and by 0.02 to 0.08 GHz in 3D.
