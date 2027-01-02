@@ -47,6 +47,7 @@ State a fact once and link to it. A change that makes a document wrong fixes tha
   In short: same prepared board for all, real metal for ground and cover, a finer mesh as a check, and another method or a measurement before you say "right".
 - **No own results of commercial programs** (Sonnet, Genesys, Momentum, LTspice) in Git: no number, curve, difference or commit message, and no solver tuned with them. Say that they are excellent tools and [why their results are left out](docs/commercial-programs.md) (the maintainer, 2026-12-31).
   Agents do not read what comes with Genesys: its help, its example workspaces, its part libraries. Its licence does not allow that as input to an AI program. The maintainer's own designs are fine.
+- **Whoever has a licence is not limited here:** what a command does with the open solvers it shall do with Sonnet too, asked for by name or with a yes (the maintainer, 2027-01-02). That is about using it; results still stay out of Git.
 - **Versions: write down, never downgrade** (the maintainer, 2026-12-31). Every report, comparison and quoted number names the version that made it. A computer with a newer version keeps it.
   New releases are tried as they come, with [`rfsolve trial`](docs/updates.md) on a lab computer, and taken when they pass. Never compare a number of one version with one of another without saying so.
 

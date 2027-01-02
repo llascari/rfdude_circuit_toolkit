@@ -275,7 +275,7 @@ def write(d, out, title, results, base, failed, how, sheets, about=None):
     for f in out.glob("schematic-*.png"):
         f.unlink()
     lo, hi = min(results[k]["f"][0] for k in own) / 1e9, max(results[k]["f"][-1] for k in own) / 1e9
-    o = ["# %s" % title, "", "Solved from %.4g to %.4g GHz%s, 50 ohm, at the pad centres." % (lo, hi, ", in the metal box" if d.box else ""), "", "## Result", ""]
+    o = ["# %s" % title, "", "Solved from %.4g to %.4g GHz%s, 50 ohm, at the pad centres." % (lo, hi, ", in the metal box" if d.box else ""), "", *report.private(results), "## Result", ""]
     truth = (about or {}).get("truth", {})
     points = truth.get("point", []) if bool(truth.get("box")) == bool(d.box) else []        # values for a metal box say nothing about an open board
     o += outside(results, own, points, name) if points else []

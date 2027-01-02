@@ -15,10 +15,10 @@ for k in [k for k in ("OMP_NUM_THREADS",) if os.environ.get(k) == ""]:
     del os.environ[k]
 HERE = Path(__file__).resolve().parent
 HOME = Path(os.environ.get("RFSOLVE_HOME", "~/.local/share/rfsolve")).expanduser()
-BOXED = ("mom25d", "fieldforge", "hertzon-fem")          # these can put the board in a closed metal box
-SOLVERS = ("openems", "emerge", "mom25d", "fieldforge", "circuitrf", "hertzon", "hertzon-fem")
+BOXED = ("mom25d", "fieldforge", "hertzon-fem", "sonnet")          # these can put the board in a closed metal box
+SOLVERS = ("openems", "emerge", "mom25d", "fieldforge", "circuitrf", "hertzon", "hertzon-fem", "sonnet")
 WITH_PARTS = ("openems", "emerge", "mom25d")             # these take R, L and C
-ON_REQUEST = ("hertzon-fem",)                            # not part of --solvers all: slow
+ON_REQUEST = ("hertzon-fem", "sonnet")                   # not part of --solvers all: slow, or with somebody's licence
 sys.path[:0] = [str(HERE)]
 from formats import gaps  # noqa: E402
 from formats.kicad import draw_board, prepared as read, system_python  # noqa: E402
@@ -91,6 +91,9 @@ def one(name, board_json, out, freqs, quality, threads=None):
     elif name == "circuitrf":
         import solve_circuitrf
         f, s, info = solve_circuitrf.solve(d, freqs, work, quality)
+    elif name == "sonnet":
+        import solve_sonnet
+        f, s, info = solve_sonnet.solve(d, freqs, work, quality)
     elif name.startswith("hertzon"):
         import solve_hertzon
         f, s, info = solve_hertzon.solve(d, freqs, work, quality, name)
@@ -316,12 +319,13 @@ def cmd_run(a):
         for f in [*out.glob(n + ".s*p"), out / (n + ".json")]:
             f.unlink(missing_ok=True)
     print("\nSolving %s GHz with %s%s ..." % (a.band, ", ".join(names), " on the fleet" if a.fleet else " here, one after another"), flush=True)
-    if a.fleet:
-        failed = fleet(names, out, a, freqs)
-    else:
+    failed = {}
+    if a.fleet and set(names) - {"sonnet"}:
+        failed = fleet([n for n in names if n != "sonnet"], out, a, freqs)
+    here = [n for n in names if not a.fleet or n == "sonnet"]                   # Sonnet stays where its licence is
+    if here:
         import limits
-        failed = {}
-        for n in names:
+        for n in here:
             print("  Log of %s while it runs: %s" % (n, out / "solver.log"), flush=True)
             p = limits.run([sys.executable, str(HERE / "main.py"), "one", n, str(out / "board.json"), str(out), "--band", a.band, "--points",
                             str(a.points), "--quality", a.quality] + (["--threads", str(a.threads)] if a.threads else []) + ["--large"] * bool(getattr(a, "large", False)) + ["--mesh", "grid"] * (getattr(a, "mesh", None) == "grid"), a.memory, a.minutes, a.threads, log=out / "solver.log")
@@ -657,11 +661,11 @@ def cmd_study(a):
         began = study.reports(out)
         native_sonnet.study_of(a, native, s, out, lambda *t: print(*t, flush=True))
         return opened(a, *new_report(out, began))
-    if s["solver"] not in (*SOLVERS, "sonnet"):
-        raise SystemExit("Unknown solver %s. Known: %s, sonnet" % (s["solver"], ", ".join(SOLVERS)))
+    if s["solver"] not in SOLVERS:
+        raise SystemExit("Unknown solver %s. Known: %s" % (s["solver"], ", ".join(SOLVERS)))
     a.box, a.band = s["box"], s["band"]
     circuit(a)
-    if a.box and (not a.metal or s["solver"] not in (*BOXED, "sonnet")):
+    if a.box and (not a.metal or s["solver"] not in BOXED):
         raise SystemExit("A study in the box needs a circuit folder whose circuit.toml has a [box], and one of the solvers " + ", ".join(BOXED))
     if not a.band:
         raise SystemExit("--band START:STOP in GHz is missing, for example --band 5:7")
@@ -733,7 +737,7 @@ def cmd_sweep(a):
         base = read(board, out, a.ports, a.roughness, values=getattr(a, "values", ()))
         describe(base)
         gaps.stop(base, a.list)
-    sweep.run(a, s, sch, out, versions.of(s["solver"]), lambda *t: print(*t, flush=True), a.roughness, base)
+    sweep.run(a, s, sch, out, "Sonnet, by its owner" if s["solver"] == "sonnet" else versions.of(s["solver"]), lambda *t: print(*t, flush=True), a.roughness, base)
     opened(a, *new_report(out, began))
 
 
@@ -868,7 +872,7 @@ def parser():
     p.add_argument("--out", help="results folder (default <board>_results)")
     p.add_argument("--fleet", action="store_true", help="each solver on another computer, at the same time")
     p.add_argument("--on", metavar="NAMES", help="with --fleet: these computers instead of all workers, for example lab-d,lab-g")
-    p.add_argument("--solvers", default="all", help="all (without %s), or some of: " % ", ".join(ON_REQUEST) + ",".join(SOLVERS))
+    p.add_argument("--solvers", default="all", help="all (without %s; sonnet needs your own licence), or some of: " % ", ".join(ON_REQUEST) + ",".join(SOLVERS))
     p.add_argument("--reference", action="append", help="measured or other Touchstone file to compare with")
     p.add_argument("--baseline", help="solver that the others are compared with (default: the one that agrees best with the rest)")
     p.add_argument("--ports", help="references of the port footprints (default P1,P2,...)")
@@ -987,7 +991,7 @@ def parser():
     t.add_argument("--paths", metavar="NAMES", help="for example S21,S31 (default: all from port 1)")
     t.add_argument("--mesh-check", action=argparse.BooleanOptionalAction, help="also the nominal board with other cells (default: yes, mom25d)")
     t.add_argument("--list", action="store_true", help="draw the boards and what changes; solve nothing")
-    t.add_argument("--solver", help="default mom25d")
+    t.add_argument("--solver", help="default mom25d. sonnet: one project for each case, to solve with your own licence: --solve, or where Sonnet is")
     t.add_argument("--quality", choices=["fast", "normal", "fine"])
     t.add_argument("--band", metavar="START:STOP", help="GHz (a circuit folder has its own)")
     t.add_argument("--points", type=int)

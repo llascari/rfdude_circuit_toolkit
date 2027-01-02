@@ -1,4 +1,5 @@
 """Report of a parameter sweep: the copper at both ends of each sweep, the curves, and every result over the value."""
+from report import private
 from study_report import GRID, HIGH, INK, LOW, PAPER, SOFT, _figure, _outline, _plain, finish, mark_parts, per, shift  # noqa: F401
 
 SHADES = ["#b7d3f6", "#86b6ef", "#5598e7", "#2a78d6", "#1c5cab", "#104281", "#0d366b"]     # small to large
@@ -67,7 +68,7 @@ def curves(todo, nets, what, names, s, path):
     paths = list(dict.fromkeys(v[0] for v in what.values()))
     groups = swept(todo, names, s) if not s["grid"] else {}
     case = s.get("found", {}).get("case")
-    if case:
+    if case and any(len(c) > 1 for _, c in todo):
         groups["the answer"] = [(0, "nominal")] + [(1, case)] * (case != "nominal")
     elif any(len(c) > 1 for _, c in todo) or not groups:
         groups = {"every combination": [(i, c) for i, (c, _) in enumerate(todo)]}
@@ -142,7 +143,7 @@ def write(s, d, todo, nets, what, got, noise, names, failed, title, version, out
     o = ["# %s: parameter sweep" % title, "", "Solved with %s: %s. %s GHz. %d cases." % (version, s["native"], s["band"], len(todo)) if s.get("native") else
          "Solved with %s, `%s` mesh, %s GHz, %d points. %d cases." % (version, s["quality"], s["band"], s["points"], len(todo)), "", "**These are calculations with one solver.**" if s.get("native") else
          "%s **These are calculations with one solver.**" % ("The parts of the board get other values. The copper is the same in all cases." if source[0] == "board" else "Each board is drawn from the %s with other numbers." % source[0]), "",
-         *(["## The answer", "", *["- " + x for x in s["found"]["lines"]], ""] if s.get("found") else []),
+         *private([s["solver"]]), *(["## The answer", "", *["- " + x for x in s["found"]["lines"]], ""] if s.get("found") else []),
          "## What varies", "", "| Name | In the %s | Values |" % source[0], "| --- | --- | --- |"]
     for n, v in s["sweep"].items():
         if v["on"]:

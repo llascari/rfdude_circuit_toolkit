@@ -10,6 +10,7 @@ import math
 import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 
 import block_sheet
 import formulas
@@ -319,11 +320,9 @@ def measured(nets, todo, what, names, s):
     return got
 
 
-def sought(s, names, native):
+def sought(s, names):
     """Can a goal be searched with these settings? Returns the names of the sizes."""
     on = [next(k for k in names if k.lower() == n.lower()) for n, v in s["sweep"].items() if v["on"]]
-    if native:
-        raise SystemExit("--goal does not work with a Sonnet project: each step would need Sonnet and its licence. Use --vary with several values, and read the size from the report.")
     if s["grid"]:
         raise SystemExit("--goal searches by itself, without --grid")
     for n, text in zip(on, (v["values"] for v in s["sweep"].values() if v["on"])):
@@ -338,11 +337,17 @@ def sought(s, names, native):
     return on
 
 
-def seek_together(s, names, todo, files, more, tell):
+def whole(native, n, near, usual):
+    """How a search rounds a value: to whole cells of a Sonnet project from the value as drawn, or as usual. And the step, or None."""
+    step = native.step(n) if native else None
+    return (lambda x: round(near + round((x - near) / step) * step, 9), step) if step else (usual, None)
+
+
+def seek_together(s, names, todo, files, more, tell, native=None):
     """Solve combinations of several sizes until all goals are met. Returns the settings with the answer in s["found"]."""
     import skrf
     import sweep_report
-    on = sought(s, names, None)
+    on = sought(s, names)
     nets = lambda: {c: skrf.Network(str(f)) for c, f in files.items()}
     now, near = nets(), tuple(names[n][1] for n in on)
     what = study.looked_for(now["nominal"], s)
@@ -351,7 +356,8 @@ def seek_together(s, names, todo, files, more, tell):
     if len(set(edges)) < len(edges):
         raise SystemExit("--goal: two goals mean the same result, “%s”. Add rising, falling, centre or width" % next(e for e in edges if edges.count(e) > 1))
     ranges = [(min(v), max(v)) for v in (values(next(v["values"] for k, v in s["sweep"].items() if k.lower() == n.lower()), n)[0] for n in on)]
-    t = goal.Together(near, ranges, goals, [g * goal.WITHIN[what[e][1]] for g, e in zip(goals, edges)], lambda i, x: goal.rounded(x, True, names[on[i]][2] and not part(names, on[i])))
+    tidy = [whole(native, n, x, lambda v, n=n: goal.rounded(v, True, names[n][2] and not part(names, n))) for n, x in zip(on, near)]
+    t = goal.Together(near, ranges, goals, [g * goal.WITHIN[what[e][1]] for g, e in zip(goals, edges)], lambda i, x: tidy[i][0](x))
     shown = lambda i, x: sweep_report.shown(x, s, on[i])
     said = lambda x, y: tell("  %s: %s" % (", ".join("%s = %s" % (n, shown(i, v)) for i, (n, v) in enumerate(zip(on, x))), ", ".join("%.5g GHz" % v if v is not None else "no such edge" for v in y)))
     tell("Goals: %s. Searched: %s" % (", ".join("%s at %.5g GHz" % v for v in zip(edges, goals)), ", ".join(on)))
@@ -371,18 +377,18 @@ def seek_together(s, names, todo, files, more, tell):
         said(x, t.got[x])
     t.search(one, said)
     m = study.measure(nets()["mesh"], what) if "mesh" in files else {}
-    r = goal.together(t, on, edges, shown, [None if m.get(e) is None else abs(m[e] - y) for e, y in zip(edges, t.got[near])])
+    r = goal.together(t, on, edges, shown, [None if m.get(e) is None else abs(m[e] - y) for e, y in zip(edges, t.got[near])], *([native.words, [v for _, v in tidy], native.coarse] if native else []))
     s = dict(s, found=dict(r, case=next(case for case, c in todo if point(c) == r["value"])))
     for x in r["lines"]:
         tell(x.replace("**", ""))
     return s
 
 
-def seek(s, names, todo, files, out, more, tell):
+def seek(s, names, todo, files, out, more, tell, native=None):
     """Solve more values of the one size until the edge is where --goal wants it. Returns the settings with all values that were tried, and the answer in s["found"]."""
     import skrf
     import sweep_report
-    n, = sought(s, names, None)
+    n, = sought(s, names)
     key = next(k for k, v in s["sweep"].items() if v["on"])
     unit, near = values(s["sweep"][key]["values"], n)[1], names[n][1]
     nets = lambda: {c: skrf.Network(str(f)) for c, f in files.items()}
@@ -409,17 +415,66 @@ def seek(s, names, todo, files, out, more, tell):
         (out / "sweep.toml").write_text(as_toml(listed(tried)), encoding="utf-8")       # for the browser, and to go on after a stop
         more(cases(listed([x]), names)[-1])
         return at()
-    goal.search(one, got, want, want * goal.WITHIN[what[name][1]], near, lambda x: goal.rounded(x, True, names[n][2] and not part(names, n)),
+    tidy, step = whole(native, n, near, lambda x: goal.rounded(x, True, names[n][2] and not part(names, n)))
+    goal.search(one, got, want, want * goal.WITHIN[what[name][1]], near, tidy,
                 lambda x, f: tell("  %s = %s: %s" % (n, sweep_report.shown(x, s, n), "%.5g GHz" % f if f is not None else "no such edge")))
     noise = None
     if "mesh" in files:
         m = study.measure(nets()["mesh"], what)[name]
         noise = None if m is None or got[near] is None else abs(m - got[near])
     r = goal.answer(s["goal"], name, what, got, noise, near)
-    s = dict(listed(tried), found=dict(r, lines=goal.sentences(r, n, lambda x: sweep_report.shown(x, s, n), near)))
+    r["case"] = next(c for c, v in todo if v.get(n, near) == r["value"])
+    s = dict(listed(tried), found=dict(r, lines=goal.sentences(r, n, lambda x: sweep_report.shown(x, s, n), near, *([native.words, step, native.coarse] if native else []))))
     for x in s["found"]["lines"]:
         tell(x.replace("**", ""))
     return s
+
+
+class Waits(Exception):
+    """Somebody has to solve a case by hand before the search can go on."""
+
+
+def together(s, names):
+    """Several sizes, or several goals?"""
+    return len(sought(s, names)) > 1 or len(goal.several(s["goal"])) > 1
+
+
+def search(s, names, todo, files, out, more, tell, native=None):
+    return seek_together(s, names, todo, files, more, tell, native) if together(s, names) else seek(s, names, todo, files, out, more, tell, native)
+
+
+def with_sonnet(a, s, names, todo, todo_ok, drawn, d, out, tell, draw):
+    """The cases of a drawing, and its search, as Sonnet projects. Returns (files, {case: why not}, settings), or None: somebody has to solve them in Sonnet first."""
+    import sonnet_run
+    first, files, failed = [n for n, _ in todo_ok], {}, {}
+    so_far = getattr(a, "so_far", False)
+    boards, grain = {}, SimpleNamespace(step=lambda n: None, words=goal.FINER)      # no size says how many cells it moves an edge
+
+    def solved(later=0):
+        boards.update({n: study.prepared(study.changed(drawn[n].model, {}, d)) for n, _ in todo_ok if n not in boards})
+        there, open_, folder, grain.coarse = study.for_sonnet(s, todo_ok, boards, d, out, tell if first[-1] == todo_ok[-1][0] else lambda *_: None, first)
+        files.update(there)
+        open_ = [n for n in open_ if n not in failed]
+        if so_far:
+            failed.update({n: "not solved yet" for n in open_})
+        elif open_ and sonnet_run.wanted(a, len(open_), later):
+            a.solve = True                                                  # a search asks once
+            new, lost = sonnet_run.solve({n: folder / (n + ".sonx") for n in open_}, False, out, s, todo_ok, files, a, tell)
+            files.update(new)
+            failed.update(lost)
+        elif open_:
+            sonnet_run.by_hand(a, out, s, todo_ok)
+            tell("Run these in Sonnet, with your own licence: %s\nin %s. Each needs its Touchstone file beside it, for example nominal.s%dp. Then the same command again goes on." % (
+                ", ".join(n + ".sonx" for n in open_), folder, len(d.ports)))
+            raise Waits
+    searching = s.get("goal") and not so_far
+    try:
+        solved(0 if not searching else goal.TOGETHER if together(s, names) else goal.MOST)
+        if searching and "nominal" in files:
+            s = search(s, names, todo, files, out, lambda case: draw(case) and solved(), tell, grain)
+    except Waits:
+        return None
+    return files, failed, s
 
 
 def run(a, s, sch, out, version, tell=print, rough=None, base=None):
@@ -449,7 +504,7 @@ def run(a, s, sch, out, version, tell=print, rough=None, base=None):
             tell("WARNING: " + warn)
     todo = cases(s, names, word)
     if s.get("goal"):
-        sought(s, names, native)
+        sought(s, names)
     out.mkdir(parents=True, exist_ok=True)
     (out / "sweep.toml").write_text(as_toml(s), encoding="utf-8")
     (out / "names.json").write_text(json.dumps({n: v[1] for n, v in names.items()}), encoding="utf-8")
@@ -465,16 +520,59 @@ def run(a, s, sch, out, version, tell=print, rough=None, base=None):
         tell("Nothing was solved. What changes: %s" % (out / "geometry.png"))
         return None
     d = drawn["nominal"]
+
+    def draw(case):
+        """Draw one more case of a search. Was it possible?"""
+        new, bad, whose = drawn_with_parts(sch, [case], names, out, tell, model, base)
+        failed.update(bad)
+        todo.append(case)
+        which.update({case[0]: whose.get(case[0], case[0])} if whose else {})
+        if case[0] in new:
+            if rough:
+                new[case[0]].model["roughness"] = rough
+            drawn[case[0]] = new[case[0]]
+            todo_ok.append(case)
+        return case[0] in new
     if native:
         d.warnings += [warn] * bool(warn) + native.notes
         texts = {n: native.text(c) for n, c in own.items()}
         if s["mesh_check"]:
             texts["mesh"] = native.text({}, 2)
             todo_ok.append(("mesh", {}))
-        got = native_sonnet.solved(a, native, texts, out, s, todo_ok, tell)
+        searching = s.get("goal") and not getattr(a, "so_far", False)
+        later = 0 if not searching else goal.TOGETHER if together(s, names) else goal.MOST
+        got = native_sonnet.solved(a, native, texts, out, s, todo_ok, tell, later)
         if got is None:
             return None
         files, failed = got
+        if searching and "nominal" in files:
+            def more(case):
+                """Write one more copy, and solve it."""
+                n, c = case[0], {k: ("=", v) for k, v in case[1].items()}
+                drawn[n], texts[n] = native.design(c), native.text(c)
+                todo.append(case)
+                todo_ok.append(case)
+                got = native_sonnet.solved(a, native, texts, out, s, todo_ok, tell)
+                if got is None:
+                    raise Waits
+                files.update(got[0])
+                failed.update(got[1])
+            try:
+                s = search(s, names, todo, files, out, more, tell, native)
+            except Waits:
+                tell("The search goes on with the same command, when Sonnet has solved this one.")
+                return None
+            s["found"]["lines"].append("The project with these values: `sonnet/%s/%s`" % (s["found"]["case"], native.path.name))
+            tell("The project with these values: %s" % (out / "sonnet" / s["found"]["case"] / native.path.name))
+            sweep_report.geometry(todo, drawn, names, sch.stem, out / "geometry.png", s)
+        return _report(s, sch, todo, todo_ok, d, drawn, names, files, failed, out, version, tell, rough, model, word, getattr(a, "so_far", False), which)
+    if s["solver"] == "sonnet":
+        got = with_sonnet(a, s, names, todo, todo_ok, drawn, d, out, tell, draw)
+        if got is None:
+            return None
+        files, not_solved, s = got
+        sweep_report.geometry([c for c in todo if c[0] in drawn], drawn, names, sch.stem, out / "geometry.png", s)
+        failed.update(not_solved)
         return _report(s, sch, todo, todo_ok, d, drawn, names, files, failed, out, version, tell, rough, model, word, getattr(a, "so_far", False), which)
     texts = {n: json.dumps(study.changed(b.model, {}, d), sort_keys=True) for n, b in drawn.items()}
     if s["mesh_check"] and s["solver"] == "mom25d":
@@ -484,22 +582,13 @@ def run(a, s, sch, out, version, tell=print, rough=None, base=None):
     if s.get("goal") and "nominal" in files and not getattr(a, "so_far", False):
         def more(case):
             """Draw and solve one more case. Returns its name."""
-            new, bad, whose = drawn_with_parts(sch, [case], names, out, tell, model, base)
-            failed.update(bad)
-            todo.append(case)
-            which.update({case[0]: whose.get(case[0], case[0])} if whose else {})
-            for n, b in new.items():
-                if n == case[0]:
-                    if rough:
-                        b.model["roughness"] = rough
-                    drawn[n], texts[n] = b, json.dumps(study.changed(b.model, {}, d), sort_keys=True)
-                    todo_ok.append(case)
-                    found, lost = study.solve(s, todo_ok, d.model, d, out, version, a, tell, texts)
-                    files.update(found)
-                    not_solved.update(lost)
+            if draw(case):
+                texts[case[0]] = json.dumps(study.changed(drawn[case[0]].model, {}, d), sort_keys=True)
+                found, lost = study.solve(s, todo_ok, d.model, d, out, version, a, tell, texts)
+                files.update(found)
+                not_solved.update(lost)
             return case[0]
-        several = len(sought(s, names, native)) > 1 or len(goal.several(s["goal"])) > 1
-        s = seek_together(s, names, todo, files, more, tell) if several else seek(s, names, todo, files, out, more, tell)
+        s = search(s, names, todo, files, out, more, tell)
         sweep_report.geometry([c for c in todo if c[0] in drawn], drawn, names, sch.stem, out / "geometry.png", s)
     version = study.made_by(files, s["solver"], version)
     d.warnings += study.own_mesh(files, s["solver"])

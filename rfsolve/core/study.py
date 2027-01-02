@@ -465,12 +465,13 @@ def made_by(files, solver, otherwise):
     return found[0] if found else otherwise
 
 
-def for_sonnet(s, todo, boards, d, out, tell):
-    """One Sonnet project for each case, all with the same cells and walls. What Sonnet saved beside a project (<case>.sNp) is read."""
+def for_sonnet(s, todo, boards, d, out, tell, like=None):
+    """One Sonnet project for each case, all with the same cells and walls. What Sonnet saved beside a project (<case>.sNp) is read.
+    like: the cases that set the cells and walls, if not all: those that a search begins with, so that one more changes nothing in the others."""
     import write_sonnet
     folder, files, open_ = out / "sonnet", {}, []
     folder.mkdir(parents=True, exist_ok=True)
-    every, cells = [boards["nominal"], *boards.values()], {"fast": 10, "normal": 20, "fine": 40}[s["quality"]]
+    every, cells = [boards["nominal"], *(boards[n] for n in like or boards)], {"fast": 10, "normal": 20, "fine": 40}[s["quality"]]
     a, b = (float(x) for x in s["band"].split(":"))
     mark = lambda t: hashlib.sha256(re.sub("<Date>.*?</Date>", "", t).encode()).hexdigest()       # what is solved, whatever wrote it
     for name, _ in todo:
@@ -489,7 +490,7 @@ def for_sonnet(s, todo, boards, d, out, tell):
         if name == "nominal":
             tell("All projects: %d x %d cells of %.5g x %.5g mm. The straight edges of all cases are within %.2g um of a cell%s" % (
                 *i["cells"], *i["cell"], 1000 * i["off"], "" if i["off"] <= 0.0011 else ". WARNING: that is much for a small change of the etching" + (". Try --quality fine" if s["quality"] != "fine" else "")))
-    return files, open_, folder
+    return files, open_, folder, i["cell"]
 
 
 def stopped(n, of):
@@ -687,7 +688,7 @@ def run(a, s, d, out, title, version, tell=print):
         files, failed = got
     elif s["solver"] == "sonnet":
         import sonnet_run
-        files, open_, folder = for_sonnet(s, todo, boards, d, out, tell)
+        files, open_, folder, _ = for_sonnet(s, todo, boards, d, out, tell)
         failed = {n: "not solved yet" for n in open_}
         if open_ and not getattr(a, "so_far", False) and sonnet_run.wanted(a, len(open_)):
             new, failed = sonnet_run.solve({n: folder / (n + ".sonx") for n in open_}, False, out, s, todo, files, a, tell)

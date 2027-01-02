@@ -5,6 +5,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from report import private
+
 INK, SOFT, GRID, PAPER = "#0b0b0b", "#52514e", "#e1e0d9", "#fcfcfb"
 LOW, HIGH = "#eb6834", "#2a78d6"                                             # the two limits of a parameter
 
@@ -298,7 +300,7 @@ def write(s, d, todo, nets, what, got, rows, met, failed, title, version, out, g
     o = ["# %s: tolerance study" % title, "", "Solved with %s: %s. %s GHz. %d of %d cases." % (version, s["native"], s["band"], len(nets), len(todo)) if s.get("native") else
          "Solved with %s, `%s` mesh, %s GHz, %d points%s. %d of %d cases." % (
         version, s["quality"], s["band"], s["points"], ", in the metal box" if d.box else "", len(nets), len(todo)), ""]
-    o += ["**These are calculations with one solver.** Shifts are more reliable than absolute values, because an error that is the same in all cases drops out.", ""]
+    o += [*private([s["solver"]]), "**These are calculations with one solver.** Shifts are more reliable than absolute values, because an error that is the same in all cases drops out.", ""]
     if s["limits"]:
         bad = [n for n in met if min(met[n]) < 0]
         o += ["## Limits of the design", "", "**%s**" % ("All %d cases meet all limits." % len(met) if not bad else "%d of %d cases miss a limit: %s." % (len(bad), len(met), ", ".join(bad))), "",

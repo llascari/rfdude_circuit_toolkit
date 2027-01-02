@@ -168,7 +168,7 @@ RECIPES = {
     "target": Recipe("Search the size, or the value of an R, L or C, that puts a band edge where you want it",
                      (DESIGN, THE_BAND, Ask("vary", "Sizes or parts and the range that each may have, NAME=FROM:TO with a unit", r"[^\W\d]\w*=[-+\d.eE]+[a-zA-Zµ]*:[-+\d.eE]+[a-zA-Zµ]*", example="L1=7:9mm", option="--vary", many=True),
                       Ask("goal", "The edge and its frequency in GHz: dB below the best value, then rising, falling, centre or width. Several with ; between them", r"\s*[sS]\d\d[^;=]*=[^;=]*\d[^;=]*", example="S21 -3 dB falling = 5.6", option="--goal", many=True, join="; ")),
-                     lambda g: [["sweep", g["file"], *band(g), *split("vary", "--vary")(g), *(["--goal", g["goal"]] if g.get("goal") else [])]], "form", (".sch", ".FCStd", ".kicad_pcb")),
+                     lambda g: [["sweep", g["file"], *band(g), *split("vary", "--vary")(g), *(["--goal", g["goal"]] if g.get("goal") else [])]], "form", (".sch", ".FCStd", ".sonx", ".kicad_pcb")),
     "script": Recipe("The whole job as a Python script, to learn from and to change. It is only written, not started",
                      (DESIGN, Ask("steps", "Steps: " + ", ".join(STEPS), "(%s)(,(%s))*" % (("|".join(STEPS),) * 2), usual="look,solve", option="--steps", choices=tuple(STEPS)),
                       Ask("band", THE_BAND.text, BAND, example=THE_BAND.example, option="--band", needed=lambda g: step("solve", "compare", "tolerances", "sizes")(g) and no_band(g)),

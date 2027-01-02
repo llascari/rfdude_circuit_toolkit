@@ -17,6 +17,7 @@ from xml.parsers import expat
 from shapely.geometry import LineString, MultiPolygon, Polygon, box
 from shapely.ops import unary_union
 
+import goal
 import read_sonnet
 from read_sonnet import children, deep, first, local, points
 
@@ -49,7 +50,7 @@ def polygons_of(g):
 
 
 class Native:
-    word, program = "project", "Sonnet"
+    word, program, words, coarse = "project", "Sonnet", goal.SONNET, None      # the last two: for a search
 
     def __init__(self, path):
         self.path = Path(path)
@@ -355,6 +356,14 @@ class Native:
         g = first(self.variables[name], "GeoVar")
         return 0.0 if g is None else abs(change) / (2 if g.get("Type") == "SYMMETRIC" else 1)
 
+    def step(self, name):
+        """The change of a dimension parameter that moves each edge by one whole cell, m. None for other variables. Sonnet fills whole cells, so a smaller change says nothing."""
+        g = first(self.variables[name], "GeoVar")
+        if g is None:
+            return None
+        way = g.get("Direction") or ""
+        return 1e-3 * (2 if g.get("Type") == "SYMMETRIC" else 1) * (self.cell["XY".index(way[0])] if way in ("XDIR", "YDIR") else max(self.cell))
+
 
 # ---- the copies and their results
 
@@ -378,15 +387,16 @@ def collect(native, texts, out):
     return files
 
 
-def solved(a, native, texts, out, s, todo, tell):
-    """({case: Touchstone file}, {case: why there is none}), or None: somebody has to solve them in Sonnet first. Solves them here if that is wanted."""
+def solved(a, native, texts, out, s, todo, tell, later=0):
+    """({case: Touchstone file}, {case: why there is none}), or None: somebody has to solve them in Sonnet first. Solves them here if that is wanted. later: a search can ask for so many more."""
     import sonnet_run
     files, folder = collect(native, texts, out), out / "sonnet"
     open_ = [c for c in texts if c not in files]
     if not open_ or getattr(a, "so_far", False):
         return files, {c: "not solved yet" for c in open_}
     tell("%d copies of %s are in %s. To solve: %s" % (len(texts), native.path.name, folder, ", ".join(open_)))
-    if sonnet_run.wanted(a, len(open_)):
+    if sonnet_run.wanted(a, len(open_), later):
+        a.solve = True                                                      # a search asks once
         new, failed = sonnet_run.solve({c: folder / c / native.path.name for c in open_}, True, out, s, todo, files, a, tell)
         return dict(files, **new), failed
     tell("Solve them with your own licence: run_all.sh there does all, one after the other. Or open each in Sonnet; its .s%dp belongs beside it. Then the same command again makes the report." % native.nports)

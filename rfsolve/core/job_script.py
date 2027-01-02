@@ -16,7 +16,7 @@ LISTS = {"--tolerance": "TOLERANCES", "--vary": "SIZES"}                        
 ONE = {"--band": "BAND", "--to": "FORMATS", "--solvers": "SOLVERS"}
 DRAWING = ("--unit", "--height", "--er", "--tand", "--port")                               # what a DXF does not say
 ASIDE = ("--browse", "--window", "--show")                                                 # they open something
-TOLD = {"BAND": "GHz, start:stop", "FORMATS": "`rfsolve formats` lists them", "SOLVERS": "mom25d is the quick one. Others: openems, emerge, circuitrf, hertzon ...",
+TOLD = {"BAND": "GHz, start:stop", "FORMATS": "`rfsolve formats` lists them", "SOLVERS": "mom25d is the quick one. Others: openems, emerge, circuitrf, hertzon, and sonnet if you have it ...",
         "TOLERANCES": "plus and minus. Ask the board maker for theirs", "SIZES": "NAME=START:STOP:STEP or NAME=A,B,C with a unit", "DRAWING": "what the drawing does not say itself"}
 # command: (name of its folder, heading, what it does, the function that reads its results)
 KINDS = {"check": ("look", "Look at the copper", "Ports, stackup and impedances, and a picture of what a solver gets: check.png. Nothing is solved.", ""),

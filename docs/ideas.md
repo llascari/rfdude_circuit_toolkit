@@ -144,6 +144,8 @@ Another program can [call the translator with a neutral netlist](rfnet.md). To m
 
 ## Sonnet projects: what is left
 
+- **R, L and C with Sonnet:** a board with parts is skipped; `--no-parts` solves its copper. To do: write the parts into the project, or solve the copper with ports at the pads and add the parts afterwards, as mom25d does. Then a search for values of parts works too, with one solution.
+
 `rfsolve` [reads](../rfsolve/README.md#start-from-a-sonnet-project) and [writes](../rfsolve/README.md#to-sonnet) `.sonx`. Not yet:
 
 - The old `.son` format. Sonnet itself can save it as `.sonx`. Before writing a reader, look at [PySon](https://github.com/PainterQubits/PySon).

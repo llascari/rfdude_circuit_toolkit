@@ -59,7 +59,7 @@ Never use these alone if the reader could take them for something else.
 
 | Program | Its solver | Around the board | With `rfsolve` |
 | --- | --- | --- | --- |
-| **Sonnet** ([Sonnet Software](https://www.sonnetsoftware.com)) | `em`: planar, on a grid of cells | always a metal box; its top may be open | layouts [in](rfsolve/README.md#start-from-a-sonnet-project) and [out](rfsolve/README.md#to-sonnet); `study --solver sonnet` writes a project for each case. [What its licence means for results](docs/commercial-programs.md) |
+| **Sonnet** ([Sonnet Software](https://www.sonnetsoftware.com)) | `em`: planar, on a grid of cells | always a metal box; its top may be open | layouts [in](rfsolve/README.md#start-from-a-sonnet-project) and [out](rfsolve/README.md#to-sonnet); a solver like the others with `--solvers sonnet`, in studies and sweeps `--solver sonnet`. [What its licence means for results](docs/commercial-programs.md) |
 | **Genesys** (Keysight) | **Momentum**: planar; and a linear circuit simulator | open, or a metal box | [workspaces in](rfsolve/README.md#start-from-a-genesys-workspace) with layouts, schematics and stored results; schematics out |
 
 **Circuit simulators** calculate a schematic with circuit models, not the fields of a layout: Qucs-S (with its simulator Qucsator-RF), circuitRF, the linear simulator of Genesys, and LTspice, which is free but not open-source. circuitRF and Genesys have both kinds, so say which one: **circuitRF's circuit models** or **its field solver**, **Genesys linear** or **Momentum**.

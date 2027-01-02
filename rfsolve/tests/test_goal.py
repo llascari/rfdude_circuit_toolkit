@@ -71,12 +71,10 @@ class Goal(unittest.TestCase):
     def test_what_cannot_be_searched(self):
         names = {"L": ("1", 8e-3, True), "W": ("1", 1e-3, True)}
         s = lambda vary, **k: sweep.settings(vary=vary, goal="S21 -3 = 5", **k)
-        self.assertEqual([sweep.sought(s(v), names, None) for v in (["L=7:9mm"], ["L=7:9mm", "w=1:2mm"])], [["L"], ["L", "W"]])
+        self.assertEqual([sweep.sought(s(v), names) for v in (["L=7:9mm"], ["L=7:9mm", "w=1:2mm"])], [["L"], ["L", "W"]])
         for vary, more, why in ((["L=7:9mm", "W=1mm"], {}, "range for W"), (["L=7:9mm", "W=2:3mm"], {}, "W = .* outside its range"), (["L=8mm"], {}, "needs a range"), (["L=7:9mm"], dict(grid=True), "without --grid")):
             with self.assertRaisesRegex(SystemExit, why):
-                sweep.sought(s(vary, **more), names, None)
-        with self.assertRaisesRegex(SystemExit, "licence"):
-            sweep.sought(s(["L=7:9mm"]), names, object())
+                sweep.sought(s(vary, **more), names)
 
     def test_the_level_and_the_path_of_the_goal_are_followed_and_it_is_kept(self):
         s = sweep.settings(vary=["L=7:9mm"], goal="S31 -10 = 5", levels=[3], paths=["S21"])

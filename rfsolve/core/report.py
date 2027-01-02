@@ -5,8 +5,16 @@ import numpy as np
 STYLE = {"openems": ("openEMS (FDTD, 3D)", "#2a78d6"), "emerge": ("EMerge (FEM, 3D)", "#1baf7a"),
          "mom25d": ("mom25d (open MoM)", "#eda100"), "fieldforge": ("Fieldforge (boxed MoM)", "#008300"),
          "circuitrf": ("circuitRF (open MoM)", "#4a3aa7"),
-         "hertzon": ("Hertzon (open MoM)", "#d6409f"), "hertzon-fem": ("Hertzon (adaptive FEM, 3D)", "#a8501f"), "qucs": ("Qucs circuit model", "#e34948"),
+         "hertzon": ("Hertzon (open MoM)", "#d6409f"), "hertzon-fem": ("Hertzon (adaptive FEM, 3D)", "#a8501f"), "sonnet": ("Sonnet (MoM in a box)", "#0e8f9e"), "qucs": ("Qucs circuit model", "#e34948"),
          "circuitrf-model": ("circuitRF circuit model", "#4a3aa7"), "genesys": ("Genesys, linear", "#0b0b0b"), "genesys-em": ("Genesys, Momentum", "#898781"), "reference": ("reference data", "#0b0b0b")}
+
+COMMERCIAL = {"sonnet": "Sonnet", "genesys": "Genesys", "genesys-em": "Genesys"}
+
+
+def private(solvers):
+    """The lines for a report with results of commercial programs, or none."""
+    of = sorted({COMMERCIAL[n] for n in solvers if n in COMMERCIAL})
+    return ["**For your own use: this report holds results of %s.** Before you show it to others, read your licence or ask the company." % " and ".join(of), ""] if of else []
 
 
 def db(x):

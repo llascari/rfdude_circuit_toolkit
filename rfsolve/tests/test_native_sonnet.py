@@ -2,16 +2,18 @@
 import difflib
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 CORE = Path(__file__).resolve().parents[1] / "core"
 sys.path.insert(0, str(CORE))
 import native_sonnet as ns                                          # noqa: E402
-from needs import SHELL  # noqa: E402
+from needs import KICAD, QUCS, SHELL  # noqa: E402
 
 SAMPLE = CORE.parents[1] / "circuits/coupled-line-filter/native/sonnet.sonx"
 PROJECT = """<?xml version="1.0" encoding="UTF-8"?>
@@ -77,7 +79,8 @@ class Case(unittest.TestCase):
     def rfsolve(self, *a, ok=True):
         env = {k: v for k, v in os.environ.items() if k not in ("DISPLAY", "WAYLAND_DISPLAY")}
         p = subprocess.run([sys.executable, str(CORE / "main.py"), *map(str, a)], capture_output=True, text=True, env=env, timeout=120)
-        self.assertEqual(p.returncode == 0, ok, p.stdout + p.stderr)
+        if ok is not None:
+            self.assertEqual(p.returncode == 0, ok, p.stdout + p.stderr)
         return p.stdout + p.stderr
 
 
@@ -141,6 +144,13 @@ class Text(Case):
             air.text({"height": 0.01})
 
 
+class Private(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("pdftotext"), "needs pdftotext")
+    def test_no_report_in_the_repository_has_results_of_commercial_programs(self):
+        for f in (CORE.parents[1] / "circuits").glob("*/report.pdf"):
+            self.assertNotIn("this report holds results of", " ".join(subprocess.run(["pdftotext", f, "-"], capture_output=True, text=True).stdout.split()), f)
+
+
 class Commands(Case):
     def solved(self, folder, value):
         """A made-up low-pass: its edge moves with the value."""
@@ -176,6 +186,81 @@ class Commands(Case):
             self.solved(self.dir / "filter_sweep/sonnet" / v, {"nominal": 5}.get(v, 7 - 0.5 * float(v[-1]) if v != "nominal" else 0))
         self.assertIn("Report: ", self.rfsolve(*go))
         self.assertIn("give its unit", self.rfsolve("sweep", self.project(DIMENSION), "--vary", "stub=2,3", ok=False))
+
+    def em(self):
+        """A stand-in for em: a low-pass whose edge falls with the longest copper, in whole cells of 0.1 mm, or with the value of `stub`."""
+        (self.dir / "bin").mkdir(exist_ok=True)
+        (self.dir / "bin/sonnet").write_text("")
+        (self.dir / "bin/em").write_text("#!%s\n" % sys.executable + r"""
+import pathlib, re, sys
+if sys.argv[1] == "-version":
+    print("Version: 19.0.1"); sys.exit()
+file = pathlib.Path(sys.argv[-1]); t = file.read_text()
+stub = re.search(r'Name="stub"[^>]*Value="([\d.]+)"', t)
+y = [float(v) for p in re.findall(r"<PlanarPolygon.*?</PlanarPolygon>", t, re.S) for v in re.findall(r"\([-\d.]+,([-\d.]+)\)", p)]
+edge = 7.5 - round(float(stub[1]), 1) if stub else 1e4 / (max(y) - min(y)) ** 0.75
+a, b = (float(v) for v in re.search(r'Start="([\d.]+)" Stop="([\d.]+)"', t[t.rindex("<Sweeps"):]).groups())
+f = [a + (b - a) * i / 200 for i in range(201)]
+m = [1 / (1 + (x / edge) ** 10) ** 0.5 for x in f]
+file.with_suffix(".s2p").write_text("# GHz S MA R 50\n" + "\n".join("%.9g 0 0 %.9g 0 %.9g 0 0 0" % (x, v, v) for x, v in zip(f, m)))
+""", encoding="utf-8")
+        (self.dir / "bin/em").chmod(0o755)
+        p = mock.patch.dict(os.environ, PATH="%s%s%s" % (self.dir / "bin", os.pathsep, os.environ["PATH"]), SONNET_DIR="")
+        p.start(), self.addCleanup(p.stop)
+
+    @SHELL
+    def test_a_goal_is_searched_in_whole_cells(self):
+        self.em()
+        file = self.project(DIMENSION)
+        said = self.rfsolve("sweep", file, "--vary", "stub=2:3mm", "--no-mesh-check", "--goal", "S21 -3 falling = 4.8", "--solve")
+        self.assertRegex(said, r"stub = 2\.7 mm puts .* at 4\.79")
+        text = next((self.dir / "filter_sweep").glob("report_*/*.md")).read_text(encoding="utf-8")
+        self.assertIn("## The answer", text)
+        self.assertIn("The project with these values: `sonnet/stub-2.7/filter.sonx`", text)
+        self.assertIn("For your own use: this report holds results of Sonnet", text)
+        said = self.rfsolve("sweep", file, "--vary", "stub=2:3mm", "--no-mesh-check", "--goal", "S21 -3 falling = 4.75", "--solve", ok=False)
+        self.assertIn("stub in steps of 0.1 mm", said)
+        said = self.rfsolve("sweep", file, "--vary", "stub=2:3mm", "--vary", "h_sub=0.4:0.6mm", "--no-mesh-check", "--goal", "S21 -3 falling = 4.8", "--solve")
+        self.assertIn("meets the goal", said)
+
+    def test_a_goal_without_sonnet_here_goes_on_step_by_step(self):
+        go = ("sweep", self.project(DIMENSION), "--vary", "stub=2:3mm", "--no-mesh-check", "--goal", "S21 -3 falling = 4.8")
+        here, edge, steps = self.dir / "filter_sweep/sonnet", lambda c: 7.5 - float(c.split("-")[1]) if "-" in c else 5, 0
+        with mock.patch.dict(os.environ, SONNET_DIR="", PATH="/usr/bin:/bin"):
+            while "Report: " not in (said := self.rfsolve(*go)):
+                steps += 1
+                self.assertLess(steps, 6, said)
+                for c in re.findall(r"To solve: (.*)", said)[-1].split(", "):
+                    self.solved(here / c, edge(c))
+        self.assertGreater(steps, 1)
+        self.assertRegex(said, r"stub = 2\.7 mm puts")
+
+    @SHELL
+    @KICAD
+    def test_sonnet_is_a_solver_like_the_others(self):
+        self.em()
+        board = self.dir / "b.kicad_pcb"
+        board.write_bytes((CORE.parents[1] / "circuits/open-stub/open_stub.kicad_pcb").read_bytes())
+        said = self.rfsolve("run", board, "--solvers", "sonnet", "--quality", "fast", "--band", "0.5:6", "--points", "101")
+        self.assertRegex(said, r"Sonnet \(MoM in a box\)[\s\S]*Sonnet 19\.0\.1")
+        self.assertTrue((self.dir / "b_results/sonnet/board.sonx").exists())
+        self.assertIn("results of Sonnet", (self.dir / "b_results/report.md").read_text(encoding="utf-8"))
+        with mock.patch.dict(os.environ, PATH="/usr/bin:/bin"):
+            said = self.rfsolve("run", board, "--solvers", "sonnet", "--quality", "fast", "--band", "0.5:6", ok=False)
+        self.assertIn("no Sonnet on this computer", said)
+
+    @SHELL
+    @QUCS
+    def test_a_schematic_is_swept_and_searched_with_sonnet(self):
+        self.em()
+        (self.dir / "s.sch").write_bytes((CORE.parents[1] / "circuits/shorted-stubs/shorted_stubs.sch").read_bytes())
+        go = ("sweep", self.dir / "s.sch", "--band", "1:12", "--solver", "sonnet", "--quality", "fast", "--vary", "Ls=7,9mm")
+        self.assertIn("Report: ", self.rfsolve(*go, "--solve"))
+        first = (self.dir / "s_sweep/sonnet/nominal.sonx").stat().st_mtime_ns
+        edge = lambda said: [float(x) for x in re.findall(r"Ls = [\d.]+ mm: ([\d.]+) GHz", said)]
+        said = self.rfsolve(*go, "--goal", "S21 -3 falling = 7", "--solve", ok=None)
+        self.assertGreater(len(edge(said)), 3, said)
+        self.assertEqual((self.dir / "s_sweep/sonnet/nominal.sonx").stat().st_mtime_ns, first)        # one more case changes no other
 
     @SHELL
     def test_run_all_skips_what_is_solved(self):

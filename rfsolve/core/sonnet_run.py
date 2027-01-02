@@ -20,15 +20,15 @@ def program():
             return f
 
 
-def wanted(a, n):
-    """Shall Sonnet solve these n cases now?"""
+def wanted(a, n, later=0):
+    """Shall Sonnet solve these n cases now? later: a search can need so many more, and does not ask again."""
     if getattr(a, "solve", False):
         if not program():
             raise SystemExit("--solve: no Sonnet on this computer. Its command em must be in the PATH, or SONNET_DIR must name its folder. The projects are written; solve them where Sonnet is.")
         return True
     if getattr(a, "browse", False) or not program() or not (sys.stdin and sys.stdin.isatty() and sys.stdout.isatty()):
         return False
-    return input("Solve %d case%s now with the Sonnet of this computer, and your licence? [Y/n] " % (n, "s" * (n > 1))).strip().lower() in ("", "y", "yes")
+    return input("Solve %d case%s now with the Sonnet of this computer, and your licence?%s [Y/n] " % (n, "s" * (n > 1), " The search can need up to %d more." % later if later else "")).strip().lower() in ("", "y", "yes")
 
 
 def result(file, alone):

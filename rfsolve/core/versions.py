@@ -47,6 +47,12 @@ def openems():
     return said("~/.local/bin/openems-python".replace("~", str(Path.home())), "-c", "import importlib.metadata as m; print(m.version('openEMS'))")
 
 
+def sonnet():
+    import sonnet_run
+    em = sonnet_run.program()
+    return said(em, "-version", find=r"\d+\.\d+[\w.]*") if em else None
+
+
 INSTALLED = {
     "circuitRF": lambda: said(os.environ.get("CIRCUITRF", str(Path.home() / ".local/bin/circuitrf")), "--version"),
     "Hertzon": lambda: package(HERTZON / ".venv", "hertzon"),
@@ -57,13 +63,14 @@ INSTALLED = {
     "RFsim": rfsim,
     "Qucs-RFlayout": lambda: said(HOME / "rflayout/bin/qucsrflayout", "--version", find=r"\d+\.\d+[\w.]*"),
     "openEMS": openems,
+    "Sonnet": sonnet,
     "KiCad": lambda: said("kicad-cli", "version"),
     "Qucs-S": lambda: said("qucs-s", "--version", find=r"\d+\.\d+[\w.]*"),
     "Qucsator": lambda: said("qucsator_rf", "--version", find=r"\d+\.\d+[\w.]*"),
 }
 # what makes the result of each solver
 MADE_BY = {"openems": ("openEMS", "RFsim"), "emerge": ("EMerge", "RFsim"), "mom25d": ("mom25d",), "fieldforge": ("Fieldforge",), "circuitrf": ("circuitRF",),
-           "hertzon": ("Hertzon",), "hertzon-fem": ("Hertzon", "EMerge in Hertzon"), "qucs": ("Qucs-S", "Qucsator")}
+           "hertzon": ("Hertzon",), "hertzon-fem": ("Hertzon", "EMerge in Hertzon"), "sonnet": ("Sonnet",), "qucs": ("Qucs-S", "Qucsator")}
 
 
 def of(solver):

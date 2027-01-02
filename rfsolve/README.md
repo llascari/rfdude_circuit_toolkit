@@ -13,6 +13,7 @@ methods agree, you can believe them. Where they do not, the plot shows it before
 | [circuitRF](https://github.com/potatobeanradio/circuitRF) | planar method of moments, open space | 10 s to over an hour |
 | [Hertzon](https://github.com/c8501024/Hertzon), planar | planar method of moments, open space | 5 to 20 s |
 | Hertzon, 3D (`--solvers hertzon-fem`) | EMerge with an adaptive mesh, open space or metal box | 4 min to over an hour; only on request |
+| Sonnet (`--solvers sonnet`) | planar, on a grid of cells in a metal box; commercial, for whoever has it | only on request, with [your own licence](#a-sonnet-project-in-its-own-format); never part of `all` |
 
 **Sonnet and Genesys (Momentum)** are commercial solvers, and [making files for the commercial programs](../README.md#files-for-sonnet-genesys-and-ltspice) is a main purpose of `rfsolve`. With your own licence they are part of the comparison on your computer: it brings designs [to Sonnet](#to-sonnet) and takes the stored results of [Sonnet](#start-from-a-sonnet-project) and [Genesys](#start-from-a-genesys-workspace) into the same plot.
 
@@ -449,6 +450,7 @@ rfsolve study my_filter.sonx --tolerance er=0.05 --solve --browse         # your
 **Nothing is translated.** Each case is a copy of your project in which only the chosen values differ. Box, cells, mesh, ports and reference planes stay as you set them, and so does everything that `rfsolve` does not know. The original is not changed.
 
 - **Your Sonnet solves, on this computer and with your licence, and only when you ask for it:** with `--solve`, with a yes at the question in a terminal, or with the button **Solve in Sonnet** in the form and in [the browser](../docs/howto.md#follow-a-run-and-look-through-its-cases). One case after the other; the report comes by itself. Its command `em` must be in the `PATH`, or `SONNET_DIR` must name its folder.
+- **Search a value:** `--vary W1=0.8:1.2mm --goal "S21 -3 dB falling = 5.6"`, also [several together](../docs/howto.md#find-the-size-for-a-wanted-band-edge). A dimension parameter goes by whole cells.
 - **Without that,** nothing is started. Solve the copies where Sonnet is: `sonnet/run_all.sh` does all, or open each in Sonnet. Each result, `.s2p` or with your number of ports, belongs beside its copy. Then the first command again makes the report.
 - **Tolerances:** `height`, `er`, `tand`, `copper`, `etch`, and every variable of the project, as `--tolerance W1=0.02mm`. `height`, `er` and `tand` are those of the dielectric between the ports and the next metal; the command prints which level that is. A length needs its unit.
 - **Dimension parameters:** the copy gets the new value, and Sonnet moves the metal itself.

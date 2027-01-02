@@ -225,7 +225,7 @@ class Window:
                 w.grid() if mode == self.mode else w.grid_remove()
         (self.sizes if self.mode == "sweep" else self.what).grid()
         (self.what if self.mode == "sweep" else self.sizes).grid_remove()
-        self.fields["solver"][1].configure(values=self.solvers + ["sonnet"] * (self.mode == "study"))
+        self.fields["solver"][1].configure(values=self.solvers)
         if self.shown.get() in ONLY["study" if self.mode == "sweep" else "sweep"]:
             self.shown.set("geometry")
 

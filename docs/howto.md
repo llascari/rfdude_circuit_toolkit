@@ -174,7 +174,7 @@ The board is read again and compared with your design. The lines `same`, `note` 
 | --- | --- |
 | While you draw | mom25d: often under a minute |
 | Before you order a board | a second planar one: Hertzon or circuitRF; Fieldforge for a circuit in a metal box |
-| You have a licence | [Sonnet](../README.md#if-you-have-sonnet), a commercial planar solver, for a circuit in a metal box or with a box far away. `rfsolve` writes its project and reads it back. We show no results of it: [why](commercial-programs.md) |
+| You have a licence | [Sonnet](../README.md#if-you-have-sonnet), a commercial planar solver, for a circuit in a metal box or with a box far away: `--solvers sonnet`, also beside others. `rfsolve` writes its project, starts your Sonnet and reads the result. We show no results of it: [why](commercial-programs.md) |
 | A second opinion by another method, or something that is not planar | a 3D solver: openEMS, EMerge, or Hertzon's 3D solver, which refines its mesh where the field needs it |
 
 **3D is seldom the first choice for a planar circuit.** It meshes the board and the air too, so it needs minutes to hours and many gigabytes, and is often still less exact: the edges of a filter with stubs or narrow gaps can come out a few percent off in frequency. Do not call a planar result wrong because of that alone.
@@ -276,7 +276,9 @@ rf-target my_filter.sch 7:13 Ls=7:9mm Ws=0.7:1.6mm "S21 -3 dB centre = 10.5" "S2
 - **Several sizes and goals:** give each size its range, with the size as drawn inside it, and each goal its own quotes. In the window and in `sweep.toml`, put `;` between the goals. Take at least as many sizes as goals.
   Each size alone is solved at both ends of its range. From that it predicts the combination that meets all goals, solves it, and corrects the prediction with the result, at most 12 times.
   If the goals cannot be met together, the report shows the nearest combination, how far each goal is off in MHz, and what it can tell about the reason: a size at the end of its range, an edge that leaves the solved band, fewer sizes than goals, or sizes that move the goals in the same way. It then ends with an error.
-- Not for Sonnet projects, where each step needs your licence: use `rf-sizes`. A FreeCAD model is taken the same way.
+- A FreeCAD model and a Sonnet project are taken the same way.
+- **With Sonnet:** `rf-target my_filter.sonx stub=12:18mm "S21 -10 centre = 2.7" --solve` searches a variable or dimension parameter of your project; a schematic or FreeCAD model takes `--solver sonnet --solve`. You are asked once, and then your Sonnet solves every step. Without Sonnet on the computer, it writes the next project, and the same command goes on when its result is there.
+  Sonnet fills whole cells, so dimension parameters go by whole cells. If the goal lies between two steps, make the cells smaller.
 
 ### Follow a run, and look through its cases
 

@@ -11,6 +11,8 @@ import re
 
 MOST = 8                                                                    # values after the first three
 TOGETHER = 12                                                               # combinations of several sizes
+FINER = ("Cells 7 %% smaller move", "`--quality fine`")                     # the mesh check, and how to solve the answer with a finer mesh
+SONNET = ("Cells half as large move", "smaller cells in the project")
 WITHIN = {"edge": 0.001, "centre": 0.001, "width": 0.01}                    # parts of the goal: near enough
 WORDS = {"rising": "rising", "falling": "falling", "centre": "centre", "center": "centre", "width": "width"}
 FORM = re.compile(r"\s*(S[1-9][1-9])\s*,?\s*(?:at\s*)?[-−]?\s*([\d.]+)\s*(?:dB)?\s*,?\s*(rising|falling|centre|center|width)?(?:\s+edge)?\s*=\s*([\d.]+)\s*(GHz|MHz)?\s*", re.I)
@@ -225,8 +227,8 @@ class Together:
         return len(v) > 1 and v[-1] < 0.1 * v[0]
 
 
-def together(t, sizes, edges, shown, noise):
-    """The answer for several sizes or goals in plain words. sizes, edges: their names in the order of `t`. shown(i, value): a value as people write it. noise: for each goal, or None."""
+def together(t, sizes, edges, shown, noise, finer=FINER, steps=(), cell=None):
+    """The answer for several sizes or goals in plain words. sizes, edges: their names in the order of `t`. shown(i, value): a value as people write it. noise: for each goal, or None. steps: of sizes that go by whole cells."""
     x, off = t.best(), t.off(t.best())
     values = ", ".join("%s = %s" % (n, shown(i, v)) for i, (n, v) in enumerate(zip(sizes, x)))
     good = max(map(abs, off)) <= 1
@@ -235,7 +237,7 @@ def together(t, sizes, edges, shown, noise):
         "**The goals are not reached together.** Nearest, by the sum of squares of what each goal is off, in units of what is near enough: **%s**. It meets %d of %d." % (values, met, len(edges))]
     for e, g, y, w, v, m in zip(edges, t.goals, t.got[x], t.within, off, noise):
         o.append("“%s” at %.5g GHz. The goal is %.5g GHz: %+.4g MHz off%s." % (e, y, g, 1e3 * (y - g), "" if abs(v) <= 1 else ", **missed** (near enough is %.3g MHz)" % (1e3 * w)) + (
-            "" if m is None else " Cells 7 %% smaller move it by %s in the nominal board%s." % (("%.3g MHz" % (1e3 * m), ", so do not trust it to more than that") if m > w else ("less than %.3g MHz" % (1e3 * w), ""))))
+            "" if m is None else (" " + finer[0] + " it by %s in the nominal board%s.") % (("%.3g MHz" % (1e3 * m), ", so do not trust it to more than that") if m > w else ("less than %.3g MHz" % (1e3 * w), ""))))
     if not good:
         stuck = [(i, v) for i, (v, (lo, hi)) in enumerate(zip(x, t.ranges)) if min(v - lo, hi - v) < 1e-3 * (hi - lo)]
         if stuck:
@@ -249,10 +251,11 @@ def together(t, sizes, edges, shown, noise):
             o.append("There are fewer sizes than goals. In general each goal needs a size of its own.")
         elif t.alike():
             o.append("These sizes move the goals in nearly the same way, so they cannot set them one by one. Take another size.")
+        o += cells(steps, sizes, shown, cell)
     n = sum(None in y for y in t.got.values())
     if n:
         o.append("In %d of the cases an edge was not found, or the board could not be drawn." % n)
-    return dict(reached=good, value=x, lines=o + ["Drawn now: %s. Check the answer with `--quality fine` or another solver before you order boards." % ", ".join("%s = %s" % (k, shown(i, v)) for i, (k, v) in enumerate(zip(sizes, t.near)))])
+    return dict(reached=good, value=x, lines=o + ["Drawn now: %s. Check the answer with %s or another solver before you order boards." % (", ".join("%s = %s" % (k, shown(i, v)) for i, (k, v) in enumerate(zip(sizes, t.near))), finer[1])])
 
 
 def answer(text, name, what, got, noise, near):
@@ -265,8 +268,16 @@ def answer(text, name, what, got, noise, near):
                 low=min(there.values()), high=max(there.values()), lost=len(got) - len(there), mesh=noise)
 
 
-def sentences(r, n, shown, nominal):
-    """The answer in plain words, for the terminal and the report."""
+def cells(steps, sizes, shown, cell=None):
+    """Why a search with whole cells cannot come nearer. steps: for each size, or None. cell: mm, of a project that is made from a drawing."""
+    if cell:
+        return ["Sonnet fills whole cells, here %.4g x %.4g mm, so the result moves in steps. If the goal lies between two of them, `--quality fine` makes the cells smaller." % tuple(cell)]
+    c = ["%s in steps of %s" % (n, shown(i, v)) for i, (n, v) in enumerate(zip(sizes, steps)) if v]
+    return ["Sonnet fills whole cells, so the search goes by them: %s. If the goal lies between two steps, make the cells of the project smaller." % ", ".join(c)] if c else []
+
+
+def sentences(r, n, shown, nominal, finer=FINER, step=None, cell=None):
+    """The answer in plain words, for the terminal and the report. step: of a size that goes by whole cells."""
     o = ["**%s = %s** puts “%s” at %.5g GHz. The goal is %.5g GHz: %+.4g MHz off." % (n, shown(r["value"]), r["edge"], r["got"], r["goal"], 1e3 * (r["got"] - r["goal"]))]
     if not r["reached"]:
         o = ["**The goal is not reached.** " + ("It lies between solved values, but no value came within %.3g MHz." % (1e3 * r["within"]) if r["between"] else
@@ -275,5 +286,6 @@ def sentences(r, n, shown, nominal):
     if r["lost"]:
         o.append("In %d of the cases this edge was not found." % r["lost"])
     if r["mesh"] is not None:
-        o.append("Cells 7 %% smaller move this edge by %s in the nominal board%s." % (("%.3g MHz" % (1e3 * r["mesh"]), ", so do not trust the answer to more than that") if r["mesh"] > r["within"] else ("less than %.3g MHz" % (1e3 * r["within"]), "")))
-    return o + ["Drawn now: %s. Check the answer with `--quality fine` or another solver before you order boards." % shown(nominal)]
+        o.append((finer[0] + " this edge by %s in the nominal board%s.") % (("%.3g MHz" % (1e3 * r["mesh"]), ", so do not trust the answer to more than that") if r["mesh"] > r["within"] else ("less than %.3g MHz" % (1e3 * r["within"]), "")))
+    o += [] if r["reached"] else cells([step], [n], lambda i, v: shown(v), cell)
+    return o + ["Drawn now: %s. Check the answer with %s or another solver before you order boards." % (shown(nominal), finer[1])]

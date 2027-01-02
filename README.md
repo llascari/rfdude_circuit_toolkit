@@ -89,11 +89,13 @@ You solve with your own licence, and your results stay with you: `rfsolve` can p
 
 ## If you have Sonnet
 
-A paid licence should be used for everything it can do. `rfsolve` brings designs into Sonnet and out of it, and never needs Sonnet itself for that:
+A paid licence should be used for everything it can do. `rfsolve` brings designs into Sonnet and out of it, and never needs Sonnet itself for that. Where Sonnet is installed, it is a solver like the others:
 
 ```bash
 rfsolve convert my_board.kicad_pcb --to sonnet --band 1:10     # a KiCad, DXF, Genesys, circuitRF or Qucs-S layout as a Sonnet project, .sonx
 rfsolve convert my_filter.sonx --to kicad,dxf,circuitrf        # a Sonnet project for other programs
+rfsolve run my_board.kicad_pcb --solvers mom25d,sonnet --band 1:10   # your Sonnet beside an open solver, in one plot
+rfsolve sweep my_filter.sch --band 1:10 --vary L1=7:9:0.5mm --solver sonnet --solve   # other sizes; also tolerances, and a search with --goal
 rfsolve from-sonnet my_filter.sonx                             # solve it with the open solvers; its saved .s2p comes into the same plot
 ```
 
