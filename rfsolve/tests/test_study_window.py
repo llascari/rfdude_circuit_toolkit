@@ -112,6 +112,7 @@ class Windows(test_window.Base):
             for x in self.root.winfo_children():
                 x.destroy()
 
+    @KICAD
     def test_parts_of_a_board_in_both_modes(self):
         here = self.circuit("lc-lowpass")
         (here / "study.toml").write_text('[tolerance]\nheight = "5%"\n"C*" = "2%"\n')
